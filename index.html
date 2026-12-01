@@ -1429,7 +1429,7 @@ const DB_NODE_NAME = 'reports_vladimir';
                     titleEl.innerText = `Кодекс Дисциплины и Регламент AMD`;
                     titleEl.className = "truncate block w-full";
                 }
-                if (footerCloseBtn) footerCloseBtn.classList.remove('hidden');
+                 
 
                 if (topBtn && topIcon) {
                     topIcon.className = "fa-solid fa-xmark text-gray-400 group-hover:text-amber-400 transition-colors";
@@ -1455,8 +1455,7 @@ const DB_NODE_NAME = 'reports_vladimir';
                     container.appendChild(btn);
                 });
             } else {
-                // Режим детализации этапа
-                if (footerCloseBtn) footerCloseBtn.classList.add('hidden');
+                // Режим детализации этапа 
 
                 const rule = rulesList[activeRuleIndex];
                 const isFirstStep = activeRuleIndex === 0;
