@@ -325,6 +325,50 @@
             }
         }
 
+        #rule-modal-content-container,
+#weekend-modal > div,
+#rule-modal > div {
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 640px) {
+    #reports-feed .glass-panel {
+        padding: 0 !important;
+        margin-top: 0.75rem !important;
+    }
+
+    .glass-panel, 
+    section.glass-panel, 
+    div[class*="p-6"] {
+        padding: 0.85rem !important;
+        margin-top: 1.5rem !important;
+    }
+
+    #weekend-modal .glass-panel,
+    #rule-modal .glass-panel {
+        padding: 0rem !important;
+    }
+
+    main.mt-8,
+    .mt-8 {
+        margin-top: 1.5rem !important;
+    }
+
+    #rule-modal .relative.p-1 {
+        padding: 0rem !important;
+    }
+
+    #rule-modal #rule-modal-content-container {
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+    }
+
+    #rule-modal #rule-modal-content-container .mx-2 {
+        margin-left: 0rem !important;
+        margin-right: 0rem !important;
+    }
+}
     
     </style>
 </head>
@@ -848,9 +892,9 @@
     </div>
 
  <!-- Modal Checklist for Rules & System AMD Guide -->
-    <div id="rule-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="glass-panel w-full max-w-2xl md:max-w-3xl lg:max-w-4xl rounded-2xl p-6 border border-brand-border space-y-5 max-h-[90vh] flex flex-col shadow-2xl transition-all duration-300" data-lenis-prevent>
-            <div class="flex items-center justify-between border-b border-brand-border pb-3 flex-shrink-0 gap-4">
+    <div id="rule-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-2 hidden" data-lenis-prevent>
+    <div class="glass-panel w-full max-w-2xl md:max-w-3xl lg:max-w-4xl rounded-2xl border border-brand-border flex flex-col max-h-[90vh] overflow-hidden shadow-2xl transition-all duration-300">
+        <div class="flex items-center justify-between border-b border-brand-border py-4 px-5 sm:px-6 flex-shrink-0 gap-4">
                 <!-- Обертка с маской overflow-hidden для эффекта бегущей строки -->
                 <div class="flex items-center space-x-2 flex-1 min-w-0 overflow-hidden relative">
                     <h3 class="font-bold text-white text-base sm:text-lg flex items-center space-x-2 min-w-max">
@@ -872,9 +916,8 @@
                 </div>
             </div>
 
-            <!-- Контейнер со списком этапов / детальным просмотром -->
-            <div id="rule-modal-content-container" class="space-y-3 overflow-y-auto pr-1 pt-3 flex-1 text-sm transition-all duration-200" style="font-size: 0.875rem;">
-    <!-- Динамически наполняется через JavaScript -->
+          <div id="rule-modal-content-container" class="space-y-3 overflow-y-auto py-4 px-3 sm:px-5 flex-1 text-sm transition-all duration-200" style="font-size: 0.875rem;" data-lenis-prevent>
+        </div>
 </div>
 
         </div>
@@ -1439,7 +1482,7 @@ const DB_NODE_NAME = 'reports_vladimir';
 
                 rulesList.forEach((rule, idx) => {
                     const btn = document.createElement('div');
-                    btn.className = "glass-card p-3.5 rounded-xl border border-brand-border hover:border-amber-400/50 cursor-pointer transition flex items-center justify-between font-medium group relative hover:z-20";
+                    btn.className = "glass-card p-3.5 mx-2 sm:mx-3 rounded-xl border border-brand-border hover:border-amber-400/50 cursor-pointer transition flex items-center justify-between font-medium group relative hover:z-20";
                     btn.innerHTML = `
                         <div class="flex items-center space-x-2 min-w-0 pr-2">
                             <span class="w-6 h-6 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center font-bold text-[11px] border border-amber-500/20 flex-shrink-0">${idx}</span>
