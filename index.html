@@ -4611,6 +4611,27 @@ function closeModal(modalId) {
             return `+$0`;
         }
 
+        function formatCalendarCellUsd(amount) {
+    const val = Number(amount) || 0;
+    const sign = val < 0 ? '-' : '+';
+    const absVal = Math.abs(val);
+
+    if (Math.abs(absVal % 1) < 0.001) {
+        return `${sign}$${absVal.toFixed(0)}`;
+    }
+
+    const fullStr = absVal.toFixed(2);
+    const oneDecStr = absVal.toFixed(1);
+    const noCentsStr = String(Math.round(absVal));
+
+    // На десктопе — полная сумма; на узком экране сперва 1 знак после точки, при нехватке места — без центов
+    return `
+        <span class="hidden sm:inline">${sign}$${fullStr}</span>
+        <span class="inline sm:hidden pnl-mobile-stage-1">${sign}$${oneDecStr}</span>
+        <span class="hidden pnl-mobile-stage-2">${sign}$${noCentsStr}</span>
+    `;
+}
+
         function loadPnlCalendarStore() {
             const now = new Date();
             const monthKey = getMonthKey(now);
@@ -4793,18 +4814,19 @@ function closeModal(modalId) {
                     }
 
                     const isSys = entry.compliance === 'clean';
-                    const pnlText = formatSignedUsd(entry.pnl);
-                    const boxColorCls = isSys
-                        ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300'
-                        : 'bg-rose-500/15 border-rose-500/50 text-rose-300';
+const pnlText = formatSignedUsd(entry.pnl);
+const cellPnlHtml = formatCalendarCellUsd(entry.pnl);
+const boxColorCls = isSys
+    ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300'
+    : 'bg-rose-500/15 border-rose-500/50 text-rose-300';
 
-                    const tipText = `${paddedDay} число · ${isSys ? 'Системно' : 'Не системно'} · ${pnlText}${entry.comment ? ' · ' + entry.comment : ''}`;
+const tipText = `${paddedDay} число · ${isSys ? 'Системно' : 'Не системно'} · ${pnlText}${entry.comment ? ' · ' + entry.comment : ''}`;
 
-                    return `
-                        <div title="${tipText.replace(/"/g, '&quot;')}" class="pnl-day-box pnl-filled border ${boxColorCls}">
-                            ${pnlText}
-                        </div>
-                    `;
+return `
+    <div title="${tipText.replace(/"/g, '&quot;')}" class="pnl-day-box pnl-filled border ${boxColorCls}">
+        ${cellPnlHtml}
+    </div>
+`;
                 }).join('');
 
                 const cardBorderCls = isActiveUserCard
@@ -4871,7 +4893,27 @@ function closeModal(modalId) {
 
                 grid.innerHTML += cardHtml;
             });
+
+            fitMobileCalendarCells();
         }
+
+        function fitMobileCalendarCells() {
+    document.querySelectorAll('.pnl-day-box.pnl-filled').forEach(box => {
+        const s1 = box.querySelector('.pnl-mobile-stage-1');
+        const s2 = box.querySelector('.pnl-mobile-stage-2');
+        if (!s1 || !s2) return;
+
+        s1.classList.remove('hidden');
+        s2.classList.add('hidden');
+
+        if (window.innerWidth < 640 && box.scrollWidth > box.clientWidth) {
+            s1.classList.add('hidden');
+            s2.classList.remove('hidden');
+        }
+    });
+}
+
+window.addEventListener('resize', fitMobileCalendarCells);
 
         // Слушатель ветки календаря PnL в Firebase
         function bindPnlCalendarFirebaseListener() {
