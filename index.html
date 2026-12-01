@@ -4022,11 +4022,11 @@ function closeModal(modalId) {
             }
         }
 
-        function getStatusMeta(status) {
+    function getStatusMeta(status) {
             if (status === 'full') {
                 return {
                     text: 'Полностью системно',
-                    short: '100% Системно',
+                    short: 'Системно',
                     cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/35',
                     tileBorder: 'border-emerald-500/50 bg-emerald-500/10'
                 };
@@ -4041,7 +4041,7 @@ function closeModal(modalId) {
             }
             return {
                 text: 'Не системно (ошибка)',
-                short: 'Нарушение',
+                short: 'Ошибка',
                 cls: 'bg-rose-500/15 text-rose-400 border-rose-500/35',
                 tileBorder: 'border-rose-500/50 bg-rose-500/10'
             };
@@ -4161,9 +4161,9 @@ function closeModal(modalId) {
                     const oc = getOutcomeMeta(savedEntry.outcome);
                     card.innerHTML = `
                         <div class="space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-white">${dayLabel}</span>
-                                <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ${st.cls}">${st.short}</span>
+                            <div class="flex items-center justify-between gap-1.5">
+                                <span class="text-xs font-bold text-white whitespace-nowrap">${dayLabel}</span>
+                                <span class="text-[10px] leading-none px-2 py-1 rounded-md border font-semibold whitespace-nowrap shrink-0 ${st.cls}">${st.short}</span>
                             </div>
                             ${savedEntry.image ? `
                                 <div onclick="openLightbox('${savedEntry.image}')" class="rounded-lg overflow-hidden border border-brand-border bg-black/50 cursor-zoom-in">
