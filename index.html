@@ -673,8 +673,8 @@
                 </div>
 
                 <div class="space-y-1.5">
-                    <label class="block text-xs font-medium text-gray-400">Результат за день ($ — например, +140 или -70):</label>
-                    <input type="text" id="report-pnl-input" placeholder="+140 или -70" class="w-full bg-brand-dark border border-brand-border rounded-xl p-3 text-white text-xs font-mono focus:border-amber-400 outline-none">
+                    <label class="block text-xs font-medium text-gray-400">Результат за день ($ — например, +140.30 или -74.68):</label>
+                    <input type="text" id="report-pnl-input" placeholder="+140.30 или -74.68" class="w-full bg-brand-dark border border-brand-border rounded-xl p-3 text-white text-xs font-mono focus:border-amber-400 outline-none">
                 </div>
 
                 <div class="space-y-1.5">
@@ -4121,12 +4121,15 @@ function closeModal(modalId) {
             };
         }
 
-        function getOutcomeMeta(outcome) {
+       function getOutcomeMeta(outcome) {
             if (outcome === 'take') {
                 return { label: 'Тейк', icon: 'fa-solid fa-arrow-trend-up', color: 'text-emerald-400' };
             }
-            if (outcome === 'profit') {
-                return { label: 'Профит', icon: 'fa-solid fa-coins', color: 'text-amber-400' };
+            if (outcome === 'buz') {
+                return { label: 'БУЗ', icon: 'fa-solid fa-shield-halved', color: 'text-amber-400' };
+            }
+            if (outcome === 'no_trades') {
+                return { label: 'Без сделок', icon: 'fa-solid fa-minus', color: 'text-gray-400' };
             }
             return { label: 'Стоп', icon: 'fa-solid fa-arrow-trend-down', color: 'text-rose-400' };
         }
