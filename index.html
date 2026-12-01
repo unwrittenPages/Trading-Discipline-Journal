@@ -324,6 +324,29 @@
                 transform: translateY(-1px) scale(1.03);
             }
         }
+
+        /* Аккуратный подвижный бегунок только в окне правил */
+        #rule-modal-content-container {
+            padding-right: 0.65rem !important;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+        }
+        #rule-modal-content-container::-webkit-scrollbar {
+            width: 10px;
+        }
+        #rule-modal-content-container::-webkit-scrollbar-track {
+            background: transparent;
+            margin-block: 4px;
+        }
+        #rule-modal-content-container::-webkit-scrollbar-thumb {
+            background-color: rgba(148, 163, 184, 0.32);
+            border: 3px solid transparent;
+            background-clip: content-box;
+            border-radius: 9999px;
+        }
+        #rule-modal-content-container::-webkit-scrollbar-thumb:hover {
+            background-color: rgba(243, 186, 47, 0.65);
+        }
     </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -871,7 +894,7 @@
             </div>
 
             <!-- Контейнер со списком этапов / детальным просмотром -->
-            <div id="rule-modal-content-container" class="space-y-3 overflow-y-auto pr-1 pt-3 flex-1 text-sm transition-all duration-200" style="font-size: 0.875rem;">
+            <div id="rule-modal-content-container" class="space-y-3 overflow-y-auto pt-3 flex-1 text-sm transition-all duration-200" style="font-size: 0.875rem;">
     <!-- Динамически наполняется через JavaScript -->
 </div>
 
