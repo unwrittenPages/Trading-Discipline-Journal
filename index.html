@@ -1466,7 +1466,6 @@ const DB_NODE_NAME = 'reports_vladimir';
 
                 rulesList.forEach((rule, idx) => {
                     const btn = document.createElement('div');
-                    // Добавили relative hover:z-20, чтобы карточка при наведении и подъеме перекрывала соседей
                     btn.className = "glass-card p-3.5 rounded-xl border border-brand-border hover:border-amber-400/50 cursor-pointer transition flex items-center justify-between font-medium group relative hover:z-20";
                     btn.innerHTML = `
                         <div class="flex items-center space-x-2 min-w-0 pr-2">
@@ -1478,26 +1477,27 @@ const DB_NODE_NAME = 'reports_vladimir';
                     btn.onclick = () => {
                         activeRuleIndex = idx;
                         renderRulesModalList();
+                        container.scrollTop = 0;
                     };
                     container.appendChild(btn);
                 });
             } else {
-                // Режим детализации
+                // Режим детализации этапа
                 if (footerCloseBtn) footerCloseBtn.classList.add('hidden');
 
                 const rule = rulesList[activeRuleIndex];
+                const isFirstStep = activeRuleIndex === 0;
+                const isLastStep = activeRuleIndex === rulesList.length - 1;
+
                 if (titleEl) {
                     titleEl.innerText = rule.title;
-                    // Если текст длинный, включаем анимацию бегущей строки для мобилок
                     if (rule.title.length > 25) {
                         titleEl.className = "block animate-marquee";
                     } else {
                         titleEl.className = "block truncate";
                     }
                 }
-                 
 
-                // Настраиваем верхнюю кнопку на стрелочку вправо (серая, при наведении — золотая)
                 if (topBtn && topIcon) {
                     topIcon.className = "fa-solid fa-arrow-right text-gray-400 group-hover:text-amber-400 transition-colors";
                     topBtn.onclick = closeRuleDetail;
@@ -1512,13 +1512,84 @@ const DB_NODE_NAME = 'reports_vladimir';
                     return `<p class="leading-relaxed text-gray-300">${parsedLine}</p>`;
                 }).join('');
 
+                const prevBtnHtml = !isFirstStep ? `
+                    <button type="button" onclick="goToAdjacentRule(-1)" title="Предыдущий этап" class="px-3.5 py-2.5 rounded-xl bg-brand-card hover:bg-gray-800 text-gray-200 hover:text-amber-400 border border-brand-border text-xs font-semibold transition flex items-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-arrow-left text-xs"></i>
+                        <span>Назад</span>
+                    </button>
+                ` : '';
+
+                const nextBtnHtml = !isLastStep ? `
+                    <button type="button" onclick="goToAdjacentRule(1)" class="flex-1 sm:flex-initial bg-amber-500 hover:bg-amber-400 text-black font-bold px-5 py-2.5 rounded-xl text-xs transition shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2">
+                        <span>Перейти к следующему этапу</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                ` : `
+                    <button type="button" onclick="showRulesCompletionCongratulation()" class="flex-1 sm:flex-initial bg-amber-500 hover:bg-amber-400 text-black font-bold px-5 py-2.5 rounded-xl text-xs transition shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-sparkles"></i>
+                        <span>Завершить прочтение этапов</span>
+                    </button>
+                `;
+
                 detailDiv.innerHTML = `
                     <div class="space-y-2.5 bg-brand-dark/40 p-4 rounded-xl border border-brand-border/60">
                         ${formattedContent}
                     </div>
+                    <div class="pt-3 border-t border-brand-border/50 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            ${prevBtnHtml}
+                        </div>
+                        <div class="flex items-center gap-2 ml-auto">
+                            ${nextBtnHtml}
+                        </div>
+                    </div>
                 `;
                 container.appendChild(detailDiv);
             }
+        }
+
+        function goToAdjacentRule(delta) {
+            if (activeRuleIndex === null) return;
+            const nextIdx = activeRuleIndex + delta;
+            if (nextIdx < 0 || nextIdx >= rulesList.length) return;
+            activeRuleIndex = nextIdx;
+            renderRulesModalList();
+            const container = document.getElementById('rule-modal-content-container');
+            if (container) container.scrollTop = 0;
+        }
+
+        function showRulesCompletionCongratulation() {
+            const container = document.getElementById('rule-modal-content-container');
+            const titleEl = document.getElementById('rule-modal-main-title');
+            if (!container) return;
+
+            if (titleEl) {
+                titleEl.innerText = "Регламент пройден";
+                titleEl.className = "block truncate";
+            }
+
+            container.innerHTML = `
+                <div class="p-6 rounded-2xl bg-amber-500/10 border border-amber-400/40 text-center space-y-4 my-2">
+                    <div class="w-12 h-12 mx-auto rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl border border-amber-400/40">
+                        <i class="fa-solid fa-hands-praying"></i>
+                    </div>
+                    <div class="space-y-2">
+                        <h4 class="text-base sm:text-lg font-bold text-white">Слава Господу, ты прошёл все этапы!</h4>
+                        <p class="text-xs sm:text-sm text-gray-200 leading-relaxed max-w-xl mx-auto">
+                            Пусть каждый шаг на графике будет не борьбой плоти и гордости, а тихим доверием Богу, Который хранит в чистоте, мире и верности Его Слову.
+                        </p>
+                    </div>
+                    <div class="pt-2 flex flex-wrap items-center justify-center gap-2.5">
+                        <button type="button" onclick="closeRuleDetail()" class="px-4 py-2.5 rounded-xl bg-brand-card hover:bg-gray-800 text-gray-200 border border-brand-border text-xs font-semibold transition">
+                            К списку этапов
+                        </button>
+                        <button type="button" onclick="toggleRuleModal()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition shadow-lg shadow-amber-500/20">
+                            Закрыть окно
+                        </button>
+                    </div>
+                </div>
+            `;
+            container.scrollTop = 0;
         }
 
         function closeRuleDetail() {
