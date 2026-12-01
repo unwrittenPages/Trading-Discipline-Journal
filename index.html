@@ -4367,7 +4367,7 @@ function closeModal(modalId) {
         
 
                             <!-- Комментарий -->
-                            <input type="text" value="${draft.comment.replace(/"/g, '&quot;')}" oninput="updateMwDraftField('${isoDate}', 'comment', this.value)" placeholder="Комментарий к графику..." class="w-full bg-brand-dark border border-brand-border rounded-lg px-2.5 py-1.5 text-[11px] text-white focus:border-amber-400 outline-none">
+                            <input type="text" name="mw_day_note_${isoDate}" autocomplete="off" data-lpignore="true" value="${draft.comment.replace(/"/g, '&quot;')}" oninput="updateMwDraftField('${isoDate}', 'comment', this.value)" placeholder="Комментарий к графику..." class="w-full bg-brand-dark border border-brand-border rounded-lg px-2.5 py-1.5 text-[11px] text-white focus:border-amber-400 outline-none">
                         </div>
 
                         <!-- Отправка в свою ячейку текущего месяца -->
