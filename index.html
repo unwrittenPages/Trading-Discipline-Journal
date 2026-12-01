@@ -2871,6 +2871,7 @@ if (yesterdayBtn) {
                 });
 
                 isFirebaseConnected = true;
+                bindMwFirebaseListener();
                 const badge = document.getElementById('sync-status-badge');
                 badge.className = "text-[10px] px-2 py-0.5 rounded-full font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/35";
                 badge.innerHTML = '<i class="fa-solid fa-wifi mr-1"></i> Live Sync';
@@ -3892,17 +3893,11 @@ function closeModal(modalId) {
             };
         }
 
-        function loadMwStore() {
-            const now = new Date();
-            const currentMonthKey = getMonthKey(now);
-            let store = {};
-            try {
-                store = JSON.parse(localStorage.getItem(MW_STORAGE_KEY) || '{}');
+        store = JSON.parse(localStorage.getItem(MW_STORAGE_KEY) || '{}');
             } catch (e) {
                 store = {};
             }
 
-            // Автоматический сброс при наступлении нового месяца
             if (store.monthKey !== currentMonthKey) {
                 store = {
                     monthKey: currentMonthKey,
@@ -3925,13 +3920,38 @@ function closeModal(modalId) {
         function saveMwStore(store) {
             localStorage.setItem(MW_STORAGE_KEY, JSON.stringify(store));
             if (isFirebaseConnected && dbInstance) {
-                const mwRef = window.fbSDK.ref(dbInstance, `${DB_NODE_NAME}_mw/${store.monthKey}`);
-                window.fbSDK.set(mwRef, store.entriesByUser).catch(err => {
+                const userBranchRef = window.fbSDK.ref(
+                    dbInstance,
+                    `${DB_NODE_NAME}_mw/${store.monthKey}/${currentUser}`
+                );
+                const userEntries = store.entriesByUser[currentUser] || {};
+                window.fbSDK.set(userBranchRef, userEntries).catch(err => {
                     console.error("MW Firebase sync error:", err);
                 });
             }
         }
 
+        function bindMwFirebaseListener() {
+            if (!isFirebaseConnected || !dbInstance || !window.fbSDK) return;
+            const monthKey = getMonthKey(new Date());
+            const bindKey = `${monthKey}__${currentUser}`;
+            if (mwFirebaseBoundKey === bindKey) return;
+            mwFirebaseBoundKey = bindKey;
+
+            const userBranchRef = window.fbSDK.ref(
+                dbInstance,
+                `${DB_NODE_NAME}_mw/${monthKey}/${currentUser}`
+            );
+
+            window.fbSDK.onValue(userBranchRef, (snapshot) => {
+                const remoteData = snapshot.val();
+                const store = loadMwStore();
+                store.entriesByUser[currentUser] = remoteData && typeof remoteData === 'object' ? remoteData : {};
+                localStorage.setItem(MW_STORAGE_KEY, JSON.stringify(store));
+                renderMonthlyWeeklyTracker();
+            });
+        }
+        
         function getDraftForDay(isoDate) {
             const key = `${currentUser}_${isoDate}`;
             if (!mwDrafts[key]) {
@@ -3959,7 +3979,7 @@ function closeModal(modalId) {
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
-                    const maxDim = 1800;
+                    const maxDim = 960;
                     let w = img.width;
                     let h = img.height;
                     if (w > h && w > maxDim) {
@@ -3974,7 +3994,7 @@ function closeModal(modalId) {
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, w, h);
 
-                    const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
                     const draft = getDraftForDay(isoDate);
                     draft.image = dataUrl;
                     renderMonthlyWeeklyTracker();
@@ -4322,6 +4342,8 @@ function closeModal(modalId) {
         const _origUpdateUserUI = updateUserUI;
         updateUserUI = function() {
             _origUpdateUserUI();
+            mwFirebaseBoundKey = '';
+            bindMwFirebaseListener();
             renderMonthlyWeeklyTracker();
         };
 
