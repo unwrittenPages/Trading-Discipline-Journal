@@ -250,6 +250,44 @@
     white-space: nowrap;
     animation: marqueeScroll 8s cubic-bezier(0.37, 0, 0.63, 1) infinite;
 }
+
+        /* Стили трекера недели и месяца */
+        .day-slot-card {
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @media (hover: hover) {
+            .day-slot-card:hover {
+                transform: translateY(-2px);
+                border-color: rgba(243, 186, 47, 0.45);
+            }
+        }
+        .month-cell-tile {
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @media (hover: hover) {
+            .month-cell-tile:hover {
+                transform: scale(1.06);
+                z-index: 10;
+            }
+        }
+        @keyframes shrinkToMonthCell {
+            0% {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+            60% {
+                transform: scale(0.55) translateY(-18px);
+                opacity: 0.85;
+            }
+            100% {
+                transform: scale(0.2) translateY(-40px);
+                opacity: 0;
+            }
+        }
+        .animate-move-to-month {
+            animation: shrinkToMonthCell 0.55s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            pointer-events: none;
+        }
     </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -347,6 +385,69 @@
             <!-- Динамический контейнер карточек дисциплины -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="monthly-stats-grid">
                 <!-- Карточки подставляются автоматически -->
+            </div>
+        </section>
+
+        <!-- MONTHLY & WEEKLY SYSTEM TRACKER SECTION -->
+        <section id="monthly-weekly-tracker-section" class="glass-panel rounded-2xl p-6 border border-brand-border/80 shadow-2xl space-y-6">
+            <!-- Заголовок и счётчики месяца/недель -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border/40 pb-4">
+                <div>
+                    <h3 class="font-bold text-white text-base sm:text-lg flex items-center space-x-2">
+                        <i class="fa-solid fa-calendar-check text-amber-400"></i>
+                        <span>Системность: Текущая неделя и Месяц</span>
+                    </h3>
+                    <p id="mw-tracker-subtitle" class="text-xs text-gray-400 mt-0.5">Загрузка календарных данных...</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span id="mw-month-badge" class="px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/30 font-semibold">
+                        Месяц
+                    </span>
+                    <span id="mw-weeks-elapsed-badge" class="px-3 py-1 rounded-full bg-brand-card text-gray-300 border border-brand-border font-medium">
+                        Недель прошло: 0
+                    </span>
+                </div>
+            </div>
+
+            <!-- БЛОК 1: КРУПНЫЕ ЯЧЕЙКИ ТЕКУЩЕЙ НЕДЕЛИ (5 торговых дней) -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center space-x-1.5">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span>Ячейки текущей недели (Пн–Пт)</span>
+                    </h4>
+                    <span class="text-[11px] text-gray-400">Заполни график, статус, исход и отправь в месяц</span>
+                </div>
+
+                <div id="current-week-slots-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+                    <!-- Карточки 5 дней недели рендерятся через JS -->
+                </div>
+            </div>
+
+            <!-- БЛОК 2: СЕТКА МЕСЯЦА ПО НЕДЕЛЯМ (сбрасывается при смене месяца) -->
+            <div class="space-y-3 pt-4 border-t border-brand-border/50">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center space-x-1.5">
+                            <i class="fa-solid fa-table-cells"></i>
+                            <span id="mw-month-grid-title">Ячейки текущего месяца по неделям</span>
+                        </h4>
+                        <p class="text-[11px] text-gray-400 mt-0.5">
+                            Нажми на заполненную ячейку, чтобы открыть график и детали. В конце месяца сетка обнуляется автоматически.
+                        </p>
+                    </div>
+                    <!-- Легенда мини-иконок -->
+                    <div class="flex flex-wrap items-center gap-3 text-[11px] text-gray-400 bg-brand-dark/50 px-3 py-1.5 rounded-xl border border-brand-border/60">
+                        <span class="inline-flex items-center gap-1"><i class="fa-solid fa-image text-amber-400"></i> График</span>
+                        <span class="inline-flex items-center gap-1"><i class="fa-solid fa-arrow-trend-up text-emerald-400"></i> Тейк/Профит</span>
+                        <span class="inline-flex items-center gap-1"><i class="fa-solid fa-arrow-trend-down text-rose-400"></i> Стоп</span>
+                        <span class="inline-flex items-center gap-1"><i class="fa-solid fa-comment-dots text-blue-400"></i> Заметка</span>
+                    </div>
+                </div>
+
+                <div id="current-month-weeks-container" class="space-y-3">
+                    <!-- Строки недель текущего месяца рендерятся через JS -->
+                </div>
             </div>
         </section>
 
@@ -1041,6 +1142,42 @@
         </div>
     </div>
 </div>
+
+
+    <!-- Модалка детального просмотра ячейки месяца -->
+    <div id="mw-cell-detail-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden" onclick="closeMwCellModal()">
+        <div class="glass-panel max-w-lg w-full rounded-2xl p-6 border border-brand-border space-y-4 shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between border-b border-brand-border/60 pb-3">
+                <div>
+                    <h3 id="mw-detail-title" class="font-bold text-white text-base">Детали дня</h3>
+                    <p id="mw-detail-meta" class="text-xs text-gray-400 mt-0.5"></p>
+                </div>
+                <button type="button" onclick="closeMwCellModal()" class="text-gray-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div id="mw-detail-badges" class="flex flex-wrap gap-2 text-xs"></div>
+
+            <div id="mw-detail-img-wrap" class="rounded-xl overflow-hidden border border-brand-border bg-black/50 p-1.5 hidden">
+                <img id="mw-detail-img" src="" onclick="openLightbox(this.src)" class="w-full max-h-64 object-contain rounded-lg cursor-zoom-in">
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-brand-dark/60 border border-brand-border/60 text-xs space-y-1">
+                <div class="text-[10px] uppercase font-bold text-amber-400 tracking-wider">Комментарий к сделке / дню</div>
+                <p id="mw-detail-comment" class="text-gray-200 leading-relaxed"></p>
+            </div>
+
+            <div class="flex items-center justify-between pt-2">
+                <button type="button" id="mw-detail-clear-btn" class="text-xs text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 px-3.5 py-2 rounded-xl border border-rose-500/25 transition">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Очистить ячейку
+                </button>
+                <button type="button" onclick="closeMwCellModal()" class="bg-amber-500 hover:bg-amber-400 text-black font-bold px-5 py-2 rounded-xl text-xs transition">
+                    Закрыть
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- Firebase SDK Imports -->
     <script type="module">
@@ -3660,6 +3797,518 @@ function closeModal(modalId) {
         lenis.start();
     }
 }
+
+        // =====================================================================
+        // ТРЕКЕР ТЕКУЩЕЙ НЕДЕЛИ И МЕСЯЦА (СО СБРОСОМ В КОНЦЕ МЕСЯЦА И АНИМАЦИЕЙ)
+        // =====================================================================
+        const MW_STORAGE_KEY = 'local_monthly_weekly_tracker_v1';
+        const MW_WEEKDAYS = [
+            { idx: 1, short: 'ПН', full: 'Понедельник' },
+            { idx: 2, short: 'ВТ', full: 'Вторник' },
+            { idx: 3, short: 'СР', full: 'Среда' },
+            { idx: 4, short: 'ЧТ', full: 'Четверг' },
+            { idx: 5, short: 'ПТ', full: 'Пятница' }
+        ];
+
+        // Draft-состояние не отправленных в месяц карточек текущего пользователя
+        let mwDrafts = {};
+
+        function getMonthKey(date = new Date()) {
+            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function getMondayOfDate(date = new Date()) {
+            const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+            const day = d.getDay();
+            const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+            d.setDate(diff);
+            d.setHours(0, 0, 0, 0);
+            return d;
+        }
+
+        // Номер недели внутри текущего месяца (1..5) и сколько полных/начатых недель прошло
+        function getMonthWeekInfo(date = new Date()) {
+            const year = date.getFullYear();
+            const month = date.getMonth();
+            const firstOfMonth = new Date(year, month, 1);
+            const firstMonday = getMondayOfDate(firstOfMonth);
+            const currentMonday = getMondayOfDate(date);
+
+            const weekNumberInMonth = Math.max(1, Math.floor((currentMonday - firstMonday) / (7 * 24 * 3600 * 1000)) + 1);
+            const daysPassedInMonth = date.getDate(); // например, 1 декабря -> 1-й день месяца
+
+            // Формируем список недель месяца (с Пн по Пт каждой недели месяца)
+            const weeks = [];
+            let cursorMonday = new Date(firstMonday);
+            for (let w = 1; w <= 5; w++) {
+                const days = [];
+                let hasDayInCurrentMonth = false;
+                for (let dOffset = 0; dOffset < 5; dOffset++) {
+                    const cellDate = new Date(cursorMonday);
+                    cellDate.setDate(cursorMonday.getDate() + dOffset);
+                    const inMonth = (cellDate.getMonth() === month && cellDate.getFullYear() === year);
+                    if (inMonth) hasDayInCurrentMonth = true;
+
+                    const isoDate = `${cellDate.getFullYear()}-${String(cellDate.getMonth() + 1).padStart(2, '0')}-${String(cellDate.getDate()).padStart(2, '0')}`;
+                    days.push({
+                        weekNum: w,
+                        dayNum: cellDate.getDate(),
+                        weekdayIdx: dOffset + 1,
+                        weekdayShort: MW_WEEKDAYS[dOffset].short,
+                        isoDate,
+                        inMonth
+                    });
+                }
+                if (hasDayInCurrentMonth) {
+                    weeks.push({ weekNum: w, days });
+                }
+                cursorMonday.setDate(cursorMonday.getDate() + 7);
+            }
+
+            // Сколько недель месяца уже прошло полностью (до начала текущей недели)
+            const completedWeeksBeforeCurrent = Math.max(0, weekNumberInMonth - 1);
+
+            return {
+                monthKey: getMonthKey(date),
+                weekNumberInMonth,
+                completedWeeksBeforeCurrent,
+                daysPassedInMonth,
+                weeks
+            };
+        }
+
+        function loadMwStore() {
+            const now = new Date();
+            const currentMonthKey = getMonthKey(now);
+            let store = {};
+            try {
+                store = JSON.parse(localStorage.getItem(MW_STORAGE_KEY) || '{}');
+            } catch (e) {
+                store = {};
+            }
+
+            // Автоматический сброс при наступлении нового месяца
+            if (store.monthKey !== currentMonthKey) {
+                store = {
+                    monthKey: currentMonthKey,
+                    entriesByUser: {
+                        Vladimir: {},
+                        Max: {}
+                    }
+                };
+                localStorage.setItem(MW_STORAGE_KEY, JSON.stringify(store));
+            }
+            if (!store.entriesByUser) {
+                store.entriesByUser = { Vladimir: {}, Max: {} };
+            }
+            if (!store.entriesByUser[currentUser]) {
+                store.entriesByUser[currentUser] = {};
+            }
+            return store;
+        }
+
+        function saveMwStore(store) {
+            localStorage.setItem(MW_STORAGE_KEY, JSON.stringify(store));
+            if (isFirebaseConnected && dbInstance) {
+                const mwRef = window.fbSDK.ref(dbInstance, `${DB_NODE_NAME}_mw/${store.monthKey}`);
+                window.fbSDK.set(mwRef, store.entriesByUser).catch(err => {
+                    console.error("MW Firebase sync error:", err);
+                });
+            }
+        }
+
+        function getDraftForDay(isoDate) {
+            const key = `${currentUser}_${isoDate}`;
+            if (!mwDrafts[key]) {
+                mwDrafts[key] = {
+                    systemStatus: 'full', // 'full' | 'partial' | 'violation'
+                    outcome: 'take',      // 'take' | 'stop' | 'profit'
+                    comment: '',
+                    image: null
+                };
+            }
+            return mwDrafts[key];
+        }
+
+        function updateMwDraftField(isoDate, field, value) {
+            const draft = getDraftForDay(isoDate);
+            draft[field] = value;
+        }
+
+        function handleMwDayImage(isoDate, event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 1800;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > h && w > maxDim) {
+                        h *= maxDim / w;
+                        w = maxDim;
+                    } else if (h > maxDim) {
+                        w *= maxDim / h;
+                        h = maxDim;
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+                    const draft = getDraftForDay(isoDate);
+                    draft.image = dataUrl;
+                    renderMonthlyWeeklyTracker();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearMwDraftImage(isoDate, event) {
+            if (event) event.stopPropagation();
+            const draft = getDraftForDay(isoDate);
+            draft.image = null;
+            renderMonthlyWeeklyTracker();
+        }
+
+        function sendDayToMonth(isoDate, labelText) {
+            const draft = getDraftForDay(isoDate);
+            const cardEl = document.getElementById(`mw-week-card-${isoDate}`);
+            const store = loadMwStore();
+
+            const record = {
+                isoDate,
+                label: labelText,
+                author: currentUser,
+                systemStatus: draft.systemStatus,
+                outcome: draft.outcome,
+                comment: (draft.comment || '').trim(),
+                image: draft.image || null,
+                savedAt: Date.now()
+            };
+
+            const finalizeSave = () => {
+                store.entriesByUser[currentUser][isoDate] = record;
+                delete mwDrafts[`${currentUser}_${isoDate}`];
+                saveMwStore(store);
+                renderMonthlyWeeklyTracker();
+            };
+
+            if (cardEl) {
+                cardEl.classList.add('animate-move-to-month');
+                setTimeout(finalizeSave, 520);
+            } else {
+                finalizeSave();
+            }
+        }
+
+        function getStatusMeta(status) {
+            if (status === 'full') {
+                return {
+                    text: 'Полностью системно',
+                    short: '100% Системно',
+                    cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/35',
+                    tileBorder: 'border-emerald-500/50 bg-emerald-500/10'
+                };
+            }
+            if (status === 'partial') {
+                return {
+                    text: 'Не полностью системно',
+                    short: 'Частично',
+                    cls: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+                    tileBorder: 'border-amber-500/50 bg-amber-500/10'
+                };
+            }
+            return {
+                text: 'Не системно (ошибка)',
+                short: 'Нарушение',
+                cls: 'bg-rose-500/15 text-rose-400 border-rose-500/35',
+                tileBorder: 'border-rose-500/50 bg-rose-500/10'
+            };
+        }
+
+        function getOutcomeMeta(outcome) {
+            if (outcome === 'take') {
+                return { label: 'Тейк', icon: 'fa-solid fa-arrow-trend-up', color: 'text-emerald-400' };
+            }
+            if (outcome === 'profit') {
+                return { label: 'Профит', icon: 'fa-solid fa-coins', color: 'text-amber-400' };
+            }
+            return { label: 'Стоп', icon: 'fa-solid fa-arrow-trend-down', color: 'text-rose-400' };
+        }
+
+        function openMwCellModal(isoDate, dayTitle) {
+            const store = loadMwStore();
+            const entry = store.entriesByUser[currentUser]?.[isoDate];
+            if (!entry) return;
+
+            const statusMeta = getStatusMeta(entry.systemStatus);
+            const outcomeMeta = getOutcomeMeta(entry.outcome);
+
+            document.getElementById('mw-detail-title').innerText = `${dayTitle} — ${entry.author}`;
+            document.getElementById('mw-detail-meta').innerText = `Дата: ${entry.isoDate}`;
+
+            document.getElementById('mw-detail-badges').innerHTML = `
+                <span class="px-2.5 py-1 rounded-full border font-semibold ${statusMeta.cls}">${statusMeta.text}</span>
+                <span class="px-2.5 py-1 rounded-full border border-brand-border bg-brand-card text-white font-semibold inline-flex items-center gap-1.5">
+                    <i class="${outcomeMeta.icon} ${outcomeMeta.color}"></i> ${outcomeMeta.label}
+                </span>
+            `;
+
+            const imgWrap = document.getElementById('mw-detail-img-wrap');
+            const imgEl = document.getElementById('mw-detail-img');
+            if (entry.image) {
+                imgEl.src = entry.image;
+                imgWrap.classList.remove('hidden');
+            } else {
+                imgEl.src = '';
+                imgWrap.classList.add('hidden');
+            }
+
+            document.getElementById('mw-detail-comment').innerText = entry.comment || 'Комментарий не добавлен.';
+
+            const clearBtn = document.getElementById('mw-detail-clear-btn');
+            clearBtn.onclick = () => {
+                const updated = loadMwStore();
+                delete updated.entriesByUser[currentUser][isoDate];
+                saveMwStore(updated);
+                closeMwCellModal();
+                renderMonthlyWeeklyTracker();
+            };
+
+            document.getElementById('mw-cell-detail-modal').classList.remove('hidden');
+        }
+
+        function closeMwCellModal() {
+            const modal = document.getElementById('mw-cell-detail-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function renderMonthlyWeeklyTracker() {
+            const weekGrid = document.getElementById('current-week-slots-grid');
+            const monthContainer = document.getElementById('current-month-weeks-container');
+            if (!weekGrid || !monthContainer) return;
+
+            const now = new Date();
+            const monthNames = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+            const info = getMonthWeekInfo(now);
+            const store = loadMwStore();
+            const userMonthEntries = store.entriesByUser[currentUser] || {};
+
+            // Обновляем шапку и счётчики недель
+            const subtitleEl = document.getElementById('mw-tracker-subtitle');
+            if (subtitleEl) {
+                subtitleEl.innerText = `Аккаунт: ${currentUser} · Прошло дней в месяце: ${info.daysPassedInMonth} · Текущая неделя месяца: №${info.weekNumberInMonth}`;
+            }
+            const monthBadgeEl = document.getElementById('mw-month-badge');
+            if (monthBadgeEl) {
+                monthBadgeEl.innerText = `${monthNames[now.getMonth()]} ${now.getFullYear()}`;
+            }
+            const weeksBadgeEl = document.getElementById('mw-weeks-elapsed-badge');
+            if (weeksBadgeEl) {
+                weeksBadgeEl.innerText = `Недель прошло: ${info.completedWeeksBeforeCurrent} (идёт ${info.weekNumberInMonth}-я)`;
+            }
+            const monthTitleEl = document.getElementById('mw-month-grid-title');
+            if (monthTitleEl) {
+                monthTitleEl.innerText = `Ячейки месяца (${monthNames[now.getMonth()]}) — сбрасываются в конце месяца`;
+            }
+
+            // 1. Рендерим крупные ячейки текущей недели (Пн-Пт)
+            const currentMonday = getMondayOfDate(now);
+            weekGrid.innerHTML = '';
+
+            MW_WEEKDAYS.forEach((wd, idx) => {
+                const dObj = new Date(currentMonday);
+                dObj.setDate(currentMonday.getDate() + idx);
+                const isoDate = `${dObj.getFullYear()}-${String(dObj.getMonth() + 1).padStart(2, '0')}-${String(dObj.getDate()).padStart(2, '0')}`;
+                const dayLabel = `${wd.short}, ${dObj.getDate()}.${String(dObj.getMonth() + 1).padStart(2, '0')}`;
+                const isToday = dObj.toDateString() === now.toDateString();
+                const savedEntry = userMonthEntries[isoDate];
+                const draft = getDraftForDay(isoDate);
+
+                const card = document.createElement('div');
+                card.id = `mw-week-card-${isoDate}`;
+                card.className = `day-slot-card rounded-xl p-3.5 border flex flex-col justify-between space-y-3 ${
+                    savedEntry
+                        ? 'bg-emerald-500/5 border-emerald-500/40'
+                        : isToday
+                            ? 'bg-brand-card/90 border-amber-400/60 shadow-lg shadow-amber-500/5'
+                            : 'bg-brand-dark/70 border-brand-border/80'
+                }`;
+
+                if (savedEntry) {
+                    const st = getStatusMeta(savedEntry.systemStatus);
+                    const oc = getOutcomeMeta(savedEntry.outcome);
+                    card.innerHTML = `
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-white">${dayLabel}</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ${st.cls}">${st.short}</span>
+                            </div>
+                            ${savedEntry.image ? `
+                                <div onclick="openLightbox('${savedEntry.image}')" class="rounded-lg overflow-hidden border border-brand-border bg-black/50 cursor-zoom-in">
+                                    <img src="${savedEntry.image}" class="w-full h-24 object-cover">
+                                </div>
+                            ` : `<div class="h-24 rounded-lg border border-dashed border-brand-border/60 flex items-center justify-center text-[11px] text-gray-500">Без скриншота</div>`}
+                            <div class="text-xs font-semibold flex items-center gap-1.5 ${oc.color}">
+                                <i class="${oc.icon}"></i>
+                                <span>${oc.label}</span>
+                            </div>
+                            ${savedEntry.comment ? `<p class="text-[11px] text-gray-300 line-clamp-2 italic">"${savedEntry.comment}"</p>` : ''}
+                        </div>
+                        <button type="button" onclick="openMwCellModal('${isoDate}', '${dayLabel}')" class="w-full text-[11px] bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 font-semibold py-2 rounded-lg border border-emerald-500/30 transition">
+                            <i class="fa-solid fa-check mr-1"></i> Зафиксировано в месяце
+                        </button>
+                    `;
+                } else {
+                    card.innerHTML = `
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-white">${dayLabel}</span>
+                                ${isToday
+                                    ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 font-semibold">Сегодня</span>'
+                                    : '<span class="text-[10px] text-gray-500">Свободно</span>'}
+                            </div>
+
+                            <!-- Загрузка скриншота графика сделки с видимым превью -->
+                            <div class="relative border border-dashed border-brand-border hover:border-amber-400/60 rounded-lg p-2 text-center bg-brand-dark/60 transition cursor-pointer">
+                                <input type="file" accept="image/*" onchange="handleMwDayImage('${isoDate}', event)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                ${draft.image ? `
+                                    <div class="relative">
+                                        <img src="${draft.image}" class="w-full h-24 object-cover rounded-md border border-brand-border">
+                                        <button type="button" onclick="clearMwDraftImage('${isoDate}', event)" class="absolute -top-1.5 -right-1.5 bg-rose-600 text-white w-5 h-5 rounded-full text-[10px] flex items-center justify-center shadow">
+                                            <i class="fa-solid fa-xmark"></i>
+                                        </button>
+                                    </div>
+                                ` : `
+                                    <div class="py-3 space-y-1">
+                                        <i class="fa-solid fa-chart-area text-amber-400 text-base"></i>
+                                        <div class="text-[11px] text-gray-300 font-medium">Скриншот графика</div>
+                                    </div>
+                                `}
+                            </div>
+
+                            <!-- Выбор системности -->
+                            <select onchange="updateMwDraftField('${isoDate}', 'systemStatus', this.value)" class="w-full bg-brand-dark border border-brand-border rounded-lg px-2 py-1.5 text-[11px] text-white focus:border-amber-400 outline-none">
+                                <option value="full" ${draft.systemStatus === 'full' ? 'selected' : ''}>Полностью системно</option>
+                                <option value="partial" ${draft.systemStatus === 'partial' ? 'selected' : ''}>Не полностью системно</option>
+                                <option value="violation" ${draft.systemStatus === 'violation' ? 'selected' : ''}>Не системно (нарушение)</option>
+                            </select>
+
+                            <!-- Выбор тейк / стоп / профит -->
+                            <select onchange="updateMwDraftField('${isoDate}', 'outcome', this.value)" class="w-full bg-brand-dark border border-brand-border rounded-lg px-2 py-1.5 text-[11px] text-white focus:border-amber-400 outline-none">
+                                <option value="take" ${draft.outcome === 'take' ? 'selected' : ''}>Тейк</option>
+                                <option value="profit" ${draft.outcome === 'profit' ? 'selected' : ''}>Профит</option>
+                                <option value="stop" ${draft.outcome === 'stop' ? 'selected' : ''}>Стоп</option>
+                            </select>
+
+                            <!-- Комментарий -->
+                            <input type="text" value="${draft.comment.replace(/"/g, '&quot;')}" oninput="updateMwDraftField('${isoDate}', 'comment', this.value)" placeholder="Комментарий к графику..." class="w-full bg-brand-dark border border-brand-border rounded-lg px-2.5 py-1.5 text-[11px] text-white focus:border-amber-400 outline-none">
+                        </div>
+
+                        <!-- Отправка в свою ячейку текущего месяца -->
+                        <button type="button" onclick="sendDayToMonth('${isoDate}', '${dayLabel}')" class="w-full bg-amber-500 hover:bg-amber-400 text-black font-bold py-2 rounded-lg text-[11px] transition flex items-center justify-center gap-1.5 shadow">
+                            <i class="fa-solid fa-share"></i>
+                            <span>В месяц</span>
+                        </button>
+                    `;
+                }
+
+                weekGrid.appendChild(card);
+            });
+
+            // 2. Рендерим ячейки текущего месяца, сгруппированные по неделям месяца
+            monthContainer.innerHTML = '';
+            info.weeks.forEach(weekObj => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = "p-3 rounded-xl bg-brand-dark/50 border border-brand-border/60 space-y-2";
+
+                const isCurrentWeekRow = (weekObj.weekNum === info.weekNumberInMonth);
+                const weekTag = isCurrentWeekRow
+                    ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 font-semibold">Текущая неделя</span>`
+                    : (weekObj.weekNum < info.weekNumberInMonth
+                        ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-brand-card text-gray-400 border border-brand-border">Прошла</span>`
+                        : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-brand-card/60 text-gray-500 border border-brand-border/50">Предстоит</span>`);
+
+                const cellsHtml = weekObj.days.map(d => {
+                    if (!d.inMonth) {
+                        return `<div class="h-20 rounded-xl bg-brand-dark/20 border border-dashed border-brand-border/30 flex items-center justify-center text-[10px] text-gray-600">вне мес.</div>`;
+                    }
+
+                    const entry = userMonthEntries[d.isoDate];
+                    if (entry) {
+                        const st = getStatusMeta(entry.systemStatus);
+                        const oc = getOutcomeMeta(entry.outcome);
+                        return `
+                            <div onclick="openMwCellModal('${d.isoDate}', '${d.weekdayShort}, ${d.dayNum}')" class="month-cell-tile h-20 rounded-xl p-2 border cursor-pointer flex flex-col justify-between ${st.tileBorder}">
+                                <div class="flex items-center justify-between text-[11px] font-bold text-white">
+                                    <span>${d.weekdayShort} ${d.dayNum}</span>
+                                    <span class="text-[9px] px-1.5 py-0.2 rounded ${st.cls}">${st.short}</span>
+                                </div>
+                                <!-- Небольшие иконки внутри месячной ячейки -->
+                                <div class="flex items-center justify-between pt-1 border-t border-white/10 text-xs">
+                                    <div class="flex items-center gap-2">
+                                        <span title="${entry.image ? 'Есть скриншот графика' : 'Нет скриншота'}">
+                                            <i class="fa-solid fa-image ${entry.image ? 'text-amber-400' : 'text-gray-600'}"></i>
+                                        </span>
+                                        <span title="Исход: ${oc.label}">
+                                            <i class="${oc.icon} ${oc.color}"></i>
+                                        </span>
+                                        <span title="${entry.comment ? entry.comment.replace(/"/g, '&quot;') : 'Без комментария'}">
+                                            <i class="fa-solid fa-comment-dots ${entry.comment ? 'text-blue-400' : 'text-gray-600'}"></i>
+                                        </span>
+                                    </div>
+                                    <i class="fa-solid fa-up-right-from-square text-[10px] text-gray-400"></i>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    return `
+                        <div class="month-cell-tile h-20 rounded-xl p-2 bg-brand-card/40 border border-brand-border/60 flex flex-col justify-between text-gray-500">
+                            <div class="flex items-center justify-between text-[11px] font-semibold">
+                                <span>${d.weekdayShort} ${d.dayNum}</span>
+                                <span class="text-[9px] text-gray-600">—</span>
+                            </div>
+                            <div class="text-[10px] text-gray-600 truncate">Пусто</div>
+                        </div>
+                    `;
+                }).join('');
+
+                rowDiv.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-gray-200">Неделя ${weekObj.weekNum} месяца</span>
+                        ${weekTag}
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                        ${cellsHtml}
+                    </div>
+                `;
+                monthContainer.appendChild(rowDiv);
+            });
+        }
+
+        // Подключаем обновление трекера при загрузке, переключении пользователя и обновлении ленты
+        const _origRenderReportsFeed = renderReportsFeed;
+        renderReportsFeed = function() {
+            _origRenderReportsFeed();
+            renderMonthlyWeeklyTracker();
+        };
+
+        const _origUpdateUserUI = updateUserUI;
+        updateUserUI = function() {
+            _origUpdateUserUI();
+            renderMonthlyWeeklyTracker();
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderMonthlyWeeklyTracker();
+        });
     </script>
     
 </body>
