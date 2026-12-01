@@ -3898,7 +3898,12 @@ function closeModal(modalId) {
             };
         }
 
-        store = JSON.parse(localStorage.getItem(MW_STORAGE_KEY) || '{}');
+        function loadMwStore() {
+            const now = new Date();
+            const currentMonthKey = getMonthKey(now);
+            let store = {};
+            try {
+                store = JSON.parse(localStorage.getItem(MW_STORAGE_KEY) || '{}');
             } catch (e) {
                 store = {};
             }
@@ -3921,7 +3926,6 @@ function closeModal(modalId) {
             }
             return store;
         }
-
         function saveMwStore(store) {
             localStorage.setItem(MW_STORAGE_KEY, JSON.stringify(store));
             if (isFirebaseConnected && dbInstance) {
