@@ -877,11 +877,6 @@
     <!-- Динамически наполняется через JavaScript -->
 </div>
 
-            <div id="rule-modal-footer-close" class="flex-shrink-0 pt-2 border-t border-brand-border/60">
-                <button onclick="toggleRuleModal()" class="w-full bg-brand-card hover:bg-gray-800 text-white font-medium py-3 sm:py-2.5 rounded-xl border border-brand-border text-xs transition">
-                    Понятно, закрыть
-                </button>
-            </div>
         </div>
     </div>
 
@@ -1420,7 +1415,6 @@ const DB_NODE_NAME = 'reports_vladimir';
         function renderRulesModalList() {
             const container = document.getElementById('rule-modal-content-container');
             const titleEl = document.getElementById('rule-modal-main-title');
-            const footerCloseBtn = document.getElementById('rule-modal-footer-close');
             const topBtn = document.getElementById('rule-modal-top-btn');
             const topIcon = document.getElementById('rule-modal-top-icon');
 
