@@ -4289,11 +4289,12 @@ function closeModal(modalId) {
                                 `}
                             </div>
 
-                           <!-- Выбор системности -->
-                            <select onchange="updateMwDraftField('${isoDate}', 'systemStatus', this.value)" class="mw-custom-select w-full bg-brand-dark border border-brand-border rounded-lg pl-2.5 py-1.5 text-[11px] text-white focus:border-amber-400 outline-none truncate">
-                                <option value="full" ${draft.systemStatus === 'full' ? 'selected' : ''}>Полностью системно</option>
-                                <option value="partial" ${draft.systemStatus === 'partial' ? 'selected' : ''}>Не полностью системно</option>
-                                <option value="violation" ${draft.systemStatus === 'violation' ? 'selected' : ''}>Не системно (нарушение)</option>
+                         <!-- Выбор тейк / БУЗ / стоп / без сделок -->
+                            <select onchange="updateMwDraftField('${isoDate}', 'outcome', this.value)" class="mw-custom-select w-full bg-brand-dark border border-brand-border rounded-lg pl-2.5 py-1.5 text-[11px] text-white focus:border-amber-400 outline-none truncate">
+                                <option value="take" ${draft.outcome === 'take' ? 'selected' : ''}>Тейк</option>
+                                <option value="buz" ${draft.outcome === 'buz' ? 'selected' : ''}>БУЗ</option>
+                                <option value="stop" ${draft.outcome === 'stop' ? 'selected' : ''}>Стоп</option>
+                                <option value="no_trades" ${draft.outcome === 'no_trades' ? 'selected' : ''}>Без сделок</option>
                             </select>
 
                             <!-- Выбор тейк / стоп / профит -->
