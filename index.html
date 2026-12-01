@@ -303,6 +303,27 @@
         .mw-custom-select:focus {
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23f3ba2f' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
         }
+
+        .pnl-calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 0.45rem;
+        }
+        .pnl-day-box {
+            min-height: 2.75rem;
+            border-radius: 0.65rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            font-weight: 700;
+            transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+        }
+        @media (hover: hover) {
+            .pnl-day-box.pnl-filled:hover {
+                transform: translateY(-1px) scale(1.03);
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -652,6 +673,11 @@
                 </div>
 
                 <div class="space-y-1.5">
+                    <label class="block text-xs font-medium text-gray-400">Результат за день ($ — например, +140 или -70):</label>
+                    <input type="text" id="report-pnl-input" placeholder="+140 или -70" class="w-full bg-brand-dark border border-brand-border rounded-xl p-3 text-white text-xs font-mono focus:border-amber-400 outline-none">
+                </div>
+
+                <div class="space-y-1.5">
                     <label class="block text-xs font-medium text-gray-400">Уточнение или мысль к отчету (необязательно):</label>
                     <input type="text" id="report-comment-input" placeholder="Например: Вход по структуре, но поторопился с фиксацией..." class="w-full bg-brand-dark border border-brand-border rounded-xl p-3 text-white text-xs focus:border-amber-400 outline-none">
                 </div>
@@ -694,6 +720,23 @@
                     </div>
                     <div class="text-[11px] text-gray-500">На выходных сессия отдыхает — покой и тишина.</div>
                 </div>
+            </div>
+        </section>
+
+        <!-- MONTHLY PNL & DISCIPLINE CALENDARS (BEFORE SESSION FEED) -->
+        <section id="pnl-calendars-section" class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-calendar-days text-amber-400"></i>
+                        <span>Календарь Системности и PnL за Месяц</span>
+                    </h2>
+                    <p class="text-xs text-gray-400">Цвет ячейки — по системности отчёта (зелёный / красный), внутри — результат дня.</p>
+                </div>
+            </div>
+
+            <div id="pnl-calendars-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <!-- Динамически рендерится для текущего пользователя (слева) и второго участника (справа) -->
             </div>
         </section>
 
@@ -4438,6 +4481,330 @@ function closeModal(modalId) {
             }
             _origVerifyUnlockPassword();
         };
+
+        // =====================================================================
+        // КАЛЕНДАРЬ PNL И СИСТЕМНОСТИ ЗА МЕСЯЦ (ДВА АККАУНТА)
+        // =====================================================================
+        const PNL_CAL_STORAGE_KEY = 'local_pnl_calendar_v1';
+
+        function parsePnlAmount(rawVal) {
+            if (rawVal === undefined || rawVal === null) return 0;
+            const cleaned = String(rawVal).replace(/\s+/g, '').replace(',', '.').replace(/[^0-9.+-]/g, '');
+            if (!cleaned || cleaned === '+' || cleaned === '-') return 0;
+            const num = parseFloat(cleaned);
+            return Number.isFinite(num) ? Math.round(num * 100) / 100 : 0;
+        }
+
+        function formatSignedUsd(amount) {
+            const val = Number(amount) || 0;
+            const rounded = Math.abs(val % 1) < 0.001 ? val.toFixed(0) : val.toFixed(2);
+            if (val > 0) return `+$${rounded}`;
+            if (val < 0) return `-$${String(rounded).replace('-', '')}`;
+            return `+$0`;
+        }
+
+        function loadPnlCalendarStore() {
+            const now = new Date();
+            const monthKey = getMonthKey(now);
+            let store = {};
+            try {
+                store = JSON.parse(localStorage.getItem(PNL_CAL_STORAGE_KEY) || '{}');
+            } catch (e) {
+                store = {};
+            }
+            if (store.monthKey !== monthKey) {
+                store = {
+                    monthKey,
+                    daysByUser: {
+                        Vladimir: {},
+                        Max: {}
+                    }
+                };
+                localStorage.setItem(PNL_CAL_STORAGE_KEY, JSON.stringify(store));
+            }
+            if (!store.daysByUser) store.daysByUser = { Vladimir: {}, Max: {} };
+            if (!store.daysByUser.Vladimir) store.daysByUser.Vladimir = {};
+            if (!store.daysByUser.Max) store.daysByUser.Max = {};
+            return store;
+        }
+
+        function savePnlCalendarStore(store) {
+            localStorage.setItem(PNL_CAL_STORAGE_KEY, JSON.stringify(store));
+            if (isFirebaseConnected && dbInstance && window.fbSDK) {
+                const refPath = window.fbSDK.ref(dbInstance, `${DB_NODE_NAME}_pnl_cal/${store.monthKey}`);
+                window.fbSDK.set(refPath, store.daysByUser).catch(err => {
+                    console.error("PNL calendar Firebase sync error:", err);
+                });
+            }
+        }
+
+        function recordDayInPnlCalendar(author, timestamp, compliance, pnlAmount, comment) {
+            const d = new Date(timestamp);
+            const monthKey = getMonthKey(d);
+            const currentMonth = getMonthKey(new Date());
+            if (monthKey !== currentMonth) return;
+
+            const dayNum = d.getDate();
+            const store = loadPnlCalendarStore();
+            store.daysByUser[author][dayNum] = {
+                day: dayNum,
+                compliance: compliance === 'clean' ? 'clean' : 'violation',
+                pnl: parsePnlAmount(pnlAmount),
+                comment: comment || '',
+                updatedAt: Date.now()
+            };
+            savePnlCalendarStore(store);
+            renderPnlCalendars();
+        }
+
+        // Подхватываем поле суммы при отправке отчёта
+        const _origSubmitReport = submitReport;
+        submitReport = function() {
+            const pnlInput = document.getElementById('report-pnl-input');
+            const pnlValue = parsePnlAmount(pnlInput ? pnlInput.value : 0);
+            const commentInput = document.getElementById('report-comment-input');
+            const commentText = commentInput ? commentInput.value.trim() : '';
+
+            const now = new Date();
+            const sessionTs = reportData.customSessionTimestamp || (() => {
+                const sd = new Date(now);
+                if (now.getHours() < 9) sd.setDate(sd.getDate() - 1);
+                return sd.getTime();
+            })();
+
+            const complianceSnapshot = reportData.compliance || 'clean';
+            const authorSnapshot = currentUser;
+
+            _origSubmitReport();
+
+            if (reportData.image || isFirebaseConnected || true) {
+                recordDayInPnlCalendar(authorSnapshot, sessionTs, complianceSnapshot, pnlValue, commentText);
+                if (pnlInput) pnlInput.value = '';
+            }
+        };
+
+        // Также синхронизируем из ленты отчётов (если у отчёта есть поле pnl)
+        function syncCalendarsFromReports() {
+            const now = new Date();
+            const curYear = now.getFullYear();
+            const curMonth = now.getMonth();
+            const store = loadPnlCalendarStore();
+            let changed = false;
+
+            reportsHistory.forEach(rep => {
+                const d = new Date(rep.id);
+                if (d.getFullYear() === curYear && d.getMonth() === curMonth && store.daysByUser[rep.author]) {
+                    const dayNum = d.getDate();
+                    if (!store.daysByUser[rep.author][dayNum]) {
+                        store.daysByUser[rep.author][dayNum] = {
+                            day: dayNum,
+                            compliance: rep.compliance === 'clean' ? 'clean' : 'violation',
+                            pnl: parsePnlAmount(rep.pnl || 0),
+                            comment: rep.comment || '',
+                            updatedAt: rep.id
+                        };
+                        changed = true;
+                    }
+                }
+            });
+
+            if (changed) {
+                localStorage.setItem(PNL_CAL_STORAGE_KEY, JSON.stringify(store));
+            }
+        }
+
+        function renderPnlCalendars() {
+            const grid = document.getElementById('pnl-calendars-grid');
+            if (!grid) return;
+
+            syncCalendarsFromReports();
+
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            // Смещение от понедельника (0 = Пн ... 6 = Вс)
+            const firstWeekdayMondayBased = (new Date(year, month, 1).getDay() + 6) % 7;
+
+            const monthUpperNames = [
+                'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE',
+                'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'
+            ];
+            const monthTitle = monthUpperNames[month];
+
+            const store = loadPnlCalendarStore();
+            const otherUser = currentUser === 'Vladimir' ? 'Max' : 'Vladimir';
+            const orderedUsers = [currentUser, otherUser];
+
+            // Границы текущей недели (Пн..Вс) в рамках текущего месяца
+            const currentMonday = getMondayOfDate(now);
+            const currentSunday = new Date(currentMonday);
+            currentSunday.setDate(currentMonday.getDate() + 6);
+
+            grid.innerHTML = '';
+
+            orderedUsers.forEach((userName, idx) => {
+                const isActiveUserCard = (idx === 0);
+                const userDays = store.daysByUser[userName] || {};
+
+                let sysCount = 0;
+                let errCount = 0;
+                let monthSum = 0;
+                let weekSum = 0;
+                let worstDay = 0;
+
+                Object.values(userDays).forEach(entry => {
+                    if (!entry || !entry.day) return;
+                    if (entry.compliance === 'clean') sysCount++;
+                    else errCount++;
+
+                    const pnl = parsePnlAmount(entry.pnl);
+                    monthSum += pnl;
+                    if (pnl < worstDay) worstDay = pnl;
+
+                    const entryDate = new Date(year, month, entry.day);
+                    if (entryDate >= currentMonday && entryDate <= currentSunday) {
+                        weekSum += pnl;
+                    }
+                });
+
+                const leadingBlanks = Array.from({ length: firstWeekdayMondayBased }, () => `<div></div>`).join('');
+
+                const dayCells = Array.from({ length: daysInMonth }, (_, i) => {
+                    const dayNum = i + 1;
+                    const paddedDay = String(dayNum).padStart(2, '0');
+                    const entry = userDays[dayNum];
+
+                    if (!entry) {
+                        const isTodayBox = (dayNum === now.getDate());
+                        return `
+                            <div class="pnl-day-box bg-[#12161f] border ${isTodayBox ? 'border-gray-400/70 text-white' : 'border-white/5 text-gray-400'}">
+                                ${paddedDay}
+                            </div>
+                        `;
+                    }
+
+                    const isSys = entry.compliance === 'clean';
+                    const pnlText = formatSignedUsd(entry.pnl);
+                    const boxColorCls = isSys
+                        ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300'
+                        : 'bg-rose-500/15 border-rose-500/50 text-rose-300';
+
+                    const tipText = `${paddedDay} число · ${isSys ? 'Системно' : 'Не системно'} · ${pnlText}${entry.comment ? ' · ' + entry.comment : ''}`;
+
+                    return `
+                        <div title="${tipText.replace(/"/g, '&quot;')}" class="pnl-day-box pnl-filled border ${boxColorCls}">
+                            ${pnlText}
+                        </div>
+                    `;
+                }).join('');
+
+                const cardBorderCls = isActiveUserCard
+                    ? 'border-amber-400/60 ring-1 ring-amber-400/20'
+                    : 'border-blue-400/35';
+
+                const nameBadgeCls = isActiveUserCard
+                    ? 'text-amber-400 bg-amber-500/10 border-amber-500/30'
+                    : 'text-blue-400 bg-blue-500/10 border-blue-500/25';
+
+                const weekCls = weekSum < 0 ? 'text-rose-400' : 'text-emerald-400';
+                const monthCls = monthSum < 0 ? 'text-rose-400' : 'text-emerald-400';
+                const worstCls = worstDay < 0 ? 'text-rose-400' : 'text-emerald-400';
+
+                const cardHtml = `
+                    <div class="rounded-2xl bg-[#090c10] border ${cardBorderCls} p-5 sm:p-6 shadow-2xl space-y-5">
+                        <!-- Верхняя строка: название + счётчик -->
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 flex-wrap">
+                                <span class="text-[11px] sm:text-xs font-bold tracking-wider uppercase text-gray-300">
+                                    PNL CALENDAR · ${monthTitle}
+                                </span>
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${nameBadgeCls}">
+                                    ${userName}${isActiveUserCard ? ' (Активный)' : ''}
+                                </span>
+                            </div>
+
+                            <span class="text-xs font-mono font-semibold px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/40 shrink-0">
+                                ${sysCount}W · ${errCount}L
+                            </span>
+                        </div>
+
+                        <!-- Дни недели -->
+                        <div class="pnl-calendar-grid text-[11px] font-medium text-gray-400 text-center pb-1">
+                            <div>M</div>
+                            <div>T</div>
+                            <div>W</div>
+                            <div>T</div>
+                            <div>F</div>
+                            <div>S</div>
+                            <div>S</div>
+                        </div>
+
+                        <!-- Сетка чисел / PnL -->
+                        <div class="pnl-calendar-grid">
+                            ${leadingBlanks}
+                            ${dayCells}
+                        </div>
+
+                        <!-- Нижняя строка: Week / Month / Worst -->
+                        <div class="pt-3 border-t border-white/10 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm font-semibold">
+                            <div class="text-gray-300">
+                                Week <span class="font-mono ${weekCls}">${formatSignedUsd(weekSum)}</span>
+                            </div>
+                            <div class="text-gray-300">
+                                Month <span class="font-mono ${monthCls}">${formatSignedUsd(monthSum)}</span>
+                            </div>
+                            <div class="text-gray-300">
+                                Worst <span class="font-mono ${worstCls}">${formatSignedUsd(worstDay)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                grid.innerHTML += cardHtml;
+            });
+        }
+
+        // Слушатель ветки календаря PnL в Firebase
+        function bindPnlCalendarFirebaseListener() {
+            if (!isFirebaseConnected || !dbInstance || !window.fbSDK) return;
+            const monthKey = getMonthKey(new Date());
+            const calRef = window.fbSDK.ref(dbInstance, `${DB_NODE_NAME}_pnl_cal/${monthKey}`);
+            window.fbSDK.onValue(calRef, (snapshot) => {
+                const remoteDays = snapshot.val();
+                if (remoteDays && typeof remoteDays === 'object') {
+                    const store = loadPnlCalendarStore();
+                    store.daysByUser = {
+                        Vladimir: remoteDays.Vladimir || {},
+                        Max: remoteDays.Max || {}
+                    };
+                    localStorage.setItem(PNL_CAL_STORAGE_KEY, JSON.stringify(store));
+                    renderPnlCalendars();
+                }
+            });
+        }
+
+        const _origInitFirebaseForPnl = initFirebase;
+        initFirebase = function(cfg) {
+            _origInitFirebaseForPnl(cfg);
+            setTimeout(() => bindPnlCalendarFirebaseListener(), 300);
+        };
+
+        const _origRenderReportsFeedForPnl = renderReportsFeed;
+        renderReportsFeed = function() {
+            _origRenderReportsFeedForPnl();
+            renderPnlCalendars();
+        };
+
+        const _origUpdateUserUIForPnl = updateUserUI;
+        updateUserUI = function() {
+            _origUpdateUserUIForPnl();
+            renderPnlCalendars();
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderPnlCalendars();
+        });
     </script>
     
 </body>
