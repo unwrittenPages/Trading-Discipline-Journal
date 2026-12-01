@@ -699,14 +699,19 @@
 
         <!-- SESSION FEED / HISTORY SECTION -->
         <section class="space-y-4">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-base sm:text-lg font-bold text-white flex items-center space-x-2">
+                    <h2 class="text-base sm:text-lg font-bold text-white flex items-center flex-wrap gap-2">
                         <span>Совместный Журнал Сессий</span>
                         <span class="text-xs bg-brand-card border border-brand-border text-gray-400 font-normal px-2.5 py-0.5 rounded-full" id="reports-count">0 записей</span>
                     </h2>
                     <p class="text-xs text-gray-400">Синхронизированные отчёты Владимира и Брата.</p>
                 </div>
+
+                <button type="button" onclick="openResetReportsModal()" title="Сбросить все отчёты (требуется пароль)" class="text-xs bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 hover:text-rose-300 px-3 py-2 rounded-xl border border-rose-500/30 font-semibold flex items-center gap-1.5 transition shrink-0">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>Reset</span>
+                </button>
             </div>
 
             <!-- List of Expandable Accordion Rows -->
@@ -4358,6 +4363,75 @@ function closeModal(modalId) {
             const isClamped = el.classList.toggle('line-clamp-2');
             el.title = isClamped ? 'Нажмите, чтобы прочитать полностью' : 'Нажмите, чтобы свернуть';
         }
+
+        // =====================================================================
+        // СБРОС ОТЧЁТОВ ЖУРНАЛА ПО ПАРОЛЮ (1888)
+        // =====================================================================
+        let unlockModalPurpose = 'session'; // 'session' | 'reset_reports'
+
+        function openResetReportsModal() {
+            unlockModalPurpose = 'reset_reports';
+            const modal = document.getElementById('unlock-modal');
+            const titleEl = modal?.querySelector('h3');
+            const descEl = modal?.querySelector('p');
+            const inputEl = document.getElementById('unlock-password-input');
+
+            if (titleEl) titleEl.innerText = 'Сброс всех отчётов';
+            if (descEl) descEl.innerText = 'Внимание: все записи журнала будут удалены. Введите пароль для подтверждения:';
+            if (inputEl) {
+                inputEl.value = '';
+                modal?.classList.remove('hidden');
+                inputEl.focus();
+            }
+        }
+
+        function executeReportsReset() {
+            reportsHistory = [];
+            openAccordions = [];
+            localStorage.removeItem('local_trading_reports');
+
+            if (isFirebaseConnected && dbInstance && dbRef) {
+                window.fbSDK.set(dbRef, null).then(() => {
+                    renderReportsFeed();
+                    initSessionTimer();
+                }).catch(err => {
+                    console.error("Firebase reset reports error:", err);
+                    renderReportsFeed();
+                    initSessionTimer();
+                });
+            } else {
+                renderReportsFeed();
+                initSessionTimer();
+            }
+        }
+
+        const _origCloseUnlockModal = closeUnlockModal;
+        closeUnlockModal = function() {
+            _origCloseUnlockModal();
+            unlockModalPurpose = 'session';
+            const modal = document.getElementById('unlock-modal');
+            const titleEl = modal?.querySelector('h3');
+            const descEl = modal?.querySelector('p');
+            if (titleEl) titleEl.innerText = 'Досрочный разблокировщик';
+            if (descEl) descEl.innerText = 'Сессия ещё идёт. Введите пароль для принудительного открытия формы отчёта:';
+        };
+
+        const _origVerifyUnlockPassword = verifyUnlockPassword;
+        verifyUnlockPassword = function() {
+            if (unlockModalPurpose === 'reset_reports') {
+                const inputEl = document.getElementById('unlock-password-input');
+                const val = inputEl ? inputEl.value : '';
+                if (val === SESSION_UNLOCK_PASSWORD) {
+                    executeReportsReset();
+                    closeUnlockModal();
+                } else {
+                    alert('Неверный пароль!');
+                    if (inputEl) inputEl.value = '';
+                }
+                return;
+            }
+            _origVerifyUnlockPassword();
+        };
     </script>
     
 </body>
