@@ -4297,12 +4297,7 @@ function closeModal(modalId) {
                                 <option value="no_trades" ${draft.outcome === 'no_trades' ? 'selected' : ''}>Без сделок</option>
                             </select>
 
-                            <!-- Выбор тейк / стоп / профит -->
-                            <select onchange="updateMwDraftField('${isoDate}', 'outcome', this.value)" class="mw-custom-select w-full bg-brand-dark border border-brand-border rounded-lg pl-2.5 py-1.5 text-[11px] text-white focus:border-amber-400 outline-none truncate">
-                                <option value="take" ${draft.outcome === 'take' ? 'selected' : ''}>Тейк</option>
-                                <option value="profit" ${draft.outcome === 'profit' ? 'selected' : ''}>Профит</option>
-                                <option value="stop" ${draft.outcome === 'stop' ? 'selected' : ''}>Стоп</option>
-                            </select>
+        
 
                             <!-- Комментарий -->
                             <input type="text" value="${draft.comment.replace(/"/g, '&quot;')}" oninput="updateMwDraftField('${isoDate}', 'comment', this.value)" placeholder="Комментарий к графику..." class="w-full bg-brand-dark border border-brand-border rounded-lg px-2.5 py-1.5 text-[11px] text-white focus:border-amber-400 outline-none">
