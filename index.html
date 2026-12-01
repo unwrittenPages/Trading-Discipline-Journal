@@ -849,7 +849,7 @@
 
  <!-- Modal Checklist for Rules & System AMD Guide -->
     <div id="rule-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="glass-panel w-full max-w-2xl md:max-w-3xl lg:max-w-4xl rounded-2xl p-6 border border-brand-border space-y-5 max-h-[90vh] flex flex-col shadow-2xl transition-all duration-300" data-lenis-prevent style="padding: 1rem 0.1rem 0rem 1rem;>
+    <div class="glass-panel w-full max-w-2xl md:max-w-3xl lg:max-w-4xl rounded-2xl p-6 border border-brand-border space-y-5 max-h-[90vh] flex flex-col shadow-2xl transition-all duration-300" data-lenis-prevent>
             <div class="flex items-center justify-between border-b border-brand-border pb-3 flex-shrink-0 gap-4">
                 <!-- Обертка с маской overflow-hidden для эффекта бегущей строки -->
                 <div class="flex items-center space-x-2 flex-1 min-w-0 overflow-hidden relative">
@@ -1438,9 +1438,8 @@ const DB_NODE_NAME = 'reports_vladimir';
                 }
 
                 rulesList.forEach((rule, idx) => {
-                    const isLastItem = idx === rulesList.length - 1;
                     const btn = document.createElement('div');
-                    btn.className = `glass-card p-3.5 rounded-xl border border-brand-border hover:border-amber-400/50 cursor-pointer transition flex items-center justify-between font-medium group relative hover:z-20 ${isLastItem ? 'mb-4' : ''}`;
+                    btn.className = "glass-card p-3.5 rounded-xl border border-brand-border hover:border-amber-400/50 cursor-pointer transition flex items-center justify-between font-medium group relative hover:z-20";
                     btn.innerHTML = `
                         <div class="flex items-center space-x-2 min-w-0 pr-2">
                             <span class="w-6 h-6 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center font-bold text-[11px] border border-amber-500/20 flex-shrink-0">${idx}</span>
