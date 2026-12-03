@@ -1181,6 +1181,47 @@
         </div>
     </div>
 
+    <!-- Модалка краткого комментария за текущую неделю -->
+<div id="mw-week-comment-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden" onclick="closeWeekCommentModal()">
+    <div class="glass-panel max-w-md w-full rounded-2xl p-5 sm:p-6 border border-amber-500/30 space-y-4 shadow-2xl" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between border-b border-brand-border/60 pb-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center border border-amber-500/30">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </div>
+                <div>
+                    <h3 id="mw-week-comment-title" class="font-bold text-white text-sm sm:text-base">Итог недели</h3>
+                    <p id="mw-week-comment-meta" class="text-[11px] text-gray-400">Кратко и по сути за всю неделю</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeWeekCommentModal()" class="text-gray-400 hover:text-white p-1">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <div class="space-y-1.5">
+            <label for="mw-week-comment-textarea" class="block text-xs font-medium text-gray-300">
+                Главный вывод, дисциплина и наблюдения за неделю:
+            </label>
+            <textarea id="mw-week-comment-textarea" rows="4" placeholder="Например: Неделя прошла спокойно, держал риск и ждал подтверждение после 10:00..." class="w-full bg-brand-dark border border-brand-border rounded-xl p-3 text-white text-xs leading-relaxed focus:border-amber-400 outline-none resize-none"></textarea>
+        </div>
+
+        <div class="flex items-center justify-between pt-1 gap-2">
+            <button type="button" id="mw-week-comment-clear" onclick="clearWeekComment()" class="text-xs text-rose-400 hover:text-rose-300 px-3 py-2 rounded-xl hover:bg-rose-500/10 transition">
+                Очистить
+            </button>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="closeWeekCommentModal()" class="px-4 py-2 rounded-xl bg-brand-card hover:bg-gray-800 text-gray-300 text-xs border border-brand-border transition">
+                    Отмена
+                </button>
+                <button type="button" onclick="saveWeekComment()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition shadow-lg shadow-amber-500/20">
+                    Сохранить
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
     <!-- Firebase Sync Config Modal -->
     <div id="firebase-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="glass-panel max-w-lg w-full rounded-2xl p-6 border border-brand-border space-y-4">
@@ -4486,15 +4527,39 @@ function closeModal(modalId) {
                     `;
                 }).join('');
 
-                rowDiv.innerHTML = `
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-gray-200">Неделя ${weekObj.weekNum} месяца</span>
-                        ${weekTag}
-                    </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-                        ${cellsHtml}
-                    </div>
-                `;
+               const hasWeekComment = Boolean((userMonthEntries._weekComments?.[weekObj.weekNum]?.text || '').trim());
+const weekCommentText = (userMonthEntries._weekComments?.[weekObj.weekNum]?.text || '').trim();
+
+const currentWeekActionHtml = isCurrentWeekRow ? `
+    <button type="button" onclick="openWeekCommentModal(${weekObj.weekNum})" title="${hasWeekComment ? weekCommentText.replace(/"/g, '&quot;') : 'Прокомментировать текущую неделю'}" class="text-[11px] px-2.5 py-1 rounded-lg border font-semibold transition inline-flex items-center gap-1.5 ${
+        hasWeekComment
+            ? 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border-amber-400/50'
+            : 'bg-brand-card hover:bg-gray-800 text-gray-300 hover:text-amber-300 border-brand-border'
+    }">
+        <i class="fa-solid fa-comment-dots text-amber-400"></i>
+        <span>${hasWeekComment ? 'Комментарий недели' : 'Коммент недели'}</span>
+    </button>
+` : '';
+
+rowDiv.innerHTML = `
+    <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <span class="text-xs font-bold text-gray-200 shrink-0">Неделя ${weekObj.weekNum} месяца</span>
+            ${isCurrentWeekRow && hasWeekComment ? `
+                <span onclick="openWeekCommentModal(${weekObj.weekNum})" title="Нажмите, чтобы открыть или изменить" class="text-[11px] text-amber-200/90 italic truncate cursor-pointer hover:text-amber-300 transition">
+                    «${weekCommentText.replace(/</g, '&lt;').replace(/>/g, '&gt;')}»
+                </span>
+            ` : ''}
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+            ${currentWeekActionHtml}
+            ${weekTag}
+        </div>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        ${cellsHtml}
+    </div>
+`;
                 monthContainer.appendChild(rowDiv);
             });
         }
@@ -4996,6 +5061,61 @@ window.addEventListener('resize', fitMobileCalendarCells);
         img.src = e.target.result;
     };
     reader.readAsDataURL(file);
+}
+
+        let activeWeekCommentNum = null;
+
+function openWeekCommentModal(weekNum) {
+    activeWeekCommentNum = weekNum;
+    const store = loadMwStore();
+    const currentText = store.entriesByUser[currentUser]?._weekComments?.[weekNum]?.text || '';
+
+    const titleEl = document.getElementById('mw-week-comment-title');
+    const metaEl = document.getElementById('mw-week-comment-meta');
+    const taEl = document.getElementById('mw-week-comment-textarea');
+
+    if (titleEl) titleEl.innerText = `Комментарий · Неделя ${weekNum}`;
+    if (metaEl) metaEl.innerText = `${currentUser} · Кратко и по сути за всю неделю`;
+    if (taEl) {
+        taEl.value = currentText;
+        openModal('mw-week-comment-modal');
+        setTimeout(() => taEl.focus(), 50);
+    }
+}
+
+function closeWeekCommentModal() {
+    activeWeekCommentNum = null;
+    closeModal('mw-week-comment-modal');
+}
+
+function saveWeekComment() {
+    if (!activeWeekCommentNum) return;
+    const taEl = document.getElementById('mw-week-comment-textarea');
+    const text = (taEl ? taEl.value : '').trim();
+
+    const store = loadMwStore();
+    if (!store.entriesByUser[currentUser]._weekComments) {
+        store.entriesByUser[currentUser]._weekComments = {};
+    }
+
+    if (text) {
+        store.entriesByUser[currentUser]._weekComments[activeWeekCommentNum] = {
+            text,
+            updatedAt: Date.now()
+        };
+    } else {
+        delete store.entriesByUser[currentUser]._weekComments[activeWeekCommentNum];
+    }
+
+    saveMwStore(store);
+    closeWeekCommentModal();
+    renderMonthlyWeeklyTracker();
+}
+
+function clearWeekComment() {
+    const taEl = document.getElementById('mw-week-comment-textarea');
+    if (taEl) taEl.value = '';
+    saveWeekComment();
 }
     </script>
     
