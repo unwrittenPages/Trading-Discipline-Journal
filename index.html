@@ -4352,14 +4352,19 @@ function closeModal(modalId) {
                                 <span class="text-[10px] leading-none px-2 py-1 rounded-md border font-semibold whitespace-nowrap shrink-0 ${st.cls}">${st.short}</span>
                             </div>
                             ${savedEntry.image ? `
-                                <div onclick="openLightbox('${savedEntry.image}')" class="rounded-lg overflow-hidden border border-brand-border bg-black/50 cursor-zoom-in">
-                                    <img src="${savedEntry.image}" class="w-full h-24 object-cover">
-                                </div>
-                            ` : `<div class="h-24 rounded-lg border border-dashed border-brand-border/60 flex items-center justify-center text-[11px] text-gray-500">Без скриншота</div>`}
-                            <div class="text-xs font-semibold flex items-center gap-1.5 ${oc.color}">
-                                <i class="${oc.icon}"></i>
-                                <span>${oc.label}</span>
-                            </div>
+    <div onclick="openLightbox('${savedEntry.image}')" class="rounded-lg overflow-hidden border border-brand-border bg-black/50 cursor-zoom-in">
+        <img src="${savedEntry.image}" class="w-full h-24 object-cover">
+    </div>
+` : `
+    <div class="h-24 rounded-lg border border-dashed border-brand-border/60 flex flex-col items-center justify-center gap-1.5 bg-brand-dark/40 px-2">
+        <span class="text-[11px] text-gray-500">Без скриншота</span>
+        <label class="text-[10px] bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 font-semibold px-2.5 py-1 rounded-md border border-amber-500/30 cursor-pointer transition inline-flex items-center gap-1">
+            <i class="fa-solid fa-camera"></i>
+            <span>Добавить скрин</span>
+            <input type="file" accept="image/*" onchange="attachSavedDayImage('${isoDate}', event)" class="hidden">
+        </label>
+    </div>
+`}
                             ${savedEntry.comment ? `
                                 <p id="mw-saved-comment-${isoDate}" onclick="toggleMwSavedComment('${isoDate}', event)" title="Нажмите, чтобы прочитать полностью" class="text-[11px] text-gray-300 line-clamp-2 italic cursor-pointer hover:text-white transition select-text">
                                     "${savedEntry.comment.replace(/</g, '&lt;').replace(/>/g, '&gt;')}"
@@ -4955,6 +4960,43 @@ window.addEventListener('resize', fitMobileCalendarCells);
         window.addEventListener('DOMContentLoaded', () => {
             renderPnlCalendars();
         });
+
+        function attachSavedDayImage(isoDate, event) {
+    const file = event?.target?.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+            const canvas = document.createElement('canvas');
+            const maxDim = 960;
+            let w = img.width;
+            let h = img.height;
+            if (w > h && w > maxDim) {
+                h *= maxDim / w;
+                w = maxDim;
+            } else if (h > maxDim) {
+                w *= maxDim / h;
+                h = maxDim;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+            const store = loadMwStore();
+            if (store.entriesByUser[currentUser]?.[isoDate]) {
+                store.entriesByUser[currentUser][isoDate].image = dataUrl;
+                saveMwStore(store);
+                renderMonthlyWeeklyTracker();
+            }
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
     </script>
     
 </body>
