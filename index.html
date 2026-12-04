@@ -4226,15 +4226,16 @@ function closeModal(modalId) {
             const store = loadMwStore();
 
             const record = {
-                isoDate,
-                label: labelText,
-                author: currentUser,
-                systemStatus: draft.systemStatus,
-                outcome: draft.outcome,
-                comment: (draft.comment || '').trim(),
-                image: draft.image || null,
-                savedAt: Date.now()
-            };
+    isoDate,
+    label: labelText,
+    author: currentUser,
+    systemStatus: draft.systemStatus,
+    outcome: draft.outcome,
+    subOutcome: draft.outcome === 'one_reentry' ? (draft.subOutcome || 'stop_stop') : null,
+    comment: (draft.comment || '').trim(),
+    image: draft.image || null,
+    savedAt: Date.now()
+};
 
             const finalizeSave = () => {
                 store.entriesByUser[currentUser][isoDate] = record;
@@ -4275,27 +4276,35 @@ function closeModal(modalId) {
                 tileBorder: 'border-rose-500/50 bg-rose-500/10'
             };
         }
-
-       function getOutcomeMeta(outcome) {
-            if (outcome === 'take') {
-                return { label: 'Тейк', icon: 'fa-solid fa-arrow-trend-up', color: 'text-emerald-400' };
-            }
-            if (outcome === 'buz') {
-                return { label: 'БУЗ', icon: 'fa-solid fa-shield-halved', color: 'text-amber-400' };
-            }
-            if (outcome === 'no_trades') {
-                return { label: 'Без сделок', icon: 'fa-solid fa-minus', color: 'text-gray-400' };
-            }
-            return { label: 'Стоп', icon: 'fa-solid fa-arrow-trend-down', color: 'text-rose-400' };
+function getOutcomeMeta(outcome, subOutcome) {
+    if (outcome === 'take') {
+        return { label: 'Тейк', icon: 'fa-solid fa-arrow-trend-up', color: 'text-emerald-400' };
+    }
+    if (outcome === 'buz') {
+        return { label: 'БУЗ', icon: 'fa-solid fa-shield-halved', color: 'text-amber-400' };
+    }
+    if (outcome === 'no_trades') {
+        return { label: 'Без сделок', icon: 'fa-solid fa-minus', color: 'text-gray-400' };
+    }
+    if (outcome === 'one_reentry') {
+        if (subOutcome === 'stop_take') {
+            return { label: '1 + перезаход · стоп-тейк', icon: 'fa-solid fa-arrows-turn-to-dots', color: 'text-amber-300' };
         }
+        if (subOutcome === 'stop_buz') {
+            return { label: '1 + перезаход · стоп БУЗ', icon: 'fa-solid fa-arrows-turn-to-dots', color: 'text-amber-400' };
+        }
+        return { label: '1 + перезаход · стоп-стоп', icon: 'fa-solid fa-arrows-turn-to-dots', color: 'text-rose-400' };
+    }
+    return { label: 'Стоп', icon: 'fa-solid fa-arrow-trend-down', color: 'text-rose-400' };
+}
 
-        function openMwCellModal(isoDate, dayTitle) {
-            const store = loadMwStore();
-            const entry = store.entriesByUser[currentUser]?.[isoDate];
-            if (!entry) return;
+       function openMwCellModal(isoDate, dayTitle) {
+    const store = loadMwStore();
+    const entry = store.entriesByUser[currentUser]?.[isoDate];
+    if (!entry) return;
 
-            const statusMeta = getStatusMeta(entry.systemStatus);
-            const outcomeMeta = getOutcomeMeta(entry.outcome);
+    const statusMeta = getStatusMeta(entry.systemStatus);
+    const outcomeMeta = getOutcomeMeta(entry.outcome, entry.subOutcome);
 
             document.getElementById('mw-detail-title').innerText = `${dayTitle} — ${entry.author}`;
             document.getElementById('mw-detail-meta').innerText = `Дата: ${entry.isoDate}`;
@@ -4390,7 +4399,7 @@ function closeModal(modalId) {
 
                 if (savedEntry) {
                     const st = getStatusMeta(savedEntry.systemStatus);
-                    const oc = getOutcomeMeta(savedEntry.outcome);
+                    const oc = getOutcomeMeta(savedEntry.outcome, savedEntry.subOutcome);
                     card.innerHTML = `
                         <div class="space-y-2">
                             <div class="flex items-center justify-between gap-1.5">
@@ -4448,14 +4457,22 @@ function closeModal(modalId) {
                                     </div>
                                 `}
                             </div>
+<!-- Выбор тейк / БУЗ / стоп / без сделок / 1 + перезаход -->
+<select onchange="updateMwDraftField('${isoDate}', 'outcome', this.value)" class="mw-custom-select w-full bg-brand-dark border border-brand-border rounded-lg pl-2.5 py-1.5 text-[11px] text-white focus:border-amber-400 outline-none truncate">
+    <option value="take" ${draft.outcome === 'take' ? 'selected' : ''}>Тейк</option>
+    <option value="buz" ${draft.outcome === 'buz' ? 'selected' : ''}>БУЗ</option>
+    <option value="stop" ${draft.outcome === 'stop' ? 'selected' : ''}>Стоп</option>
+    <option value="no_trades" ${draft.outcome === 'no_trades' ? 'selected' : ''}>Без сделок</option>
+    <option value="one_reentry" ${draft.outcome === 'one_reentry' ? 'selected' : ''}>1 + перезаход</option>
+</select>
 
-                         <!-- Выбор тейк / БУЗ / стоп / без сделок -->
-                            <select onchange="updateMwDraftField('${isoDate}', 'outcome', this.value)" class="mw-custom-select w-full bg-brand-dark border border-brand-border rounded-lg pl-2.5 py-1.5 text-[11px] text-white focus:border-amber-400 outline-none truncate">
-                                <option value="take" ${draft.outcome === 'take' ? 'selected' : ''}>Тейк</option>
-                                <option value="buz" ${draft.outcome === 'buz' ? 'selected' : ''}>БУЗ</option>
-                                <option value="stop" ${draft.outcome === 'stop' ? 'selected' : ''}>Стоп</option>
-                                <option value="no_trades" ${draft.outcome === 'no_trades' ? 'selected' : ''}>Без сделок</option>
-                            </select>
+${draft.outcome === 'one_reentry' ? `
+    <select onchange="updateMwDraftField('${isoDate}', 'subOutcome', this.value)" class="mw-custom-select w-full bg-brand-dark/90 border border-amber-500/40 rounded-lg pl-2.5 py-1.5 text-[11px] text-amber-200 focus:border-amber-400 outline-none truncate">
+        <option value="stop_stop" ${draft.subOutcome === 'stop_stop' ? 'selected' : ''}>стоп-стоп</option>
+        <option value="stop_take" ${draft.subOutcome === 'stop_take' ? 'selected' : ''}>стоп-тейк</option>
+        <option value="stop_buz" ${draft.subOutcome === 'stop_buz' ? 'selected' : ''}>стоп БУЗ</option>
+    </select>
+` : ''}
 
         
 
@@ -4495,7 +4512,7 @@ function closeModal(modalId) {
                     const entry = userMonthEntries[d.isoDate];
                     if (entry) {
                         const st = getStatusMeta(entry.systemStatus);
-                        const oc = getOutcomeMeta(entry.outcome);
+                        const oc = getOutcomeMeta(entry.outcome, entry.subOutcome);
                         return `
                             <div onclick="openMwCellModal('${d.isoDate}', '${d.weekdayShort}, ${d.dayNum}')" class="month-cell-tile h-20 rounded-xl p-2 border cursor-pointer flex flex-col justify-between ${st.tileBorder}">
                                 <div class="flex items-center justify-between text-[11px] font-bold text-white">
@@ -5121,6 +5138,34 @@ function clearWeekComment() {
     const taEl = document.getElementById('mw-week-comment-textarea');
     if (taEl) taEl.value = '';
     saveWeekComment();
+}
+
+        function getDraftForDay(isoDate) {
+    const key = `${currentUser}_${isoDate}`;
+    if (!mwDrafts[key]) {
+        mwDrafts[key] = {
+            systemStatus: 'full', // 'full' | 'partial' | 'violation'
+            outcome: 'take',      // 'take' | 'buz' | 'stop' | 'no_trades' | 'one_reentry'
+            subOutcome: 'stop_stop', // 'stop_stop' | 'stop_take'
+            comment: '',
+            image: null
+        };
+    }
+    if (!mwDrafts[key].subOutcome) {
+        mwDrafts[key].subOutcome = 'stop_stop';
+    }
+    return mwDrafts[key];
+}
+
+        function updateMwDraftField(isoDate, field, value) {
+    const draft = getDraftForDay(isoDate);
+    draft[field] = value;
+    if (field === 'outcome') {
+        if (value === 'one_reentry' && !draft.subOutcome) {
+            draft.subOutcome = 'stop_stop';
+        }
+        renderMonthlyWeeklyTracker();
+    }
 }
     </script>
     
