@@ -4503,7 +4503,7 @@ ${draft.outcome === 'one_reentry' ? `
 
                 const isCurrentWeekRow = (weekObj.weekNum === info.weekNumberInMonth);
                 const weekTag = isCurrentWeekRow
-                    ? `<span class="text-[10px] px-2 py-0.5 rounded-lg py-1 font-semibold  bg-amber-500/15 text-amber-400 border border-amber-500/30 font-semibold">Текущая неделя</span>`
+                    ? `<span class="text-[10px] px-2 rounded-lg py-1 font-semibold  bg-amber-500/15 text-amber-400 border border-amber-500/30 font-semibold">Текущая неделя</span>`
                     : (weekObj.weekNum < info.weekNumberInMonth
                         ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-brand-card text-gray-400 border border-brand-border">Прошла</span>`
                         : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-brand-card/60 text-gray-500 border border-brand-border/50">Предстоит</span>`);
