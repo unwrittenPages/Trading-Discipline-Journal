@@ -4472,9 +4472,9 @@ function getOutcomeMeta(outcome, subOutcome) {
 
 ${draft.outcome === 'one_reentry' ? `
     <select onchange="updateMwDraftField('${isoDate}', 'subOutcome', this.value)" class="mw-custom-select w-full bg-brand-dark/90 border border-amber-500/40 rounded-lg pl-2.5 py-1.5 text-[11px] text-amber-200 focus:border-amber-400 outline-none truncate">
-        <option value="stop_stop" ${draft.subOutcome === 'stop_stop' ? 'selected' : ''}>стоп-стоп</option>
         <option value="stop_take" ${draft.subOutcome === 'stop_take' ? 'selected' : ''}>стоп-тейк</option>
-        <option value="stop_buz" ${draft.subOutcome === 'stop_buz' ? 'selected' : ''}>стоп БУЗ</option>
+        <option value="stop_stop" ${draft.subOutcome === 'stop_stop' ? 'selected' : ''}>стоп-стоп</option>
+        <option value="stop_buz" ${draft.subOutcome === 'stop_buz' ? 'selected' : ''}>стоп-БУЗ</option>
     </select>
 ` : ''}
 
