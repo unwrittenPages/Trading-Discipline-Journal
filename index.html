@@ -4477,7 +4477,7 @@ ${draft.outcome === 'one_reentry' ? `
         
 
                             <!-- Комментарий -->
-                            <input type="text" name="mw_day_note_${isoDate}" autocomplete="off" data-lpignore="true" value="${draft.comment.replace(/"/g, '&quot;')}" oninput="updateMwDraftField('${isoDate}', 'comment', this.value)" placeholder="Комментарий к графику..." class="w-full bg-brand-dark border border-brand-border rounded-lg px-2.5 py-1.5 text-[11px] text-white focus:border-amber-400 outline-none">
+<textarea rows="1" name="mw_day_note_${isoDate}" oninput="updateMwDraftField('${isoDate}', 'comment', this.value)" placeholder="Комментарий к графику..." class="w-full bg-brand-dark border border-brand-border rounded-lg px-2.5 py-1.5 text-[11px] text-white focus:border-amber-400 outline-none resize-none overflow-hidden whitespace-nowrap">${draft.comment.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</textarea>
                         </div>
 
                         <!-- Отправка в свою ячейку текущего месяца -->
