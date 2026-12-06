@@ -910,22 +910,25 @@
                         <span id="rule-modal-main-title" class="block">Кодекс Дисциплины и Регламент AMD</span>
                     </h3>
                 </div>
-
-                <div class="flex items-center space-x-2 flex-shrink-0">
-                    <button id="edit-rule-btn" type="button" title="Редактировать этап"
-  class="w-7 h-7 rounded-lg bg-white/5 hover:bg-amber-500/20 text-gray-300 hover:text-amber-400 border border-white/10 hover:border-amber-400/40 flex items-center justify-center transition">
-  <i class="fa-solid fa-pencil text-xs"></i>
-</button>
                     <!-- Кнопки изменения шрифта -->
                     <div class="flex items-center space-x-1 bg-brand-dark/60 border border-brand-border rounded-lg px-1.5 py-0.5 text-xs">
                         <button onclick="adjustRuleFontSize(-1)" class="text-gray-400 hover:text-amber-400 px-1 font-bold transition" title="Уменьшить шрифт">A-</button>
                         <span class="text-brand-border">|</span>
                         <button onclick="adjustRuleFontSize(1)" class="text-gray-400 hover:text-amber-400 px-1 font-bold transition" title="Увеличить шрифт">A+</button>
                     </div>
-                    <!-- Кнопка закрытия / возврата -->
-                    <button id="rule-modal-top-btn" onclick="toggleRuleModal()" class="text-gray-400 hover:text-amber-400 text-lg p-1 transition group" title="Закрыть">
-                        <i id="rule-modal-top-icon" class="fa-solid fa-xmark text-gray-400 group-hover:text-amber-400 transition-colors"></i>
-                    </button>
+
+                    <!-- Кнопка карандаша (показывается ТОЛЬКО внутри открытого этапа) -->
+        <button id="edit-rule-btn" onclick="enableRuleInlineEdit()" class="hidden w-9 h-9 rounded-xl bg-white/5 hover:bg-amber-500/15 border border-white/10 hover:border-amber-500/40 flex items-center justify-center text-gray-300 hover:text-amber-300 transition-all active:scale-95" title="Редактировать текст этапа">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
+            </svg>
+        </button>
+               <!-- Крестик закрытия в таком же квадратике -->
+        <button onclick="closeRuleModal()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-red-500/15 border border-white/10 hover:border-red-500/40 flex items-center justify-center text-gray-300 hover:text-red-400 transition-all active:scale-95" title="Закрыть">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
                 </div>
             </div>
 
@@ -5175,59 +5178,189 @@ function clearWeekComment() {
     }
 }
 
-        function openRuleEditor(rule, index, titleEl, bodyEl, controlsWrap) {
-  const prevTitle = rule.title;
-  const prevItems = Array.isArray(rule.items) ? [...rule.items] : [rule.content || ''];
+        let currentActiveRuleIndex = null;
+let isRuleEditing = false;
 
-  const titleInput = document.createElement('input');
-  titleInput.type = 'text';
-  titleInput.value = prevTitle;
-  titleInput.className = 'w-full bg-black/40 text-white border border-amber-400/50 rounded-lg px-3 py-1.5 text-sm focus:outline-none';
-
-  const bodyTextarea = document.createElement('textarea');
-  bodyTextarea.rows = 6;
-  bodyTextarea.value = prevItems.join('\n');
-  bodyTextarea.className = 'w-full bg-black/40 text-gray-100 border border-amber-400/50 rounded-xl p-3 text-sm focus:outline-none leading-relaxed';
-
-  titleEl.replaceWith(titleInput);
-  bodyEl.replaceWith(bodyTextarea);
-  titleInput.focus();
-
-  const saveBtn = document.createElement('button');
-  saveBtn.type = 'button';
-  saveBtn.textContent = 'Сохранить';
-  saveBtn.className = 'px-3 py-1 rounded-lg bg-amber-500 text-black font-semibold text-xs hover:bg-amber-400 transition';
-
-  const cancelBtn = document.createElement('button');
-  cancelBtn.type = 'button';
-  cancelBtn.textContent = 'Отмена';
-  cancelBtn.className = 'px-3 py-1 rounded-lg bg-white/10 text-gray-200 text-xs hover:bg-white/20 transition';
-
-  const editorActions = document.createElement('div');
-  editorActions.className = 'flex items-center gap-2';
-  editorActions.append(saveBtn, cancelBtn);
-  controlsWrap.replaceWith(editorActions);
-
-  const finishEdit = (saved) => {
-    if (saved) {
-      rule.title = titleInput.value.trim() || prevTitle;
-      const lines = bodyTextarea.value
-        .split('\n')
-        .map(s => s.trim())
-        .filter(Boolean);
-      if (Array.isArray(rule.items)) {
-        rule.items = lines;
-      } else {
-        rule.content = bodyTextarea.value;
-      }
-      // Здесь при необходимости сохрани в localStorage или Firebase
+// Вспомогательная функция: ставим курсор строго в самый конец редактируемого блока
+function placeCaretAtEnd(el) {
+    el.focus();
+    if (typeof window.getSelection !== "undefined" && typeof document.createRange !== "undefined") {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        range.collapse(false);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
     }
-    renderRulesModalList();
-  };
-
-  saveBtn.onclick = () => finishEdit(true);
-  cancelBtn.onclick = () => finishEdit(false);
 }
+
+// Загрузка сохранённых правок регламента из Firebase и localStorage
+function initRulesPersistence() {
+    // 1. Сначала применяем локальный кэш, чтобы не было мигания
+    try {
+        const cached = JSON.parse(localStorage.getItem('amd_custom_rules_v1') || '{}');
+        Object.keys(cached).forEach(idx => {
+            const i = Number(idx);
+            if (tradingRulesData[i]) {
+                if (cached[idx].title) tradingRulesData[i].title = cached[idx].title;
+                if (cached[idx].content) tradingRulesData[i].content = cached[idx].content;
+            }
+        });
+    } catch (e) {}
+
+    // 2. Слушаем актуальную версию из Firebase Realtime Database
+    if (typeof db !== 'undefined' && db) {
+        db.ref('trading_codex_rules').on('value', (snapshot) => {
+            const remoteRules = snapshot.val();
+            if (!remoteRules) return;
+            localStorage.setItem('amd_custom_rules_v1', JSON.stringify(remoteRules));
+            Object.keys(remoteRules).forEach(idx => {
+                const i = Number(idx);
+                if (tradingRulesData[i]) {
+                    if (remoteRules[idx].title) tradingRulesData[i].title = remoteRules[idx].title;
+                    if (remoteRules[idx].content) tradingRulesData[i].content = remoteRules[idx].content;
+                }
+            });
+            // Если модалка открыта на списке и мы не редактируем — обновим список
+            const modal = document.getElementById('rule-modal');
+            if (modal && !modal.classList.contains('hidden') && currentActiveRuleIndex === null && !isRuleEditing) {
+                renderRuleListView();
+            }
+        });
+    }
+}
+
+// Перехватываем renderRuleListView — скрываем карандаш на общем списке
+const _baseRenderRuleListView = renderRuleListView;
+renderRuleListView = function() {
+    currentActiveRuleIndex = null;
+    isRuleEditing = false;
+    const editBtn = document.getElementById('edit-rule-btn');
+    if (editBtn) editBtn.classList.add('hidden');
+    _baseRenderRuleListView();
+};
+
+// Перехватываем openRuleDetail — показываем карандаш только внутри открытого этапа
+const _baseOpenRuleDetail = openRuleDetail;
+openRuleDetail = function(index) {
+    currentActiveRuleIndex = index;
+    isRuleEditing = false;
+    _baseOpenRuleDetail(index);
+    const editBtn = document.getElementById('edit-rule-btn');
+    if (editBtn) editBtn.classList.remove('hidden');
+};
+
+// Перехватываем closeRuleModal — сбрасываем режим редактирования при закрытии
+const _baseCloseRuleModal = closeRuleModal;
+closeRuleModal = function() {
+    isRuleEditing = false;
+    currentActiveRuleIndex = null;
+    const editBtn = document.getElementById('edit-rule-btn');
+    if (editBtn) editBtn.classList.add('hidden');
+    _baseCloseRuleModal();
+};
+
+// Включаем режим редактирования прямо по тексту открытого этапа
+function enableRuleInlineEdit() {
+    if (currentActiveRuleIndex === null || isRuleEditing) return;
+    isRuleEditing = true;
+
+    const container = document.getElementById('rule-modal-content-container');
+    const editBtn = document.getElementById('edit-rule-btn');
+    if (!container) return;
+
+    if (editBtn) editBtn.classList.add('hidden');
+
+    // Создаём редактируемую область с текущим HTML этапа
+    const rule = tradingRulesData[currentActiveRuleIndex];
+    container.innerHTML = `
+        <div class="space-y-4">
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200">
+                <span>Режим редактирования — кликните в любое место текста, чтобы изменить или дописать</span>
+            </div>
+
+            <div id="inline-rule-editor"
+                 contenteditable="true"
+                 spellcheck="false"
+                 class="rule-prose-content text-gray-200 outline-none rounded-2xl p-4 sm:p-5 bg-white/[0.03] border border-amber-500/40 focus:border-amber-400 shadow-[0_0_25px_rgba(245,158,11,0.08)] transition-all min-h-[220px]"
+                 style="font-size: ${ruleFontSize}px;">${rule.content}</div>
+
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+                <button type="button" onclick="cancelRuleInlineEdit()"
+                        class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-semibold text-gray-300 hover:text-white transition-all active:scale-95">
+                    Отмена
+                </button>
+                <button type="button" id="save-rule-inline-btn" onclick="saveRuleInlineEdit()"
+                        class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-amber-500/20 transition-all active:scale-95 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span>Сохранить</span>
+                </button>
+            </div>
+        </div>
+    `;
+
+    // Ставим фокус и курсор в самый конец текста
+    const editorEl = document.getElementById('inline-rule-editor');
+    if (editorEl) {
+        requestAnimationFrame(() => placeCaretAtEnd(editorEl));
+    }
+}
+
+function cancelRuleInlineEdit() {
+    if (currentActiveRuleIndex === null) return;
+    isRuleEditing = false;
+    openRuleDetail(currentActiveRuleIndex);
+}
+
+async function saveRuleInlineEdit() {
+    if (currentActiveRuleIndex === null) return;
+    const editorEl = document.getElementById('inline-rule-editor');
+    const saveBtn = document.getElementById('save-rule-inline-btn');
+    if (!editorEl) return;
+
+    const updatedHtml = editorEl.innerHTML.trim();
+    const idx = currentActiveRuleIndex;
+
+    if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<span>Сохранение...</span>';
+    }
+
+    // Обновляем в памяти
+    tradingRulesData[idx].content = updatedHtml;
+
+    // Сохраняем в localStorage
+    try {
+        const cached = JSON.parse(localStorage.getItem('amd_custom_rules_v1') || '{}');
+        cached[idx] = {
+            title: tradingRulesData[idx].title,
+            content: updatedHtml,
+            updatedAt: Date.now()
+        };
+        localStorage.setItem('amd_custom_rules_v1', JSON.stringify(cached));
+    } catch (e) {}
+
+    // Сохраняем в Firebase Realtime Database
+    try {
+        if (typeof db !== 'undefined' && db) {
+            await db.ref(`trading_codex_rules/${idx}`).set({
+                title: tradingRulesData[idx].title,
+                content: updatedHtml,
+                updatedAt: Date.now()
+            });
+        }
+    } catch (err) {
+        console.error('Ошибка сохранения этапа в Firebase:', err);
+    }
+
+    isRuleEditing = false;
+    openRuleDetail(idx);
+}
+
+// Запускаем загрузку сохранённых правок при старте страницы
+initRulesPersistence();
     </script>
     
 </body>
