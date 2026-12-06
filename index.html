@@ -4570,7 +4570,7 @@ const currentWeekActionHtml = isCurrentWeekRow ? `
 rowDiv.innerHTML = `
     <div class="flex items-center justify-between gap-2 flex-wrap">
         <div class="flex items-center gap-2.5 min-w-0 flex-1">
-            <span class="text-xs font-bold text-gray-200 shrink-0">${weekObj.weekNum} Неделя</span>
+            <span class="text-xs font-bold text-gray-200 shrink-0">Неделя ${weekObj.weekNum}</span>
             ${isCurrentWeekRow && hasWeekComment ? `
                 <span onclick="openWeekCommentModal(${weekObj.weekNum})" title="Нажмите, чтобы открыть или изменить" class="text-[11px] text-amber-200/90 italic truncate cursor-pointer hover:text-amber-300 transition">
                     «${weekCommentText.replace(/</g, '&lt;').replace(/>/g, '&gt;')}»
