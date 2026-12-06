@@ -370,8 +370,15 @@
     }
 }
 
+
         .py-1 {
-    padding-bottom: 0.15rem !important;
+    padding: 0.15rem !important; /* базовый/десктопный вариант */
+}
+
+@media (max-width: 639px) {
+    .py-1 {
+        padding: 0.25rem !important; /* на телефонах */
+    }
 }
 
         .py-0\.5 { 
@@ -413,6 +420,7 @@
     padding-bottom: 0.25rem !important;
 }
 }
+        
         @media (max-width: 880px) {
     .header-col-880 {
         flex-direction: column !important;
