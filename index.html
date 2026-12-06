@@ -413,6 +413,13 @@
     padding-bottom: 0.25rem !important;
 }
 }
+        @media (max-width: 880px) {
+    .header-col-880 {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 0.5rem !important;
+    }
+}
     
     </style>
 </head>
@@ -517,23 +524,19 @@
         <!-- MONTHLY & WEEKLY SYSTEM TRACKER SECTION -->
         <section id="monthly-weekly-tracker-section" class="glass-panel rounded-2xl p-6 border border-brand-border/80 shadow-2xl space-y-6">
             <!-- Заголовок и счётчики месяца/недель -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border/40 pb-4">
-                <div>
-                   <h3 class="font-bold text-white text-base sm:text-lg flow-root">
-    <i class="fa-solid fa-calendar-check text-amber-400 float-left mr-2 mt-1"></i>
-    <span>Системность: Текущая неделя и Месяц</span>
-</h3>
-                    <p id="mw-tracker-subtitle" class="text-xs text-gray-400 mt-0.5">Загрузка календарных данных...</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 text-xs">
-                    <span id="mw-month-badge" class="px-3 py-1 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30 font-semibold">
-                        Месяц
-                    </span>
-                    <span id="mw-weeks-elapsed-badge" class="px-3 py-1 rounded-lg bg-brand-card text-gray-300 border border-brand-border font-medium">
-                        Недель прошло: 0
-                    </span>
-                </div>
-            </div>
+           <div class="header-col-880 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border/40 pb-4">
+    <div>
+        <h3 class="font-bold text-white text-base sm:text-lg flow-root">
+            <i class="fa-solid fa-calendar-check text-amber-400 float-left mr-2 mt-1"></i>
+            <span>Системность: Текущая неделя и Месяц</span>
+        </h3>
+        <p id="mw-tracker-subtitle" class="text-xs text-gray-400 mt-0.5">Загрузка календарных данных...</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span id="mw-month-badge" class="px-3 py-1 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30 font-semibold">Месяц</span>
+        <span id="mw-weeks-elapsed-badge" class="px-3 py-1 rounded-lg bg-brand-card text-gray-300 border border-brand-border font-medium">Недель прошло: 0</span>
+    </div>
+</div>
 
             <!-- БЛОК 1: КРУПНЫЕ ЯЧЕЙКИ ТЕКУЩЕЙ НЕДЕЛИ (5 торговых дней) -->
             <div class="space-y-3">
@@ -816,13 +819,13 @@
         <!-- MONTHLY PNL & DISCIPLINE CALENDARS (BEFORE SESSION FEED) -->
         <section id="pnl-calendars-section" class="space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                    <h2 class="text-base sm:text-lg font-bold text-white flow-root">
-    <i class="fa-solid fa-calendar-days text-amber-400 float-left mr-2 mt-1"></i>
-    <span>Календарь Системности и PnL за Месяц</span>
-</h2>
-                    <p class="text-xs text-gray-400">Цвет ячейки — по системности отчёта (зелёный / красный), внутри — результат дня.</p>
-                </div>
+                <div class="flex flex-col items-start gap-1">
+    <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+        <i class="fa-solid fa-calendar-days text-amber-400 shrink-0"></i>
+        <span>Календарь Системности и PnL за Месяц</span>
+    </h2>
+    <p class="text-xs text-gray-400">Цвет ячейки — по системности отчёта (зелёный / красный), внутри — результат дня.</p>
+</div>
             </div>
 
             <div id="pnl-calendars-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
