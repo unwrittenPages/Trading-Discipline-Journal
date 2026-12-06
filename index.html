@@ -2709,23 +2709,26 @@ if (yesterdayBtn) {
                     ? "bg-amber-500/10 text-amber-400 border border-amber-500/20" 
                     : "bg-blue-500/10 text-blue-400 border border-blue-500/20";
 
-                if (filledSteps === 0) {
-                    statusLabel = violationCount > 0 ? "Откат из-за ошибки" : "Рынок тебя ждет";
-                } else if (filledSteps === 1) {
-                    statusLabel = "Чистый старт";
-                } else if (filledSteps === 2) {
-                    statusLabel = "Так держать";
-                } else if (filledSteps === 3) {
-                    statusLabel = "Отлично идешь";
-                } else if (filledSteps === 4) {
-                    statusLabel = "Уверенный шаг";
-                } else if (filledSteps === 5) {
-                    statusLabel = "Пройди бэктест, чтобы добить до максимума";
-                    badgeClass = "bg-amber-500/15 text-amber-400 border border-amber-500/30";
-                } else if (filledSteps === 6) {
-                    statusLabel = "Неделя пройдена с максимальной полезностью 🔥";
-                    badgeClass = "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
-                }
+               let badgeSizeClass = "text-xs"; // обычный размер для коротких статусов
+
+if (filledSteps === 0) {
+    statusLabel = violationCount > 0 ? "Откат из-за ошибки" : "Рынок тебя ждет";
+} else if (filledSteps === 1) {
+    statusLabel = "Чистый старт";
+} else if (filledSteps === 2) {
+    statusLabel = "Так держать";
+} else if (filledSteps === 3) {
+    statusLabel = "Отлично идешь";
+} else if (filledSteps === 4) {
+    statusLabel = "Уверенный шаг";
+} else if (filledSteps === 5) {
+    statusLabel = "Пройди бэктест, чтобы добить до максимума";
+    badgeClass = "bg-amber-500/15 text-amber-400 border border-amber-500/30";
+    badgeSizeClass = "text-[0.45rem]"; // только для длинного текста на 5-м шаге
+} else if (filledSteps === 6) {
+    statusLabel = "Неделя пройдена с максимальной полезностью 🔥";
+    badgeClass = "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
+}
 
                 // Логика текста для строки "Безошибочные дни": число яркое, слово "дня/дней" серое
                 let cleanDaysHtml = "";
@@ -2756,7 +2759,7 @@ if (yesterdayBtn) {
                                 <i class="fa-solid fa-user ${iconColor}"></i>
                                 <span>${name}</span>
                             </span>
-                            <span class="text-[0.45rem] font-semibold px-2.5 py-1 rounded-full ${badgeClass}" style="margin-left: 1rem;">${statusLabel} (${filledSteps}/6)</span>
+                            <span class="${badgeSizeClass} font-semibold px-2.5 py-1 rounded-full ${badgeClass}" style="margin-left: 1rem;">${statusLabel} (${filledSteps}/6)</span>
                         </div>
                         <div class="space-y-1 text-xs text-gray-300">
                             <!-- Строка 1: Пройденные шаги -->
