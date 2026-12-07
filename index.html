@@ -1711,8 +1711,8 @@ const DB_NODE_NAME = 'reports_vladimir';
                 const detailDiv = document.createElement('div');
                 detailDiv.className = "space-y-4 relative p-1";
 
-              const formattedContent = rule.content.includes('<table')
-    ? rule.content
+            const formattedContent = rule.content.includes('<table')
+    ? formatMarkdownText(rule.content)
     : rule.content
         .replace(/\r\n/g, '\n')
         .split(/\n|<br\s*\/?>/gi)
