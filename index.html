@@ -379,9 +379,16 @@
     .py-1 {
         padding-bottom: 0.25rem !important; /* на телефонах */
     }
+    
     .py-0\.5 {
+    padding-top: 0.125rem !important; 
     padding-bottom: 0.125rem !important;
-}}
+}
+    
+ #sync-status-badge {
+        display: none !important;
+    }
+}
     
 
         .py-0\.5 { 
@@ -390,6 +397,7 @@
     padding-bottom: 0rem !important;
 
 }
+
 
         .font-sizer-divider {
     width: 1px;
@@ -481,7 +489,7 @@
 
                 <!-- Sync Settings Button -->
                 <button onclick="toggleFirebaseModal()" title="Настройка базы данных" class="text-xs bg-brand-card hover:bg-gray-800 text-gray-300 w-8 h-8 rounded-lg border border-brand-border flex items-center justify-center transition flex-shrink-0">
-                    <i class="fa-solid fa-plug text-amber-400"></i>
+                    <i id="sync-plug-icon" class="fa-solid fa-plug text-amber-400"></i>
                 </button>
 
                 <!-- New Report Quick Button -->
@@ -3146,6 +3154,7 @@ if (filledSteps === 0) {
                 });
 
                 isFirebaseConnected = true;
+                updateMobilePlugStatus(true);
                 bindMwFirebaseListener();
                 const badge = document.getElementById('sync-status-badge');
                 badge.className = "text-[10px] px-2 py-0.5 rounded-full font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/35";
@@ -3169,6 +3178,7 @@ if (filledSteps === 0) {
 
         function fallbackToLocal() {
             isFirebaseConnected = false;
+            updateMobilePlugStatus(false);
             dbInstance = null;
             const badge = document.getElementById('sync-status-badge');
             badge.className = "text-[10px] px-2 py-0.5 rounded-full font-medium bg-gray-800 text-gray-400 border border-gray-700";
@@ -5429,6 +5439,22 @@ initFirebase = function(cfg) {
 };
 
 loadCachedCustomRules();
+
+        function updateMobilePlugStatus(connected) {
+    const plugIcon = document.getElementById('sync-plug-icon');
+    if (!plugIcon) return;
+
+    // Сбрасываем старые цветовые/анимационные классы иконки
+    plugIcon.classList.remove('text-amber-400', 'text-emerald-400', 'text-gray-500', 'animate-pulse');
+
+    if (connected) {
+        // Подключено к базе — мигает зелёным
+        plugIcon.classList.add('text-emerald-400', 'animate-pulse');
+    } else {
+        // Не подключено — серая
+        plugIcon.classList.add('text-gray-500');
+    }
+}
     </script>
     
 </body>
