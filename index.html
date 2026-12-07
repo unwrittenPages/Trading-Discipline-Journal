@@ -370,6 +370,9 @@
     }
 }
 
+          .cpt {
+            padding-top: 2px;
+        }
 
         .py-1 {
     padding-bottom: 0.15rem !important; /* базовый/десктопный вариант */
@@ -398,7 +401,12 @@ header h1 {
 header.is-scrolled h1 {
     font-size: 0.75rem !important;
 }
+
+     .cpt {
+            padding-top: 0px;
+        }
 }
+      
     
 
         .py-0\.5 { 
@@ -1004,7 +1012,7 @@ header.is-scrolled h1 {
 </button>
 
                 <!-- Крестик закрытия в таком же квадратике -->
-                <button type="button" id="rule-modal-top-btn" onclick="toggleRuleModal()" style="padding-top: 2px;" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-red-500/15 border border-white/10 hover:border-red-500/40 flex items-center justify-center text-gray-300 hover:text-red-400 transition-all active:scale-95" title="Закрыть">
+                <button type="button" id="rule-modal-top-btn" onclick="toggleRuleModal()" class="cpt w-9 h-9 rounded-xl bg-white/5 hover:bg-red-500/15 border border-white/10 hover:border-red-500/40 flex items-center justify-center text-gray-300 hover:text-red-400 transition-all active:scale-95" title="Закрыть">
                     <i id="rule-modal-top-icon" class="fa-solid fa-xmark text-sm"></i>
                 </button>
             </div>
@@ -5470,7 +5478,7 @@ loadCachedCustomRules();
     const header = document.querySelector('header');
     if (!header) return;
 
-    if (window.scrollY > 20) {
+    if (window.scrollY > 40) {
         header.classList.add('is-scrolled');
     } else {
         header.classList.remove('is-scrolled');
