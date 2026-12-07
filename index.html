@@ -460,10 +460,12 @@ header.is-scrolled h1 {
     }
 }
 
-      #mobile-rule-title-popover {
+ #mobile-rule-title-popover {
     position: fixed;
+    left: 50%;
     z-index: 70;
-    max-width: min(92vw, 340px);
+    width: max-content;
+    max-width: min(92vw, 360px);
     padding: 0.65rem 0.85rem;
     border-radius: 0.85rem;
     background: rgba(18, 22, 31, 0.97);
@@ -476,13 +478,13 @@ header.is-scrolled h1 {
     font-weight: 600;
     line-height: 1.35;
     opacity: 1;
-    transform: translateY(0);
+    transform: translate(-50%, 0);
     transition: opacity 0.16s ease, transform 0.16s ease;
 }
 
 #mobile-rule-title-popover.is-hidden {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translate(-50%, -4px);
     pointer-events: none;
 }
 
@@ -5550,30 +5552,23 @@ loadCachedCustomRules();
     }
 
     function showMobileTitlePopover(anchorEl, fullTitle) {
-        const pop = document.getElementById('mobile-rule-title-popover');
-        if (!pop || !anchorEl || !fullTitle) return;
+    const pop = document.getElementById('mobile-rule-title-popover');
+    if (!pop || !anchorEl || !fullTitle) return;
 
-        pop.textContent = fullTitle;
-        pop.classList.remove('is-hidden');
+    pop.textContent = fullTitle;
+    pop.classList.remove('is-hidden');
 
-        const rect = anchorEl.getBoundingClientRect();
-        const popRect = pop.getBoundingClientRect();
-        const margin = 12;
+    const rect = anchorEl.getBoundingClientRect();
+    const popRect = pop.getBoundingClientRect();
+    const margin = 12;
 
-        let left = rect.left;
-        if (left + popRect.width > window.innerWidth - margin) {
-            left = window.innerWidth - popRect.width - margin;
-        }
-        if (left < margin) left = margin;
-
-        let top = rect.bottom + 8;
-        if (top + popRect.height > window.innerHeight - margin) {
-            top = Math.max(margin, rect.top - popRect.height - 8);
-        }
-
-        pop.style.left = `${Math.round(left)}px`;
-        pop.style.top = `${Math.round(top)}px`;
+    let top = rect.bottom + 8;
+    if (top + popRect.height > window.innerHeight - margin) {
+        top = Math.max(margin, rect.top - popRect.height - 8);
     }
+
+    pop.style.top = `${Math.round(top)}px`;
+}
 
     function syncMobileHeaderTitle() {
         const titleEl = document.getElementById('rule-modal-main-title');
