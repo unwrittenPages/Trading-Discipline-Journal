@@ -1711,10 +1711,13 @@ const DB_NODE_NAME = 'reports_vladimir';
                 const detailDiv = document.createElement('div');
                 detailDiv.className = "space-y-4 relative p-1";
 
-                const formattedContent = rule.content.split('\n').map(line => {
-                    const parsedLine = formatMarkdownText(line);
-                    return `<p class="leading-relaxed text-gray-300">${parsedLine}</p>`;
-                }).join('');
+              const formattedContent = rule.content
+    .replace(/\r\n/g, '\n')
+    .split(/\n|<br\s*\/?>/gi)
+    .map(line => line.trim())
+    .filter(line => line.length > 0)
+    .map(line => `<p class="leading-relaxed text-gray-300 mb-2.5 last:mb-0">${formatMarkdownText(line)}</p>`)
+    .join('');
 
                 const prevBtnHtml = !isFirstStep ? `
                     <button type="button" onclick="goToAdjacentRule(-1)" title="Предыдущий этап" class="px-3.5 py-2.5 rounded-xl bg-brand-card hover:bg-gray-800 text-gray-200 hover:text-amber-400 border border-brand-border text-xs font-semibold transition flex items-center gap-1.5 shrink-0">
@@ -5417,6 +5420,8 @@ function enableRuleInlineEdit() {
     if (editBtn) editBtn.classList.add('hidden');
 
     const rule = rulesList[activeRuleIndex];
+    const editorReadyHtml = prepareRuleEditorHtml(rule.content);
+
     container.style.fontSize = `${ruleFontSizeLevel}px`;
     container.innerHTML = `
         <div class="space-y-4">
@@ -5428,7 +5433,7 @@ function enableRuleInlineEdit() {
                  contenteditable="true"
                  spellcheck="false"
                  class="text-gray-200 outline-none rounded-2xl p-4 sm:p-5 bg-white/[0.03] border border-amber-500/40 focus:border-amber-400 shadow-[0_0_25px_rgba(245,158,11,0.08)] transition-all min-h-[220px] leading-relaxed"
-                 style="font-size: ${ruleFontSizeLevel}px;">${rule.content}</div>
+                 style="font-size: ${ruleFontSizeLevel}px;">${editorReadyHtml}</div>
 
             <div class="flex items-center justify-end gap-2.5 pt-2">
                 <button type="button" onclick="cancelRuleInlineEdit()"
@@ -5446,6 +5451,13 @@ function enableRuleInlineEdit() {
 
     const editorEl = document.getElementById('inline-rule-editor');
     if (editorEl) {
+        editorEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                document.execCommand('insertHTML', false, '<br>&#8203;');
+            }
+        });
+
         requestAnimationFrame(() => placeCaretAtEnd(editorEl));
     }
 }
@@ -5462,15 +5474,15 @@ async function saveRuleInlineEdit() {
     const saveBtn = document.getElementById('save-rule-inline-btn');
     if (!editorEl) return;
 
-    const updatedHtml = editorEl.innerHTML.trim();
     const idx = activeRuleIndex;
+    const cleanedHtml = normalizeRuleHtml(editorEl.innerHTML);
 
     if (saveBtn) {
         saveBtn.disabled = true;
         saveBtn.innerHTML = '<span>Сохранение...</span>';
     }
 
-    rulesList[idx].content = updatedHtml;
+    rulesList[idx].content = cleanedHtml;
 
     let cached = {};
     try {
@@ -5480,7 +5492,7 @@ async function saveRuleInlineEdit() {
     }
     cached[idx] = {
         title: rulesList[idx].title,
-        content: updatedHtml,
+        content: cleanedHtml,
         updatedAt: Date.now()
     };
     localStorage.setItem('amd_custom_rules_v1', JSON.stringify(cached));
@@ -5649,6 +5661,32 @@ loadCachedCustomRules();
         syncMobileHeaderTitle();
     });
 })();
+
+        // 1. Нормализация HTML при сохранении (убираем лишние пустые блоки и двойные <br>)
+function normalizeRuleHtml(rawHtml) {
+    const temp = document.createElement('div');
+    temp.innerHTML = rawHtml;
+
+    // Превращаем блочные элементы (div/p), созданные браузером, в перенос строки + содержимое
+    temp.querySelectorAll('div, p').forEach(block => {
+        const frag = document.createDocumentFragment();
+        if (block.previousSibling) {
+            frag.appendChild(document.createElement('br'));
+        }
+        while (block.firstChild) {
+            frag.appendChild(block.firstChild);
+        }
+        block.replaceWith(frag);
+    });
+
+    // Сжимаем 2 и более подряд идущих <br> в один <br>
+    let html = temp.innerHTML
+        .replace(/(<br\s*\/?>\s*){2,}/gi, '<br>')
+        .replace(/^(<br\s*\/?>\s*)+|(<br\s*\/?>\s*)+$/gi, '')
+        .trim();
+
+    return html;
+}
     </script>
     
 </body>
