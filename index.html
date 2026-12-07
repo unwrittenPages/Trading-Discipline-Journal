@@ -459,6 +459,37 @@ header.is-scrolled h1 {
         gap: 0.5rem !important;
     }
 }
+
+        #mobile-rule-title-popover {
+    position: fixed;
+    z-index: 70;
+    max-width: min(92vw, 360px);
+    padding: 0.65rem 0.85rem;
+    border-radius: 0.85rem;
+    background: rgba(18, 22, 31, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(243, 186, 47, 0.45);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.35;
+    pointer-events: auto;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+#mobile-rule-title-popover.is-hidden {
+    opacity: 0;
+    transform: translateY(-4px);
+    pointer-events: none;
+}
+
+@media (min-width: 641px) {
+    #mobile-rule-title-popover {
+        display: none !important;
+    }
+}
     
     </style>
 </head>
@@ -5484,6 +5515,126 @@ loadCachedCustomRules();
         header.classList.remove('is-scrolled');
     }
 }, { passive: true });
+
+        (function initMobileRuleTitlePopover() {
+    const MOBILE_MAX_WIDTH = 640;
+
+    function isMobileViewport() {
+        return window.innerWidth <= MOBILE_MAX_WIDTH;
+    }
+
+    function getShortStageTitle(fullTitle) {
+        if (!fullTitle) return '';
+        const colonIdx = fullTitle.indexOf(':');
+        return colonIdx !== -1 ? fullTitle.slice(0, colonIdx).trim() : fullTitle.trim();
+    }
+
+    function hideMobileTitlePopover() {
+        const pop = document.getElementById('mobile-rule-title-popover');
+        if (pop) pop.classList.add('is-hidden');
+    }
+
+    function showMobileTitlePopover(anchorEl, fullTitle) {
+        const pop = document.getElementById('mobile-rule-title-popover');
+        if (!pop || !anchorEl || !fullTitle) return;
+
+        pop.textContent = fullTitle;
+        pop.classList.remove('is-hidden');
+
+        const rect = anchorEl.getBoundingClientRect();
+        const popRect = pop.getBoundingClientRect();
+        const margin = 10;
+
+        let left = rect.left;
+        if (left + popRect.width > window.innerWidth - margin) {
+            left = window.innerWidth - popRect.width - margin;
+        }
+        if (left < margin) left = margin;
+
+        let top = rect.bottom + 8;
+        if (top + popRect.height > window.innerHeight - margin) {
+            top = Math.max(margin, rect.top - popRect.height - 8);
+        }
+
+        pop.style.left = `${Math.round(left)}px`;
+        pop.style.top = `${Math.round(top)}px`;
+    }
+
+    function syncMobileHeaderTitle() {
+        const titleEl = document.getElementById('rule-modal-main-title');
+        if (!titleEl) return;
+
+        titleEl.onclick = null;
+        titleEl.style.cursor = '';
+
+        if (activeRuleIndex === null || !isMobileViewport()) {
+            hideMobileTitlePopover();
+            return;
+        }
+
+        const rule = rulesList[activeRuleIndex];
+        if (!rule) return;
+
+        const shortTitle = getShortStageTitle(rule.title);
+        titleEl.textContent = shortTitle;
+        titleEl.className = "block truncate text-white font-extrabold";
+        titleEl.style.cursor = 'pointer';
+        titleEl.title = 'Нажмите, чтобы посмотреть полное название';
+
+        titleEl.onclick = (e) => {
+            e.stopPropagation();
+            const pop = document.getElementById('mobile-rule-title-popover');
+            const isAlreadyVisible = pop && !pop.classList.contains('is-hidden') && pop.textContent === rule.title;
+            if (isAlreadyVisible) {
+                hideMobileTitlePopover();
+            } else {
+                showMobileTitlePopover(titleEl, rule.title);
+            }
+        };
+    }
+
+    const prevRenderRules = window.renderRulesModalList;
+    if (typeof prevRenderRules === 'function') {
+        window.renderRulesModalList = function(...args) {
+            const res = prevRenderRules.apply(this, args);
+            syncMobileHeaderTitle();
+            return res;
+        };
+    }
+
+    const prevCloseDetail = window.closeRuleDetail;
+    if (typeof prevCloseDetail === 'function') {
+        window.closeRuleDetail = function(...args) {
+            hideMobileTitlePopover();
+            return prevCloseDetail.apply(this, args);
+        };
+    }
+
+    const prevToggleModal = window.toggleRuleModal;
+    if (typeof prevToggleModal === 'function') {
+        window.toggleRuleModal = function(...args) {
+            hideMobileTitlePopover();
+            return prevToggleModal.apply(this, args);
+        };
+    }
+
+    document.addEventListener('click', (e) => {
+        const pop = document.getElementById('mobile-rule-title-popover');
+        const titleEl = document.getElementById('rule-modal-main-title');
+        if (!pop || pop.classList.contains('is-hidden')) return;
+        if (!pop.contains(e.target) && (!titleEl || !titleEl.contains(e.target))) {
+            hideMobileTitlePopover();
+        }
+    });
+
+    window.addEventListener('scroll', hideMobileTitlePopover, { passive: true, capture: true });
+    window.addEventListener('wheel', hideMobileTitlePopover, { passive: true, capture: true });
+    window.addEventListener('touchmove', hideMobileTitlePopover, { passive: true, capture: true });
+    window.addEventListener('resize', () => {
+        hideMobileTitlePopover();
+        syncMobileHeaderTitle();
+    });
+})();
     </script>
     
 </body>
