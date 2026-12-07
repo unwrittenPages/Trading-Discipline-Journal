@@ -1454,6 +1454,9 @@ header.is-scrolled h1 {
         </div>
     </div>
 
+    <!-- Плавающее полное название этапа только для мобильных экранов -->
+    <div id="mobile-rule-title-popover" class="is-hidden" role="tooltip"></div>
+
     <!-- Firebase SDK Imports -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -5523,7 +5526,7 @@ loadCachedCustomRules();
         return window.innerWidth <= MOBILE_MAX_WIDTH;
     }
 
-    function getShortStageTitle(fullTitle) {
+    function getStageOnlyTitle(fullTitle) {
         if (!fullTitle) return '';
         const colonIdx = fullTitle.indexOf(':');
         return colonIdx !== -1 ? fullTitle.slice(0, colonIdx).trim() : fullTitle.trim();
@@ -5543,7 +5546,7 @@ loadCachedCustomRules();
 
         const rect = anchorEl.getBoundingClientRect();
         const popRect = pop.getBoundingClientRect();
-        const margin = 10;
+        const margin = 12;
 
         let left = rect.left;
         if (left + popRect.width > window.innerWidth - margin) {
@@ -5575,17 +5578,15 @@ loadCachedCustomRules();
         const rule = rulesList[activeRuleIndex];
         if (!rule) return;
 
-        const shortTitle = getShortStageTitle(rule.title);
-        titleEl.textContent = shortTitle;
+        titleEl.textContent = getStageOnlyTitle(rule.title);
         titleEl.className = "block truncate text-white font-extrabold";
         titleEl.style.cursor = 'pointer';
-        titleEl.title = 'Нажмите, чтобы посмотреть полное название';
 
         titleEl.onclick = (e) => {
             e.stopPropagation();
             const pop = document.getElementById('mobile-rule-title-popover');
-            const isAlreadyVisible = pop && !pop.classList.contains('is-hidden') && pop.textContent === rule.title;
-            if (isAlreadyVisible) {
+            const isVisible = pop && !pop.classList.contains('is-hidden') && pop.textContent === rule.title;
+            if (isVisible) {
                 hideMobileTitlePopover();
             } else {
                 showMobileTitlePopover(titleEl, rule.title);
@@ -5618,14 +5619,13 @@ loadCachedCustomRules();
         };
     }
 
-    document.addEventListener('click', (e) => {
+    document.addEventListener('pointerdown', (e) => {
         const pop = document.getElementById('mobile-rule-title-popover');
         const titleEl = document.getElementById('rule-modal-main-title');
         if (!pop || pop.classList.contains('is-hidden')) return;
-        if (!pop.contains(e.target) && (!titleEl || !titleEl.contains(e.target))) {
-            hideMobileTitlePopover();
-        }
-    });
+        if (pop.contains(e.target) || (titleEl && titleEl.contains(e.target))) return;
+        hideMobileTitlePopover();
+    }, true);
 
     window.addEventListener('scroll', hideMobileTitlePopover, { passive: true, capture: true });
     window.addEventListener('wheel', hideMobileTitlePopover, { passive: true, capture: true });
