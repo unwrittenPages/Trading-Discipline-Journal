@@ -460,22 +460,23 @@ header.is-scrolled h1 {
     }
 }
 
-        #mobile-rule-title-popover {
+      #mobile-rule-title-popover {
     position: fixed;
     z-index: 70;
-    max-width: min(92vw, 360px);
+    max-width: min(92vw, 340px);
     padding: 0.65rem 0.85rem;
     border-radius: 0.85rem;
-    background: rgba(18, 22, 31, 0.96);
+    background: rgba(18, 22, 31, 0.97);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(243, 186, 47, 0.45);
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.7);
     color: #ffffff;
     font-size: 0.8rem;
     font-weight: 600;
     line-height: 1.35;
-    pointer-events: auto;
+    opacity: 1;
+    transform: translateY(0);
     transition: opacity 0.16s ease, transform 0.16s ease;
 }
 
@@ -488,6 +489,17 @@ header.is-scrolled h1 {
 @media (min-width: 841px) {
     #mobile-rule-title-popover {
         display: none !important;
+    }
+
+    #rule-modal-main-title {
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        overflow-wrap: break-word;
+        word-break: normal;
+        animation: none !important;
+        transform: none !important;
+        line-height: 1.35;
     }
 }
     
@@ -5520,7 +5532,7 @@ loadCachedCustomRules();
 }, { passive: true });
 
         (function initMobileRuleTitlePopover() {
-    const MOBILE_MAX_WIDTH = 640;
+    const MOBILE_MAX_WIDTH = 840;
 
     function isMobileViewport() {
         return window.innerWidth <= MOBILE_MAX_WIDTH;
@@ -5570,13 +5582,20 @@ loadCachedCustomRules();
         titleEl.onclick = null;
         titleEl.style.cursor = '';
 
-        if (activeRuleIndex === null || !isMobileViewport()) {
+        if (activeRuleIndex === null) {
             hideMobileTitlePopover();
             return;
         }
 
         const rule = rulesList[activeRuleIndex];
         if (!rule) return;
+
+        if (!isMobileViewport()) {
+            hideMobileTitlePopover();
+            titleEl.textContent = rule.title;
+            titleEl.className = "block text-white font-extrabold leading-snug";
+            return;
+        }
 
         titleEl.textContent = getStageOnlyTitle(rule.title);
         titleEl.className = "block truncate text-white font-extrabold";
