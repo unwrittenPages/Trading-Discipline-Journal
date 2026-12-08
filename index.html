@@ -2929,7 +2929,7 @@ function verifyUnlockPassword() {
         }
 
       // Функция расчета и рендеринга склонности к системной торговле за текущую неделю
-      function updateMonthlyStats() {
+     function updateMonthlyStats() {
     const now = new Date();
 
     function getThisWeekMonday9AM(date) {
@@ -2953,6 +2953,7 @@ function verifyUnlockPassword() {
         titleEl.innerText = 'Склонность к системной торговле за эту неделю';
     }
 
+    // Живые отчёты текущей недели (от старых к новым)
     const weekReports = reportsHistory
         .filter(item => item.id >= weekStartTime)
         .sort((a, b) => a.id - b.id);
@@ -2960,7 +2961,7 @@ function verifyUnlockPassword() {
     const backtests = JSON.parse(localStorage.getItem('local_backtest_reports') || '[]');
     const weekendBacktests = backtests.filter(item => item.id >= weekStartTime);
 
-    // Базовые 2 системных дня за неделю у каждого участника
+    // 2 уже пройденных системных дня на этой неделе у каждого; новые отчёты добавляются поверх них
     const BASE_SYSTEM_DAYS = 2;
 
     let stats = {
@@ -3002,18 +3003,18 @@ function verifyUnlockPassword() {
         const counterColor = isPrimary ? 'text-amber-400' : 'text-blue-400';
         const roleLabel = isPrimary ? 'АКТИВНЫЙ' : 'БРАТ';
 
-        let extraCleanDays = 0;
+        let addedCleanDays = 0;
         let violationCount = 0;
         let runningSteps = BASE_SYSTEM_DAYS;
-        const processedDays = new Set();
+        const processedCleanDays = new Set();
 
         data.reports.forEach(item => {
             const dayKey = new Date(item.id).toDateString();
             if (item.compliance === 'clean') {
-                if (!processedDays.has(dayKey)) {
-                    extraCleanDays++;
+                if (!processedCleanDays.has(dayKey)) {
+                    addedCleanDays++;
                     runningSteps = Math.min(6, runningSteps + 1);
-                    processedDays.add(dayKey);
+                    processedCleanDays.add(dayKey);
                 }
             } else {
                 violationCount++;
@@ -3021,7 +3022,7 @@ function verifyUnlockPassword() {
             }
         });
 
-        const cleanCount = BASE_SYSTEM_DAYS + extraCleanDays;
+        const cleanCount = BASE_SYSTEM_DAYS + addedCleanDays;
 
         if (data.hasWeekend && runningSteps < 6) {
             runningSteps++;
@@ -3052,10 +3053,8 @@ function verifyUnlockPassword() {
             pillClasses = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
         }
 
-        const cleanDaysHtml = (() => {
-            const word = cleanCount === 1 ? 'день' : (cleanCount >= 2 && cleanCount <= 4 ? 'дня' : 'дней');
-            return `<span class="font-semibold text-emerald-400">${cleanCount}</span> <span class="text-gray-400">${word}</span>`;
-        })();
+        const cleanWord = cleanCount === 1 ? 'день' : (cleanCount >= 2 && cleanCount <= 4 ? 'дня' : 'дней');
+        const cleanDaysHtml = `<span class="font-semibold text-emerald-400">${cleanCount}</span> <span class="text-gray-400">${cleanWord}</span>`;
 
         const errorsHtml = violationCount === 0
             ? `<span class="text-gray-400">ни одного, отличный результат</span>`
@@ -3066,10 +3065,7 @@ function verifyUnlockPassword() {
             : `<span class="text-gray-500">нет бэктеста</span>`;
 
         const segmentsHtml = Array.from({ length: 6 }, (_, segIdx) => {
-            let fillPercent = 0;
-            if (segIdx < filledSteps) {
-                fillPercent = 100;
-            }
+            const fillPercent = segIdx < filledSteps ? 100 : 0;
             const segGradient = isPrimary
                 ? 'linear-gradient(90deg, #10b981 0%, #f59e0b 100%)'
                 : 'linear-gradient(90deg, #3b82f6 0%, #60a5fa 100%)';
