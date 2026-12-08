@@ -943,7 +943,7 @@ header.is-scrolled h1 {
     </main>
 
     <!-- Password Unlock Modal for Early Session Submission -->
-    <div id="unlock-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-60 flex items-center justify-center p-4 hidden">
+    <div id="unlock-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[60] flex items-center justify-center p-4 hidden">
         <div class="glass-panel max-w-sm w-full rounded-2xl p-6 border border-amber-500/30 text-center space-y-4 shadow-2xl">
             <div class="w-12 h-12 mx-auto rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl border border-amber-500/30">
                 <i class="fa-solid fa-lock"></i>
@@ -955,7 +955,7 @@ header.is-scrolled h1 {
                 </p>
             </div>
             <div>
-                <input type="password" id="unlock-password-input" placeholder="Введите пароль..." class="w-full bg-brand-dark border border-brand-border rounded-xl p-3 text-white text-xs focus:border-amber-400 outline-none text-center">
+                <input type="password" id="unlock-password-input" placeholder="Введите пароль..." onkeydown="if(event.key==='Enter'){event.preventDefault();verifyUnlockPassword();}" class="w-full bg-brand-dark border border-brand-border rounded-xl p-3 text-white text-xs focus:border-amber-400 outline-none text-center">
             </div>
             <div class="flex items-center space-x-3 pt-2">
                 <button onclick="closeUnlockModal()" class="w-1/2 bg-brand-card hover:bg-gray-800 text-gray-300 py-3 sm:py-2.5 rounded-xl border border-brand-border text-xs transition">
@@ -4924,8 +4924,7 @@ rowDiv.innerHTML = `
                 return;
             }
             _origVerifyUnlockPassword();
-        };
-        onkeydown="if(event.key==='Enter'){event.preventDefault();verifyUnlockPassword();}"
+        }; 
 
         // =====================================================================
         // КАЛЕНДАРЬ PNL И СИСТЕМНОСТИ ЗА МЕСЯЦ (ДВА АККАУНТА)
@@ -5904,6 +5903,13 @@ loadCachedCustomRules();
         syncMobileHeaderTitle();
     });
 })();
+
+        function prepareRuleEditorHtml(rawHtml) {
+    if (!rawHtml) return '';
+    return rawHtml
+        .replace(/\r\n/g, '\n')
+        .replace(/\n/g, '<br>');
+}
 
         // 1. Нормализация HTML при сохранении (убираем лишние пустые блоки и двойные <br>)
 function normalizeRuleHtml(rawHtml) {
