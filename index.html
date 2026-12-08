@@ -563,6 +563,41 @@ header.is-scrolled h1 {
     border-radius: 9999px;
     transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+        :root {
+    --disc-yellow-main: #2dd4bf;   /* замена жёлтому (основной акцент) */
+    --disc-yellow-soft: rgba(45, 212, 191, 0.14);
+    --disc-yellow-border: rgba(45, 212, 191, 0.35);
+    --disc-gray-text: #a5b4fc;     /* замена серому тексту */
+    --disc-gray-muted: #818cf8;    /* замена приглушённому серому */
+    --disc-gray-track: rgba(165, 180, 252, 0.14);
+}
+
+.discipline-card {
+    background: rgba(16, 20, 28, 0.78);
+    border: 1px solid rgba(165, 180, 252, 0.16);
+    border-radius: 1rem;
+    padding: 1.25rem;
+}
+
+.discipline-segments {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.375rem;
+    height: 6px;
+}
+
+.discipline-segment {
+    border-radius: 9999px;
+    background: var(--disc-gray-track);
+    overflow: hidden;
+}
+
+.discipline-segment-fill {
+    height: 100%;
+    border-radius: 9999px;
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
     </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -3033,91 +3068,111 @@ function verifyUnlockPassword() {
                 const percent = Math.round((filledSteps / 6) * 100);
 
                 const hasRebound = violationCount > 0 && filledSteps < cleanCount;
-                const barGradient = hasRebound
-                    ? 'bg-gradient-to-r from-rose-500/80 via-amber-500 to-amber-400'
-                    : (isPrimary ? 'bg-gradient-to-r from-emerald-500 to-amber-400' : 'bg-gradient-to-r from-emerald-500 to-blue-400');
+               const avatarStyle = isPrimary
+    ? 'border-[var(--disc-yellow-border)] bg-[var(--disc-yellow-soft)] text-[var(--disc-yellow-main)]'
+    : 'border-sky-400/35 bg-sky-500/15 text-sky-300';
 
-                // Динамические надписи на плашке
-                let statusLabel = "";
-                let badgeClass = isPrimary 
-                    ? "bg-[#e7b34b]/10 text-amber-400 border border-amber-500/20" 
-                    : "bg-blue-500/10 text-blue-400 border border-blue-500/20";
+const counterColor = isPrimary ? 'text-[var(--disc-yellow-main)]' : 'text-sky-300';
+const denomColor = 'text-[var(--disc-gray-muted)]';
+const roleLabel = isPrimary ? 'АКТИВНЫЙ' : 'БРАТ';
 
-               let badgeSizeClass = "text-xs"; // обычный размер для коротких статусов
+let pillText = 'Так держать';
+let pillStyle = isPrimary
+    ? 'background: var(--disc-yellow-soft); color: var(--disc-yellow-main); border-color: var(--disc-yellow-border);'
+    : 'background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35);';
 
 if (filledSteps === 0) {
-    statusLabel = violationCount > 0 ? "Откат из-за ошибки" : "Рынок тебя ждет";
+    pillText = violationCount > 0 ? 'Откат из-за ошибки' : 'Рынок тебя ждет';
 } else if (filledSteps === 1) {
-    statusLabel = "Чистый старт";
+    pillText = 'Чистый старт';
 } else if (filledSteps === 2) {
-    statusLabel = "Так держать";
+    pillText = 'Так держать';
 } else if (filledSteps === 3) {
-    statusLabel = "Отлично идешь";
+    pillText = 'Отлично идешь';
 } else if (filledSteps === 4) {
-    statusLabel = "Уверенный шаг";
+    pillText = 'Уверенный шаг';
 } else if (filledSteps === 5) {
-    statusLabel = "Пройди бэктест, чтобы добить до максимума";
-    badgeClass = "bg-[#e7b34b]/15 text-amber-400 border border-amber-500/30";
-    badgeSizeClass = "text-[0.45rem]"; // только для длинного текста на 5-м шаге
+    pillText = 'Пройди бэктест до максимума';
 } else if (filledSteps === 6) {
-    statusLabel = "Неделя пройдена с максимальной полезностью 🔥";
-    badgeClass = "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
+    pillText = 'Максимум недели';
+    pillStyle = 'background: rgba(52, 211, 153, 0.16); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.4);';
 }
 
-                // Логика текста для строки "Безошибочные дни": число яркое, слово "дня/дней" серое
-                let cleanDaysHtml = "";
-                if (cleanCount === 0) {
-                    cleanDaysHtml = `<span class="text-gray-400">Пока ни одного дня</span>`;
-                } else {
-                    const word = cleanCount === 1 ? 'день' : (cleanCount >= 2 && cleanCount <= 4 ? 'дня' : 'дней');
-                    cleanDaysHtml = `<span class="font-bold text-emerald-400">${cleanCount}</span> <span class="text-gray-400">${word}</span>`;
-                }
+const cleanWord = cleanCount === 1 ? 'день' : (cleanCount >= 2 && cleanCount <= 4 ? 'дня' : 'дней');
+const cleanDaysHtml = `<span class="font-semibold text-emerald-300">${cleanCount}</span> <span style="color: var(--disc-gray-text);">${cleanWord}</span>`;
 
-                // Логика текста для строки "Дней с ошибками": серый фразовый текст, либо красная цифра + серое слово
-                let errorsHtml = "";
-                if (violationCount === 0) {
-                    if (cleanCount >= 5) {
-                        errorsHtml = `<span class="text-gray-400 font-normal">Ни одного дня, отличный результат!</span>`;
-                    } else {
-                        errorsHtml = `<span class="text-gray-400 font-normal">Пока ни одного дня, отличный результат!</span>`;
-                    }
-                } else {
-                    const word = violationCount === 1 ? 'день' : 'дня';
-                    errorsHtml = `<span class="font-bold text-rose-400">${violationCount}</span> <span class="text-gray-400">${word}</span>`;
-                }
+const errorsHtml = violationCount === 0
+    ? `<span style="color: var(--disc-gray-text);">ни одного, отличный результат</span>`
+    : `<span class="font-semibold text-rose-400">${violationCount}</span> <span style="color: var(--disc-gray-text);">${violationCount === 1 ? 'день' : 'дня'}</span>`;
 
-                const cardHtml = `
-                    <div class="glass-card p-4 rounded-xl border border-brand-border space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="font-bold text-white text-sm flex items-center space-x-2">
-                                <i class="fa-solid fa-user ${iconColor}"></i>
-                                <span>${name}</span>
-                            </span>
-                            <span class="${badgeSizeClass} font-semibold px-2.5 py-1 rounded-full ${badgeClass}" style="margin-left: 1rem;">${statusLabel} (${filledSteps}/6)</span>
-                        </div>
-                        <div class="space-y-1 text-xs text-gray-300">
-                            <!-- Строка 1: Пройденные шаги -->
-                            <div class="flex justify-between">
-                                <span class="text-gray-400">Пройдено шагов за неделю:</span>
-                                <span class="font-bold ${hasRebound ? 'text-rose-400' : 'text-amber-400'}">${filledSteps} <span class="text-gray-400 font-normal">из 6</span> ${hasRebound ? '<span class="text-rose-400 font-semibold">(откат -1)</span>' : ''}</span>
-                            </div>
-                            <!-- Строка 2: Безошибочные дни -->
-                            <div class="flex justify-between">
-                                <span class="text-gray-400">Безошибочные дни:</span>
-                                <div>${cleanDaysHtml}</div>
-                            </div>
-                            <!-- Строка 3: Дней с ошибками -->
-                            <div class="flex justify-between">
-                                <span class="text-gray-400">Дней с ошибками:</span>
-                                <div>${errorsHtml}</div>
-                            </div>
-                        </div>
-                        <!-- Шкала прогресса -->
-                        <div class="w-full bg-brand-dark h-2 rounded-full overflow-hidden border border-brand-border">
-                            <div class="${barGradient} h-full transition-all duration-500" style="width: ${percent}%"></div>
-                        </div>
-                    </div>
-                `;
+const weekendHtml = data.hasWeekend
+    ? `<span class="font-semibold text-emerald-300">выполнен</span>`
+    : `<span style="color: var(--disc-gray-muted);">нет бэктеста</span>`;
+
+const segmentsHtml = Array.from({ length: 6 }, (_, segIdx) => {
+    const fillPercent = segIdx < filledSteps ? 100 : 0;
+    const segGradient = isPrimary
+        ? 'linear-gradient(90deg, #34d399 0%, var(--disc-yellow-main) 100%)'
+        : 'linear-gradient(90deg, #38bdf8 0%, #a5b4fc 100%)';
+
+    return `
+        <div class="discipline-segment">
+            <div class="discipline-segment-fill" style="width: ${fillPercent}%; background: ${segGradient};"></div>
+        </div>
+    `;
+}).join('');
+
+const cardHtml = `
+    <div class="discipline-card space-y-4">
+        <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl border ${avatarStyle} flex items-center justify-center font-bold text-xs shrink-0">
+                    ${name.charAt(0).toUpperCase()}
+                </div>
+                <div class="min-w-0">
+                    <div class="font-bold text-white text-sm leading-tight truncate">${name}</div>
+                    <div class="text-[10px] font-semibold tracking-[0.12em] uppercase mt-0.5" style="color: var(--disc-gray-muted);">${roleLabel}</div>
+                </div>
+            </div>
+
+            <div class="text-right shrink-0">
+                <div class="text-xl sm:text-2xl font-bold leading-none tabular-nums">
+                    <span class="${counterColor}">${filledSteps}</span><span class="text-sm font-normal ${denomColor}">/6</span>
+                </div>
+                <div class="text-[11px] mt-1 tabular-nums" style="color: var(--disc-gray-text);">${percent}% недели</div>
+            </div>
+        </div>
+
+        <div>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border" style="${pillStyle}">
+                ${pillText}
+            </span>
+        </div>
+
+        <div class="discipline-segments">
+            ${segmentsHtml}
+        </div>
+
+        <div class="space-y-2 pt-1 text-xs">
+            <div class="flex items-center justify-between gap-2">
+                <span style="color: var(--disc-gray-text);">Пройдено шагов</span>
+                <span class="font-medium text-white tabular-nums">${filledSteps} <span style="color: var(--disc-gray-muted);" class="font-normal">из</span> 6</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+                <span style="color: var(--disc-gray-text);">Безошибочные дни</span>
+                <div>${cleanDaysHtml}</div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+                <span style="color: var(--disc-gray-text);">Дней с ошибками</span>
+                <div>${errorsHtml}</div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+                <span style="color: var(--disc-gray-text);">Отметка за выходные</span>
+                <div>${weekendHtml}</div>
+            </div>
+        </div>
+    </div>
+`;
                 gridContainer.innerHTML += cardHtml;
             });
         }
