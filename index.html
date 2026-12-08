@@ -39,6 +39,7 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&subset=latin,cyrillic&display=swap" rel="stylesheet">
     <!-- Google Fonts Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Lenis Smooth Scroll CDN -->
@@ -58,6 +59,11 @@
 #rule-modal > div {
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
+}
+
+        .font-mono-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
 }
         body {
             background-color: #0B0E14;
@@ -880,7 +886,7 @@ header.is-scrolled h1 {
 <section class="glass-panel rounded-2xl p-5 sm:p-6 border border-brand-border/80 shadow-2xl space-y-5 bg-[linear-gradient(0deg,#0a0e13_0%,#13171e_100%)]">
     <div class="flex items-start justify-between gap-3">
         <div class="space-y-1">
-            <div class="text-[11px] uppercase tracking-[0.14em] label-mono mb-2 text-white/45" style="font-family: 'JetBrains Mono', monospace">
+            <div class="text-[11px] uppercase font-mono-code tracking-[0.14em] label-mono mb-2 text-white/45">
                 ИНДЕКС ДИСЦИПЛИНЫ
             </div>
             <h2 id="monthly-stats-title" class="text-lg sm:text-xl font-bold text-white tracking-tight">
@@ -3334,7 +3340,7 @@ function verifyUnlockPassword() {
 
                     <div class="text-right shrink-0">
                         <div class="text-xl sm:text-2xl font-bold leading-none tabular-nums" >
-                            <span class="${counterColor}" style="font-family: 'Adobe Caslon'">${filledSteps}</span><span class="text-sm font-normal ${denomColor}"  style="font-family: 'JetBrains Mono', monospace">/6</span>
+                            <span class="${counterColor}" style="font-family: 'Adobe Caslon'">${filledSteps}</span><span class="text-sm font-mono-code font-normal ${denomColor}">/6</span>
                         </div>
                         <div class="text-[11px] text-white/40 mt-1 tabular-nums">${percent}% недели</div>
                     </div>
