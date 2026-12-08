@@ -568,18 +568,26 @@ header.is-scrolled h1 {
     transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-        :root {
-    --disc-yellow-main: #2dd4bf;   /* замена жёлтому (основной акцент) */
-    --disc-yellow-soft: rgba(45, 212, 191, 0.14);
-    --disc-yellow-border: rgba(45, 212, 191, 0.35);
-    --disc-gray-text: #a5b4fc;     /* замена серому тексту */
-    --disc-gray-muted: #818cf8;    /* замена приглушённому серому */
-    --disc-gray-track: rgba(165, 180, 252, 0.14);
+    :root {
+    --theme-bg: #06070c;
+    --theme-card: #0e1016;
+    --theme-secondary: #1a1d23;
+    --theme-fg: #f3f1ec;
+    --theme-muted-fg: #929aaa;
+    --theme-border: #252931;
+    --theme-gold: #e7b34b;
+    --theme-emerald: #42d7a5;
+    --theme-rose: #ef4360;
+    --theme-blue: #6e97f7;
+}
+
+.gold-text {
+    color: var(--theme-gold);
 }
 
 .discipline-card {
-    background: rgba(16, 20, 28, 0.78);
-    border: 1px solid rgba(165, 180, 252, 0.16);
+    background: var(--theme-card);
+    border: 1px solid var(--theme-border);
     border-radius: 1rem;
     padding: 1.25rem;
 }
@@ -593,7 +601,7 @@ header.is-scrolled h1 {
 
 .discipline-segment {
     border-radius: 9999px;
-    background: var(--disc-gray-track);
+    background: var(--theme-secondary);
     overflow: hidden;
 }
 
@@ -3067,16 +3075,16 @@ function verifyUnlockPassword() {
         const percent = Math.round((filledSteps / 6) * 100);
 
         const avatarStyle = isPrimary
-            ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+            ? 'bg-amber-500/10 gold-text border-amber-500/30'
             : 'bg-blue-500/10 text-blue-400 border-blue-500/30';
 
-        const counterColor = isPrimary ? 'gold-text' : 'text-white/25';
+        const counterColor = isPrimary ? 'gold-text' : 'gold-text';
         const denomColor = 'text-white/40';
         const roleLabel = isPrimary ? 'АКТИВНЫЙ' : 'БРАТ';
 
         let pillText = 'Рынок тебя ждет';
         let pillClasses = isPrimary
-            ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
+            ? 'bg-amber-500/10 gold-text border-amber-500/30'
             : 'bg-blue-500/15 text-blue-300 border-blue-500/35';
 
         if (filledSteps === 0) {
@@ -3114,8 +3122,8 @@ function verifyUnlockPassword() {
         const segmentsHtml = Array.from({ length: 6 }, (_, segIdx) => {
             const fillPercent = segIdx < filledSteps ? 100 : 0;
             const segGradient = isPrimary
-                ? 'linear-gradient(90deg, #10b981 0%, #f59e0b 100%)'
-                : 'linear-gradient(90deg, #3b82f6 0%, #60a5fa 100%)';
+                ? 'linear-gradient(90deg, #42d7a5 0%, #e7b34b 100%)'
+                : 'linear-gradient(90deg, #42d7a5 0%, #6e97f7 100%)';
 
             return `
                 <div class="discipline-segment">
@@ -3138,15 +3146,15 @@ function verifyUnlockPassword() {
                     </div>
 
                     <div class="text-right shrink-0">
-                        <div class="text-xl sm:text-2xl font-bold leading-none tabular-nums" style="font-family: 'Adobe Caslon'">
-                            <span class="${counterColor}">${filledSteps}</span><span class="text-sm font-normal ${denomColor}">/6</span>
+                        <div class="text-xl sm:text-2xl font-bold leading-none tabular-nums" >
+                            <span class="${counterColor}" style="font-family: 'Adobe Caslon'">${filledSteps}</span><span class="text-sm font-normal ${denomColor}"  style="font-family: 'Inter'">/6</span>
                         </div>
                         <div class="text-[11px] text-white/40 mt-1 tabular-nums">${percent}% недели</div>
                     </div>
                 </div>
 
                 <div>
-                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${pillClasses}">
+                    <span class="bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium rounded-full inline-flex items-center gap-1.5 border whitespace-nowrap border-white/10 ${pillClasses}">
                         ${pillText}
                     </span>
                 </div>
@@ -6232,6 +6240,30 @@ function openNewReportWizard() {
                 window.scrollTo({ top: centeredY, behavior: 'smooth' });
             }
         });
+    }
+
+    tailwind.config = {
+    darkMode: 'class',
+    theme: {
+        extend: {
+            colors: {
+                brand: {
+                    dark: '#06070c',
+                    card: '#0e1016',
+                    secondary: '#1a1d23',
+                    muted: '#929aaa',
+                    border: '#252931',
+                    accent: '#e7b34b',
+                    gold: '#e7b34b',
+                    emerald: '#42d7a5',
+                    rose: '#ef4360',
+                    blue: '#6e97f7'
+                }
+            },
+            fontFamily: {
+                sans: ['Inter', 'sans-serif']
+            }
+        }
     }
 }
     </script>
