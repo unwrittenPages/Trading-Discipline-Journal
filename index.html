@@ -801,6 +801,92 @@ header.is-scrolled h1 {
   color: #34d399;
   filter: drop-shadow(0 0 4px rgba(52, 211, 153, 0.38));
 }
+
+        .badge-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  animation: badge-glow-pulse 7.5s ease-in-out infinite;
+}
+
+.badge-shine::after {
+  content: "";
+  position: absolute;
+  inset: -40% -20%;
+  width: 55%;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 232, 163, 0.08) 38%,
+    rgba(255, 244, 204, 0.42) 50%,
+    rgba(255, 220, 130, 0.1) 62%,
+    transparent 80%
+  );
+  transform: translateX(-180%) skewX(-18deg);
+  pointer-events: none;
+  animation: badge-sweep-shine 7.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes badge-sweep-shine {
+  0%, 76% {
+    transform: translateX(-180%) skewX(-18deg);
+    opacity: 0;
+  }
+  79% {
+    opacity: 1;
+  }
+  94% {
+    transform: translateX(310%) skewX(-18deg);
+    opacity: 1;
+  }
+  97%, 100% {
+    transform: translateX(310%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes badge-glow-pulse {
+  0%, 76%, 100% {
+    box-shadow: 0 0 0 rgba(245, 198, 92, 0);
+  }
+  86% {
+    box-shadow: 0 0 14px rgba(245, 198, 92, 0.18);
+  }
+}
+
+        .badge-shine-blue {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  animation: badge-glow-blue 7.5s ease-in-out infinite;
+}
+
+.badge-shine-blue::after {
+  content: "";
+  position: absolute;
+  inset: -40% -20%;
+  width: 55%;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(147, 197, 253, 0.08) 38%,
+    rgba(219, 234, 254, 0.42) 50%,
+    rgba(96, 165, 250, 0.12) 62%,
+    transparent 80%
+  );
+  transform: translateX(-180%) skewX(-18deg);
+  pointer-events: none;
+  animation: badge-sweep-shine 7.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes badge-glow-blue {
+  0%, 76%, 100% {
+    box-shadow: 0 0 0 rgba(59, 130, 246, 0);
+  }
+  86% {
+    box-shadow: 0 0 14px rgba(59, 130, 246, 0.22);
+  }
+}
     </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -3290,8 +3376,8 @@ function verifyUnlockPassword() {
 
         let pillText = 'Рынок тебя ждет';
         let pillClasses = isPrimary
-            ? 'bg-amber-500/10 gold-text border-amber-500/30'
-            : 'bg-blue-500/15 text-blue-300 border-blue-500/35';
+            ? 'bg-amber-500/10 gold-text border-amber-500/30 badge-shine'
+  : 'bg-blue-500/15 text-blue-300 border-blue-500/35 badge-shine badge-shine--blue';
 
         if (filledSteps === 0) {
             pillText = violationCount > 0 ? 'Откат из-за ошибки' : 'Рынок тебя ждет';
