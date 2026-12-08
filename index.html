@@ -1432,6 +1432,67 @@ header.is-scrolled h1 {
     </div>
 </div>
 
+    <!-- Модалка быстрого ввода суммы за пропущенный будний день в PnL-календаре -->
+    <div id="pnl-quick-entry-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden" onclick="closePnlQuickEntryModal()">
+        <div class="glass-panel max-w-sm w-full rounded-2xl p-5 sm:p-6 border border-amber-500/35 space-y-4 shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between border-b border-brand-border/60 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center border border-amber-500/30">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </div>
+                    <div>
+                        <h3 id="pnl-qe-title" class="font-bold text-white text-sm sm:text-base">Вписать итог дня</h3>
+                        <p id="pnl-qe-subtitle" class="text-[11px] text-gray-400">Только для будних дней · без отчёта</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closePnlQuickEntryModal()" class="text-gray-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div class="space-y-1.5">
+                    <label for="pnl-qe-amount" class="block font-medium text-gray-300">
+                        Результат за день ($):
+                    </label>
+                    <input type="text" id="pnl-qe-amount" inputmode="decimal" placeholder="+120 или -50"
+                           onkeydown="if(event.key==='Enter'){event.preventDefault();savePnlQuickEntry();}"
+                           class="w-full bg-brand-dark border border-brand-border rounded-xl p-3 text-white text-sm font-mono focus:border-amber-400 outline-none">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block font-medium text-gray-300">Статус дня (цвет ячейки):</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="pnl-qe-btn-clean" onclick="setPnlQuickCompliance('clean')"
+                                class="py-2 px-3 rounded-xl border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 font-semibold transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>Системно</span>
+                        </button>
+                        <button type="button" id="pnl-qe-btn-violation" onclick="setPnlQuickCompliance('violation')"
+                                class="py-2 px-3 rounded-xl border border-brand-border bg-brand-dark text-gray-400 font-semibold transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-circle-xmark"></i>
+                            <span>Ошибка</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 gap-2">
+                <button type="button" id="pnl-qe-clear-btn" onclick="clearPnlQuickEntry()" class="hidden text-xs text-rose-400 hover:text-rose-300 px-3 py-2 rounded-xl hover:bg-rose-500/10 transition">
+                    Очистить
+                </button>
+                <div class="flex items-center gap-2 ml-auto">
+                    <button type="button" onclick="closePnlQuickEntryModal()" class="px-4 py-2 rounded-xl bg-brand-card hover:bg-gray-800 text-gray-300 text-xs border border-brand-border transition">
+                        Отмена
+                    </button>
+                    <button type="button" onclick="savePnlQuickEntry()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition shadow-lg shadow-amber-500/20">
+                        Зафиксировать
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
 
     <!-- Модалка детального просмотра ячейки месяца -->
     <div id="mw-cell-detail-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden" onclick="closeMwCellModal()">
@@ -5005,6 +5066,112 @@ rowDiv.innerHTML = `
             }
         }
 
+        let pnlQuickEntryDay = null;
+        let pnlQuickCompliance = 'clean';
+
+        function setPnlQuickCompliance(type) {
+            pnlQuickCompliance = type === 'violation' ? 'violation' : 'clean';
+            const cleanBtn = document.getElementById('pnl-qe-btn-clean');
+            const violBtn = document.getElementById('pnl-qe-btn-violation');
+            if (!cleanBtn || !violBtn) return;
+
+            if (pnlQuickCompliance === 'clean') {
+                cleanBtn.className = 'py-2 px-3 rounded-xl border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 font-semibold transition flex items-center justify-center gap-1.5';
+                violBtn.className = 'py-2 px-3 rounded-xl border border-brand-border bg-brand-dark text-gray-400 font-semibold transition flex items-center justify-center gap-1.5';
+            } else {
+                violBtn.className = 'py-2 px-3 rounded-xl border border-rose-500/50 bg-rose-500/15 text-rose-300 font-semibold transition flex items-center justify-center gap-1.5';
+                cleanBtn.className = 'py-2 px-3 rounded-xl border border-brand-border bg-brand-dark text-gray-400 font-semibold transition flex items-center justify-center gap-1.5';
+            }
+        }
+
+        function openPnlQuickEntryModal(dayNum) {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            const weekday = new Date(year, month, dayNum).getDay();
+
+            // Разрешаем только будние дни (Пн=1 .. Пт=5)
+            if (weekday === 0 || weekday === 6) return;
+
+            pnlQuickEntryDay = dayNum;
+            const store = loadPnlCalendarStore();
+            const existing = store.daysByUser[currentUser]?.[dayNum];
+
+            const monthsGen = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+            const titleEl = document.getElementById('pnl-qe-title');
+            const subEl = document.getElementById('pnl-qe-subtitle');
+            const inputEl = document.getElementById('pnl-qe-amount');
+            const clearBtn = document.getElementById('pnl-qe-clear-btn');
+
+            if (titleEl) titleEl.innerText = `${dayNum} ${monthsGen[month]} · ${currentUser}`;
+            if (subEl) subEl.innerText = existing ? 'Редактирование суммы за день' : 'Пропущенный будний день · впиши сумму';
+
+            if (inputEl) {
+                if (existing) {
+                    const val = Number(existing.pnl) || 0;
+                    inputEl.value = val > 0 ? `+${val}` : `${val}`;
+                } else {
+                    inputEl.value = '';
+                }
+            }
+
+            setPnlQuickCompliance(existing?.compliance || 'clean');
+
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', !existing);
+            }
+
+            const modal = document.getElementById('pnl-quick-entry-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                setTimeout(() => inputEl && inputEl.focus(), 40);
+            }
+        }
+
+        function closePnlQuickEntryModal() {
+            pnlQuickEntryDay = null;
+            const modal = document.getElementById('pnl-quick-entry-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function savePnlQuickEntry() {
+            if (!pnlQuickEntryDay) return;
+            const inputEl = document.getElementById('pnl-qe-amount');
+            const rawVal = inputEl ? inputEl.value.trim() : '';
+            if (!rawVal) {
+                if (inputEl) inputEl.focus();
+                return;
+            }
+
+            const amount = parsePnlAmount(rawVal);
+            const store = loadPnlCalendarStore();
+            const prev = store.daysByUser[currentUser]?.[pnlQuickEntryDay];
+
+            store.daysByUser[currentUser][pnlQuickEntryDay] = {
+                day: pnlQuickEntryDay,
+                compliance: pnlQuickCompliance,
+                pnl: amount,
+                comment: prev?.comment || 'Вписано вручную в календарь',
+                manual: true,
+                updatedAt: Date.now()
+            };
+
+            savePnlCalendarStore(store);
+            closePnlQuickEntryModal();
+            renderPnlCalendars();
+        }
+
+        function clearPnlQuickEntry() {
+            if (!pnlQuickEntryDay) return;
+            const store = loadPnlCalendarStore();
+            if (store.daysByUser[currentUser]?.[pnlQuickEntryDay]) {
+                delete store.daysByUser[currentUser][pnlQuickEntryDay];
+                savePnlCalendarStore(store);
+            }
+            closePnlQuickEntryModal();
+            renderPnlCalendars();
+        }
+
         function renderPnlCalendars() {
             const grid = document.getElementById('pnl-calendars-grid');
             if (!grid) return;
@@ -5066,9 +5233,23 @@ rowDiv.innerHTML = `
                     const dayNum = i + 1;
                     const paddedDay = String(dayNum).padStart(2, '0');
                     const entry = userDays[dayNum];
+                    const weekday = new Date(year, month, dayNum).getDay();
+                    const isWeekday = (weekday >= 1 && weekday <= 5);
+                    const canQuickEdit = isActiveUserCard && isWeekday;
 
                     if (!entry) {
                         const isTodayBox = (dayNum === now.getDate());
+                        if (canQuickEdit) {
+                            return `
+                                <button type="button"
+                                        onclick="openPnlQuickEntryModal(${dayNum})"
+                                        title="Вписать сумму за ${paddedDay} число (будний день)"
+                                        class="pnl-day-box group relative bg-[#12161f] hover:bg-amber-500/10 border ${isTodayBox ? 'border-gray-400/70 text-white' : 'border-white/5 hover:border-amber-400/40 text-gray-400 hover:text-amber-300'} cursor-pointer">
+                                    <span>${paddedDay}</span>
+                                    <span class="absolute top-0.5 right-1 text-[9px] text-amber-400/0 group-hover:text-amber-400/90 transition leading-none">+</span>
+                                </button>
+                            `;
+                        }
                         return `
                             <div class="pnl-day-box bg-[#12161f] border ${isTodayBox ? 'border-gray-400/70 text-white' : 'border-white/5 text-gray-400'}">
                                 ${paddedDay}
@@ -5077,19 +5258,30 @@ rowDiv.innerHTML = `
                     }
 
                     const isSys = entry.compliance === 'clean';
-const pnlText = formatSignedUsd(entry.pnl);
-const cellPnlHtml = formatCalendarCellUsd(entry.pnl);
-const boxColorCls = isSys
-    ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300'
-    : 'bg-rose-500/15 border-rose-500/50 text-rose-300';
+                    const pnlText = formatSignedUsd(entry.pnl);
+                    const cellPnlHtml = formatCalendarCellUsd(entry.pnl);
+                    const boxColorCls = isSys
+                        ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300'
+                        : 'bg-rose-500/15 border-rose-500/50 text-rose-300';
 
-const tipText = `${paddedDay} число · ${isSys ? 'Системно' : 'Не системно'} · ${pnlText}${entry.comment ? ' · ' + entry.comment : ''}`;
+                    const tipText = `${paddedDay} число · ${isSys ? 'Системно' : 'Не системно'} · ${pnlText}${entry.comment ? ' · ' + entry.comment : ''}${canQuickEdit ? ' (нажми, чтобы изменить)' : ''}`;
 
-return `
-    <div title="${tipText.replace(/"/g, '&quot;')}" class="pnl-day-box pnl-filled border ${boxColorCls}">
-        ${cellPnlHtml}
-    </div>
-`;
+                    if (canQuickEdit) {
+                        return `
+                            <button type="button"
+                                    onclick="openPnlQuickEntryModal(${dayNum})"
+                                    title="${tipText.replace(/"/g, '&quot;')}"
+                                    class="pnl-day-box pnl-filled border ${boxColorCls} cursor-pointer">
+                                ${cellPnlHtml}
+                            </button>
+                        `;
+                    }
+
+                    return `
+                        <div title="${tipText.replace(/"/g, '&quot;')}" class="pnl-day-box pnl-filled border ${boxColorCls}">
+                            ${cellPnlHtml}
+                        </div>
+                    `;
                 }).join('');
 
                 const cardBorderCls = isActiveUserCard
