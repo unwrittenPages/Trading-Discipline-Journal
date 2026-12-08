@@ -2929,209 +2929,198 @@ function verifyUnlockPassword() {
         }
 
       // Функция расчета и рендеринга склонности к системной торговле за текущую неделю
-     function updateMonthlyStats() {
-    const now = new Date();
-
-    function getThisWeekMonday9AM(date) {
-        const d = new Date(date);
-        const day = d.getDay();
-        const diffToMonday = d.getDate() - day + (day === 0 ? -6 : 1);
-        const monday = new Date(d.setDate(diffToMonday));
-        monday.setHours(9, 0, 0, 0);
-
-        if (date < monday) {
-            monday.setDate(monday.getDate() - 7);
-        }
-        return monday;
-    }
-
-    const weekStart = getThisWeekMonday9AM(now);
-    const weekStartTime = weekStart.getTime();
-
-    const titleEl = document.getElementById('monthly-stats-title');
-    if (titleEl) {
-        titleEl.innerText = 'Склонность к системной торговле за эту неделю';
-    }
-
-    // Живые отчёты текущей недели (от старых к новым)
-    const weekReports = reportsHistory
-        .filter(item => item.id >= weekStartTime)
-        .sort((a, b) => a.id - b.id);
-
-    const backtests = JSON.parse(localStorage.getItem('local_backtest_reports') || '[]');
-    const weekendBacktests = backtests.filter(item => item.id >= weekStartTime);
-
-    // 2 уже пройденных системных дня на этой неделе у каждого; новые отчёты добавляются поверх них
-    const BASE_SYSTEM_DAYS = 2;
-
-    let stats = {
-        'Vladimir': { reports: [], hasWeekend: false },
-        'Max': { reports: [], hasWeekend: false }
-    };
-
-    weekReports.forEach(item => {
-        if (stats[item.author]) {
-            stats[item.author].reports.push(item);
-        }
-    });
-
-    ['Vladimir', 'Max'].forEach(author => {
-        const userBk = weekendBacktests.filter(i => i.author === author);
-        const checklist = JSON.parse(localStorage.getItem(`weekend_checklist_${author}`) || '{}');
-        const isChecklistDone = checklist['chk_1'] || checklist['chk_2'] || checklist['chk_3'];
-
-        if (userBk.length >= 1 && isChecklistDone) {
-            stats[author].hasWeekend = true;
-        }
-    });
-
-    const otherUser = currentUser === 'Vladimir' ? 'Max' : 'Vladimir';
-    const orderedUsers = [currentUser, otherUser];
-
-    const gridContainer = document.getElementById('monthly-stats-grid');
-    if (!gridContainer) return;
-    gridContainer.innerHTML = '';
-
-    orderedUsers.forEach((name, index) => {
-        const data = stats[name];
-        const isPrimary = (index === 0);
-
-        const avatarStyle = isPrimary
-            ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
-            : 'bg-blue-500/10 text-blue-400 border-blue-500/30';
-
-        const counterColor = isPrimary ? 'text-amber-400' : 'text-blue-400';
-        const roleLabel = isPrimary ? 'АКТИВНЫЙ' : 'БРАТ';
-
-        let addedCleanDays = 0;
-        let violationCount = 0;
-        let runningSteps = BASE_SYSTEM_DAYS;
-        const processedCleanDays = new Set();
-
-        data.reports.forEach(item => {
-            const dayKey = new Date(item.id).toDateString();
-            if (item.compliance === 'clean') {
-                if (!processedCleanDays.has(dayKey)) {
-                    addedCleanDays++;
-                    runningSteps = Math.min(6, runningSteps + 1);
-                    processedCleanDays.add(dayKey);
+  function updateMonthlyStats() {
+            const now = new Date();
+            
+            // Вычисляем начало текущей недели (Понедельник 09:00 утра)
+            function getThisWeekMonday9AM(date) {
+                const d = new Date(date);
+                const day = d.getDay();
+                const diffToMonday = d.getDate() - day + (day === 0 ? -6 : 1);
+                const monday = new Date(d.setDate(diffToMonday));
+                monday.setHours(9, 0, 0, 0);
+                
+                if (date < monday) {
+                    monday.setDate(monday.getDate() - 7);
                 }
-            } else {
-                violationCount++;
-                runningSteps = Math.max(0, runningSteps - 1);
+                return monday;
             }
-        });
 
-        const cleanCount = BASE_SYSTEM_DAYS + addedCleanDays;
+            const weekStart = getThisWeekMonday9AM(now);
+            const weekStartTime = weekStart.getTime();
 
-        if (data.hasWeekend && runningSteps < 6) {
-            runningSteps++;
-        }
+            const titleEl = document.getElementById('monthly-stats-title');
+            if (titleEl) {
+                titleEl.innerText = `Склонность к системной торговле за эту неделю`;
+            }
 
-        const filledSteps = Math.max(0, Math.min(6, runningSteps));
-        const percent = Math.round((filledSteps / 6) * 100);
+            // Фильтруем и сортируем отчеты за текущую неделю от старых к новым
+            const weekReports = reportsHistory
+                .filter(item => item.id >= weekStartTime)
+                .sort((a, b) => a.id - b.id);
+            
+            // Проверяем бэктесты за выходные (скриншот + пройденные чекбоксы)
+            const backtests = JSON.parse(localStorage.getItem('local_backtest_reports') || '[]');
+            const weekendBacktests = backtests.filter(item => item.id >= weekStartTime);
 
-        let pillText = 'Так держать';
-        let pillClasses = isPrimary
-            ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
-            : 'bg-blue-500/15 text-blue-300 border-blue-500/35';
+            let stats = {
+                'Vladimir': { reports: [], hasWeekend: false },
+                'Max': { reports: [], hasWeekend: false }
+            };
 
-        if (filledSteps === 0) {
-            pillText = violationCount > 0 ? 'Откат из-за ошибки' : 'Рынок тебя ждет';
-        } else if (filledSteps === 1) {
-            pillText = 'Чистый старт';
-        } else if (filledSteps === 2) {
-            pillText = 'Так держать';
-        } else if (filledSteps === 3) {
-            pillText = 'Отлично идешь';
-        } else if (filledSteps === 4) {
-            pillText = 'Уверенный шаг';
-        } else if (filledSteps === 5) {
-            pillText = 'Пройди бэктест до максимума';
-        } else if (filledSteps === 6) {
-            pillText = 'Максимум недели';
-            pillClasses = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
-        }
+            weekReports.forEach(item => {
+                const author = item.author;
+                if (stats[author]) {
+                    stats[author].reports.push(item);
+                }
+            });
 
-        const cleanWord = cleanCount === 1 ? 'день' : (cleanCount >= 2 && cleanCount <= 4 ? 'дня' : 'дней');
-        const cleanDaysHtml = `<span class="font-semibold text-emerald-400">${cleanCount}</span> <span class="text-gray-400">${cleanWord}</span>`;
+            // Проверяем условия выполнения бэктеста за выходные
+            ['Vladimir', 'Max'].forEach(author => {
+                const userBk = weekendBacktests.filter(i => i.author === author);
+                const checklist = JSON.parse(localStorage.getItem(`weekend_checklist_${author}`) || '{}');
+                const isChecklistDone = checklist['chk_1'] || checklist['chk_2'] || checklist['chk_3'];
+                
+                if (userBk.length >= 1 && isChecklistDone) {
+                    stats[author].hasWeekend = true;
+                }
+            });
 
-        const errorsHtml = violationCount === 0
-            ? `<span class="text-gray-400">ни одного, отличный результат</span>`
-            : `<span class="font-semibold text-rose-400">${violationCount}</span> <span class="text-gray-400">${violationCount === 1 ? 'день' : 'дня'}</span>`;
+            const otherUser = currentUser === 'Vladimir' ? 'Max' : 'Vladimir';
+            const orderedUsers = [currentUser, otherUser];
 
-        const weekendHtml = data.hasWeekend
-            ? `<span class="font-semibold text-emerald-400">выполнен</span>`
-            : `<span class="text-gray-500">нет бэктеста</span>`;
+            const gridContainer = document.getElementById('monthly-stats-grid');
+            if (!gridContainer) return;
+            gridContainer.innerHTML = '';
 
-        const segmentsHtml = Array.from({ length: 6 }, (_, segIdx) => {
-            const fillPercent = segIdx < filledSteps ? 100 : 0;
-            const segGradient = isPrimary
-                ? 'linear-gradient(90deg, #10b981 0%, #f59e0b 100%)'
-                : 'linear-gradient(90deg, #3b82f6 0%, #60a5fa 100%)';
+            orderedUsers.forEach((name, index) => {
+                const data = stats[name];
+                const isPrimary = (index === 0);
+                const iconColor = isPrimary ? 'text-amber-400' : 'text-blue-400';
 
-            return `
-                <div class="discipline-segment">
-                    <div class="discipline-segment-fill" style="width: ${fillPercent}%; background: ${segGradient};"></div>
-                </div>
-            `;
-        }).join('');
+                let cleanCount = 0;
+                let violationCount = 0;
+                let runningSteps = 0;
 
-        const cardHtml = `
-            <div class="discipline-card space-y-4">
-                <div class="flex items-start justify-between gap-3">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-9 h-9 rounded-xl border ${avatarStyle} flex items-center justify-center font-bold text-xs shrink-0">
-                            ${name.charAt(0).toUpperCase()}
-                        </div>
-                        <div class="min-w-0">
-                            <div class="font-bold text-white text-sm leading-tight truncate">${name}</div>
-                            <div class="text-[10px] font-semibold tracking-[0.12em] text-gray-400 uppercase mt-0.5">${roleLabel}</div>
-                        </div>
-                    </div>
+                let processedDays = new Set();
+                let cleanDaysSet = new Set();
+                let violationDaysSet = new Set();
 
-                    <div class="text-right shrink-0">
-                        <div class="text-xl sm:text-2xl font-bold leading-none tabular-nums">
-                            <span class="${counterColor}">${filledSteps}</span><span class="text-sm font-normal text-gray-400">/6</span>
-                        </div>
-                        <div class="text-[11px] text-gray-400 mt-1 tabular-nums">${percent}% недели</div>
-                    </div>
-                </div>
+                data.reports.forEach(item => {
+                    const dayKey = new Date(item.id).toDateString();
+                    
+                    if (item.compliance === 'clean') {
+                        cleanDaysSet.add(dayKey);
+                        if (!processedDays.has(dayKey)) {
+                            runningSteps = Math.min(6, runningSteps + 1);
+                            processedDays.add(dayKey);
+                        }
+                    } else {
+                        violationDaysSet.add(dayKey);
+                        violationCount++;
+                        runningSteps = Math.max(0, runningSteps - 1);
+                    }
+                });
 
-                <div>
-                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${pillClasses}">
-                        ${pillText}
-                    </span>
-                </div>
+                cleanCount = cleanDaysSet.size;
 
-                <div class="discipline-segments">
-                    ${segmentsHtml}
-                </div>
+                if (data.hasWeekend && runningSteps < 6) {
+                    runningSteps++;
+                }
 
-                <div class="space-y-2 pt-1 text-xs">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-gray-400">Пройдено шагов</span>
-                        <span class="font-medium text-white tabular-nums">${filledSteps} <span class="text-gray-400 font-normal">из</span> 6</span>
-                    </div>
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-gray-400">Безошибочные дни</span>
-                        <div>${cleanDaysHtml}</div>
-                    </div>
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-gray-400">Дней с ошибками</span>
-                        <div>${errorsHtml}</div>
-                    </div>
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-gray-400">Отметка за выходные</span>
-                        <div>${weekendHtml}</div>
-                    </div>
-                </div>
-            </div>
-        `;
+                let filledSteps = Math.max(0, Math.min(6, runningSteps));
+                const remainingSteps = 6 - filledSteps;
+                const percent = Math.round((filledSteps / 6) * 100);
 
-        gridContainer.innerHTML += cardHtml;
-    });
+                const hasRebound = violationCount > 0 && filledSteps < cleanCount;
+                const barGradient = hasRebound
+                    ? 'bg-gradient-to-r from-rose-500/80 via-amber-500 to-amber-400'
+                    : (isPrimary ? 'bg-gradient-to-r from-emerald-500 to-amber-400' : 'bg-gradient-to-r from-emerald-500 to-blue-400');
+
+                // Динамические надписи на плашке
+                let statusLabel = "";
+                let badgeClass = isPrimary 
+                    ? "bg-[#e7b34b]/10 text-amber-400 border border-amber-500/20" 
+                    : "bg-blue-500/10 text-blue-400 border border-blue-500/20";
+
+               let badgeSizeClass = "text-xs"; // обычный размер для коротких статусов
+
+if (filledSteps === 0) {
+    statusLabel = violationCount > 0 ? "Откат из-за ошибки" : "Рынок тебя ждет";
+} else if (filledSteps === 1) {
+    statusLabel = "Чистый старт";
+} else if (filledSteps === 2) {
+    statusLabel = "Так держать";
+} else if (filledSteps === 3) {
+    statusLabel = "Отлично идешь";
+} else if (filledSteps === 4) {
+    statusLabel = "Уверенный шаг";
+} else if (filledSteps === 5) {
+    statusLabel = "Пройди бэктест, чтобы добить до максимума";
+    badgeClass = "bg-[#e7b34b]/15 text-amber-400 border border-amber-500/30";
+    badgeSizeClass = "text-[0.45rem]"; // только для длинного текста на 5-м шаге
+} else if (filledSteps === 6) {
+    statusLabel = "Неделя пройдена с максимальной полезностью 🔥";
+    badgeClass = "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
 }
+
+                // Логика текста для строки "Безошибочные дни": число яркое, слово "дня/дней" серое
+                let cleanDaysHtml = "";
+                if (cleanCount === 0) {
+                    cleanDaysHtml = `<span class="text-gray-400">Пока ни одного дня</span>`;
+                } else {
+                    const word = cleanCount === 1 ? 'день' : (cleanCount >= 2 && cleanCount <= 4 ? 'дня' : 'дней');
+                    cleanDaysHtml = `<span class="font-bold text-emerald-400">${cleanCount}</span> <span class="text-gray-400">${word}</span>`;
+                }
+
+                // Логика текста для строки "Дней с ошибками": серый фразовый текст, либо красная цифра + серое слово
+                let errorsHtml = "";
+                if (violationCount === 0) {
+                    if (cleanCount >= 5) {
+                        errorsHtml = `<span class="text-gray-400 font-normal">Ни одного дня, отличный результат!</span>`;
+                    } else {
+                        errorsHtml = `<span class="text-gray-400 font-normal">Пока ни одного дня, отличный результат!</span>`;
+                    }
+                } else {
+                    const word = violationCount === 1 ? 'день' : 'дня';
+                    errorsHtml = `<span class="font-bold text-rose-400">${violationCount}</span> <span class="text-gray-400">${word}</span>`;
+                }
+
+                const cardHtml = `
+                    <div class="glass-card p-4 rounded-xl border border-brand-border space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-white text-sm flex items-center space-x-2">
+                                <i class="fa-solid fa-user ${iconColor}"></i>
+                                <span>${name}</span>
+                            </span>
+                            <span class="${badgeSizeClass} font-semibold px-2.5 py-1 rounded-full ${badgeClass}" style="margin-left: 1rem;">${statusLabel} (${filledSteps}/6)</span>
+                        </div>
+                        <div class="space-y-1 text-xs text-gray-300">
+                            <!-- Строка 1: Пройденные шаги -->
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Пройдено шагов за неделю:</span>
+                                <span class="font-bold ${hasRebound ? 'text-rose-400' : 'text-amber-400'}">${filledSteps} <span class="text-gray-400 font-normal">из 6</span> ${hasRebound ? '<span class="text-rose-400 font-semibold">(откат -1)</span>' : ''}</span>
+                            </div>
+                            <!-- Строка 2: Безошибочные дни -->
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Безошибочные дни:</span>
+                                <div>${cleanDaysHtml}</div>
+                            </div>
+                            <!-- Строка 3: Дней с ошибками -->
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Дней с ошибками:</span>
+                                <div>${errorsHtml}</div>
+                            </div>
+                        </div>
+                        <!-- Шкала прогресса -->
+                        <div class="w-full bg-brand-dark h-2 rounded-full overflow-hidden border border-brand-border">
+                            <div class="${barGradient} h-full transition-all duration-500" style="width: ${percent}%"></div>
+                        </div>
+                    </div>
+                `;
+                gridContainer.innerHTML += cardHtml;
+            });
+        }
 
       // Render Feed
         function renderReportsFeed() {
