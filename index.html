@@ -589,7 +589,7 @@ header.is-scrolled h1 {
                 </button>
 
                 <!-- New Report Quick Button -->
-                <button onclick="resetWizard()" class="text-xs bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 px-3 py-1.5 rounded-lg border border-amber-500/30 font-medium transition hidden sm:inline-flex items-center">
+                <button onclick="openNewReportWizard()" class="text-xs bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 px-3 py-1.5 rounded-lg border border-amber-500/30 font-medium transition hidden sm:inline-flex items-center">
                     <i class="fa-solid fa-plus mr-1.5"></i> Новый Отчёт
                 </button>
             </div>
@@ -6047,6 +6047,53 @@ function handleUnlockSubmit(event) {
     if (inputEl) inputEl.value = '';
     // дальше — штатное открытие редактирования Кодекса
     return true;
+}
+
+        function scrollElementToCenter(el) {
+    if (!el) return;
+    requestAnimationFrame(() => {
+        const rect = el.getBoundingClientRect();
+        const absoluteTop = rect.top + window.scrollY;
+        const targetY = Math.max(
+            0,
+            absoluteTop - Math.max(0, (window.innerHeight - rect.height) / 2)
+        );
+
+        if (typeof lenis !== 'undefined' && lenis !== null) {
+            lenis.scrollTo(targetY, { immediate: false });
+        } else {
+            window.scrollTo({ top: targetY, behavior: 'smooth' });
+        }
+    });
+}
+
+function focusReportWizardCenter() {
+    const wizard = document.getElementById('wizard-container');
+    const completedCard = document.getElementById('completed-day-card');
+    const timerCard = document.getElementById('session-timer-card');
+
+    if (completedCard) completedCard.classList.add('hidden');
+    if (timerCard) timerCard.classList.add('hidden');
+
+    if (wizard) {
+        wizard.classList.remove('hidden');
+        goToStep(1);
+
+        requestAnimationFrame(() => {
+            const rect = wizard.getBoundingClientRect();
+            const absoluteTop = rect.top + window.scrollY;
+            const centeredY = Math.max(
+                0,
+                absoluteTop - Math.max(0, (window.innerHeight - rect.height) / 2)
+            );
+
+            if (typeof lenis !== 'undefined' && lenis !== null) {
+                lenis.scrollTo(centeredY, { immediate: false });
+            } else {
+                window.scrollTo({ top: centeredY, behavior: 'smooth' });
+            }
+        });
+    }
 }
     </script>
     
