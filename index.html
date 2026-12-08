@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SYSTEM AMD | Совместный Дневник Трейдинга</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230D0D0E'/><text x='50%' y='62%' font-family='Arial, sans-serif' font-weight='900' font-size='38' fill='%23e7b34b' text-anchor='middle'>AMD</text></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230D0D0E'/><text x='50%' y='62%' font-family='Arial, sans-serif' font-weight='900' font-size='38' fill='%23E5A93C' text-anchor='middle'>AMD</text></svg>">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
@@ -26,7 +26,7 @@
                             dark: '#0B0E14',
                             card: '#151921',
                             border: '#2A303C',
-                            accent: '#e7b34b', // Trading Gold
+                            accent: '#F3BA2F', // Trading Gold
                             emerald: '#10B981',
                             rose: '#F43F5E'
                         }
@@ -58,7 +58,7 @@
             background-color: #0B0E14;
             color: #E2E8F0;
             font-family: 'Inter', sans-serif;
-            background-image: radial-gradient(circle at 50% 0%, rgba(231, 179, 75, 0.05) 0%, transparent 70%);
+            background-image: radial-gradient(circle at 50% 0%, rgba(243, 186, 47, 0.05) 0%, transparent 70%);
         }
 
         /* Блокировка второго слота бэктеста */
@@ -173,8 +173,8 @@
        СТИЛЬНЫЕ АНИМИРОВАННЫЕ ЧЕКБОКСЫ И ТАЙМЕР
        ========================================== */
     .custom-checkbox-wrap input[type="checkbox"]:checked + .custom-checkbox {
-        background-color: #e7b34b;
-        border-color: #e7b34b;
+        background-color: #F3BA2F;
+        border-color: #F3BA2F;
         box-shadow: 0 0 12px rgba(243, 186, 47, 0.45);
         transform: scale(1.1);
         padding-top: 1px;
@@ -301,7 +301,7 @@
             background-size: 0.85rem 0.85rem;
         }
         .mw-custom-select:focus {
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23e7b34b' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23f3ba2f' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
         }
 
         .pnl-calendar-grid {
@@ -571,11 +571,11 @@ header.is-scrolled h1 {
                     <!-- Dropdown -->
                     <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-40 sm:w-44 bg-brand-card border border-brand-border rounded-xl shadow-2xl z-50 py-1.5 text-xs">
                         <div class="px-3 py-1.5 text-[10px] uppercase font-bold text-gray-400 tracking-wider">Кто вы сегодня?</div>
-                        <button onclick="switchUser('Vladimir')" class="w-full text-left px-3 py-2 text-gray-200 hover:bg-[#e7b34b]/10 hover:text-amber-400 flex items-center justify-between">
+                        <button onclick="switchUser('Vladimir')" class="w-full text-left px-3 py-2 text-gray-200 hover:bg-amber-500/10 hover:text-amber-400 flex items-center justify-between">
                             <span>Vladimir</span>
                             <i class="fa-solid fa-check text-amber-400 text-xs hidden" id="check-vladimir"></i>
                         </button>
-                        <button onclick="switchUser('Max')" class="w-full text-left px-3 py-2 text-gray-200 hover:bg-[#e7b34b]/10 hover:text-amber-400 flex items-center justify-between">
+                        <button onclick="switchUser('Max')" class="w-full text-left px-3 py-2 text-gray-200 hover:bg-amber-500/10 hover:text-amber-400 flex items-center justify-between">
                             <span>Max</span>
                             <i class="fa-solid fa-check text-amber-400 text-xs hidden" id="check-max"></i>
                         </button>
@@ -588,7 +588,7 @@ header.is-scrolled h1 {
                 </button>
 
                 <!-- New Report Quick Button -->
-                <button onclick="openNewReportWizard()" class="text-xs bg-[#e7b34b]/10 hover:bg-[#e7b34b]/20 text-amber-400 px-3 py-1.5 rounded-lg border border-amber-500/30 font-medium transition hidden sm:inline-flex items-center">
+                <button onclick="openNewReportWizard()" class="text-xs bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 px-3 py-1.5 rounded-lg border border-amber-500/30 font-medium transition hidden sm:inline-flex items-center">
                     <i class="fa-solid fa-plus mr-1.5"></i> Новый Отчёт
                 </button>
             </div>
@@ -649,7 +649,7 @@ header.is-scrolled h1 {
         <p id="mw-tracker-subtitle" class="text-xs text-gray-400 mt-0.5">Загрузка календарных данных...</p>
     </div>
     <div class="flex flex-wrap items-center gap-2 text-xs">
-        <span id="mw-month-badge" class="px-3 py-1 rounded-lg bg-[#e7b34b]/10 text-amber-400 border border-amber-500/30 font-semibold">Месяц</span>
+        <span id="mw-month-badge" class="px-3 py-1 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30 font-semibold">Месяц</span>
         <span id="mw-weeks-elapsed-badge" class="px-3 py-1 rounded-lg bg-brand-card text-gray-300 border border-brand-border font-medium">Недель прошло: 0</span>
     </div>
 </div>
@@ -741,7 +741,7 @@ header.is-scrolled h1 {
                 <div id="trading-active-panel" class="pt-2 space-y-4 hidden">
                     <div class="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-xl bg-brand-dark/60 border border-brand-border">
                         <div class="flex items-center space-x-3">
-                            <div class="w-10 h-10 rounded-xl bg-[#e7b34b]/10 text-amber-400 flex items-center justify-center text-lg border border-amber-500/20">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center text-lg border border-amber-500/20">
                                 <i class="fa-solid fa-compass"></i>
                             </div>
                             <div>
@@ -776,7 +776,7 @@ header.is-scrolled h1 {
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <button onclick="selectTrades('0 сделок')" class="glass-card p-5 rounded-xl text-left border border-brand-border hover:border-amber-400/50 group focus:outline-none w-full">
-                        <div class="w-10 h-10 rounded-lg bg-gray-800/80 flex items-center justify-center text-amber-400 mb-3 group-hover:bg-[#e7b34b]/20 transition">
+                        <div class="w-10 h-10 rounded-lg bg-gray-800/80 flex items-center justify-center text-amber-400 mb-3 group-hover:bg-amber-500/20 transition">
                             <span class="font-bold text-lg">0</span>
                         </div>
                         <div class="font-semibold text-white">0 сделок</div>
@@ -784,7 +784,7 @@ header.is-scrolled h1 {
                     </button>
 
                     <button onclick="selectTrades('1 сделка')" class="glass-card p-5 rounded-xl text-left border border-brand-border hover:border-amber-400/50 group focus:outline-none w-full">
-                        <div class="w-10 h-10 rounded-lg bg-gray-800/80 flex items-center justify-center text-amber-400 mb-3 group-hover:bg-[#e7b34b]/20 transition">
+                        <div class="w-10 h-10 rounded-lg bg-gray-800/80 flex items-center justify-center text-amber-400 mb-3 group-hover:bg-amber-500/20 transition">
                             <span class="font-bold text-lg">1</span>
                         </div>
                         <div class="font-semibold text-white">1 сделка</div>
@@ -792,7 +792,7 @@ header.is-scrolled h1 {
                     </button>
 
                     <button onclick="selectTrades('2 сделки (основная + перезаход)')" class="glass-card p-5 rounded-xl text-left border border-brand-border hover:border-amber-400/50 group focus:outline-none w-full">
-                        <div class="w-10 h-10 rounded-lg bg-gray-800/80 flex items-center justify-center text-amber-400 mb-3 group-hover:bg-[#e7b34b]/20 transition">
+                        <div class="w-10 h-10 rounded-lg bg-gray-800/80 flex items-center justify-center text-amber-400 mb-3 group-hover:bg-amber-500/20 transition">
                             <span class="font-bold text-lg">2</span>
                         </div>
                         <div class="font-semibold text-white">2 сделки</div>
@@ -866,7 +866,7 @@ header.is-scrolled h1 {
                     <input type="file" id="screenshot-input" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="handleFileSelect(event)">
                     
                     <div id="upload-placeholder" class="space-y-3">
-                        <div class="w-14 h-14 mx-auto rounded-full bg-[#e7b34b]/10 text-amber-400 flex items-center justify-center text-2xl border border-amber-500/20">
+                        <div class="w-14 h-14 mx-auto rounded-full bg-amber-500/10 text-amber-400 flex items-center justify-center text-2xl border border-amber-500/20">
                             <i class="fa-solid fa-cloud-arrow-up"></i>
                         </div>
                         <div class="text-sm text-gray-200 font-medium">Нажмите или перетащите изображение сюда</div>
@@ -909,7 +909,7 @@ header.is-scrolled h1 {
             <div class="flex flex-col space-y-6 text-center sm:text-left">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border/40 pb-4">
                     <div class="flex items-center space-x-3 justify-center sm:justify-start">
-                        <div class="w-10 h-10 rounded-xl bg-[#e7b34b]/10 text-amber-400 flex items-center justify-center text-xl border border-amber-500/20">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center text-xl border border-amber-500/20">
                             <i class="fa-solid fa-check-double"></i>
                         </div>
                         <div>
@@ -977,7 +977,7 @@ header.is-scrolled h1 {
     <!-- Password Unlock Modal for Early Session Submission -->
     <div id="unlock-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[60] flex items-center justify-center p-4 hidden">
         <div class="glass-panel max-w-sm w-full rounded-2xl p-6 border border-amber-500/30 text-center space-y-4 shadow-2xl">
-            <div class="w-12 h-12 mx-auto rounded-full bg-[#e7b34b]/20 text-amber-400 flex items-center justify-center text-xl border border-amber-500/30">
+            <div class="w-12 h-12 mx-auto rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl border border-amber-500/30">
                 <i class="fa-solid fa-lock"></i>
             </div>
             <div>
@@ -994,7 +994,7 @@ header.is-scrolled h1 {
                 <button onclick="closeUnlockModal()" class="w-1/2 bg-brand-card hover:bg-gray-800 text-gray-300 py-3 sm:py-2.5 rounded-xl border border-brand-border text-xs transition">
                     Отмена
                 </button>
-                <button onclick="verifyUnlockPassword()" class="w-1/2 bg-[#e7b34b] hover:bg-amber-400 text-black font-bold py-3 sm:py-2.5 rounded-xl text-xs transition shadow-lg shadow-amber-500/20">
+                <button onclick="verifyUnlockPassword()" class="w-1/2 bg-amber-500 hover:bg-amber-400 text-black font-bold py-3 sm:py-2.5 rounded-xl text-xs transition shadow-lg shadow-amber-500/20">
                     Разблокировать
                 </button>
             </div>
@@ -1004,7 +1004,7 @@ header.is-scrolled h1 {
     <!-- Custom Notice Modal for Out-of-Session / Weekends -->
     <div id="notice-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
         <div class="glass-panel max-w-sm w-full rounded-2xl p-6 border border-amber-500/30 text-center space-y-4 shadow-2xl">
-            <div class="w-12 h-12 mx-auto rounded-full bg-[#e7b34b]/20 text-amber-400 flex items-center justify-center text-xl border border-amber-500/30">
+            <div class="w-12 h-12 mx-auto rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl border border-amber-500/30">
                 <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
             <div>
@@ -1014,7 +1014,7 @@ header.is-scrolled h1 {
                 </p>
             </div>
             <div class="pt-2">
-                <button onclick="closeNoticeModal()" class="w-full bg-[#e7b34b] hover:bg-amber-400 text-black font-bold py-3 sm:py-2.5 rounded-xl text-xs transition shadow-lg shadow-amber-500/20">
+                <button onclick="closeNoticeModal()" class="w-full bg-amber-500 hover:bg-amber-400 text-black font-bold py-3 sm:py-2.5 rounded-xl text-xs transition shadow-lg shadow-amber-500/20">
                     Понятно
                 </button>
             </div>
@@ -1083,7 +1083,7 @@ header.is-scrolled h1 {
 </div>
 
 <!-- Кнопка карандаша (показывается ТОЛЬКО внутри открытого этапа) -->
-<button type="button" id="edit-rule-btn" onclick="enableRuleInlineEdit()" style="padding-right: 2px; padding-top: 2px;" class="hidden w-9 h-9 rounded-xl bg-white/5 hover:bg-[#e7b34b]/15 border border-white/10 hover:border-amber-500/40 flex items-center justify-center text-gray-300 hover:text-amber-300 transition-all active:scale-95" title="Редактировать текст этапа">
+<button type="button" id="edit-rule-btn" onclick="enableRuleInlineEdit()" style="padding-right: 2px; padding-top: 2px;" class="hidden w-9 h-9 rounded-xl bg-white/5 hover:bg-amber-500/15 border border-white/10 hover:border-amber-500/40 flex items-center justify-center text-gray-300 hover:text-amber-300 transition-all active:scale-95" title="Редактировать текст этапа">
     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
     </svg>
@@ -1104,7 +1104,7 @@ header.is-scrolled h1 {
     <!-- Кастомная модалка: Предупреждение об отсутствующем скриншоте -->
     <div id="screenshot-warning-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
         <div class="glass-panel max-w-sm w-full rounded-2xl p-6 border border-amber-500/30 text-center space-y-4 shadow-2xl">
-            <div class="w-12 h-12 mx-auto rounded-full bg-[#e7b34b]/20 text-amber-400 flex items-center justify-center text-xl border border-amber-500/30">
+            <div class="w-12 h-12 mx-auto rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl border border-amber-500/30">
                 <i class="fa-solid fa-camera"></i>
             </div>
             <div>
@@ -1114,7 +1114,7 @@ header.is-scrolled h1 {
                 </p>
             </div>
             <div class="pt-2">
-                <button onclick="closeScreenshotWarningModal()" class="w-full bg-[#e7b34b] hover:bg-amber-400 text-black font-bold py-3 sm:py-2.5 rounded-xl text-xs transition shadow-lg shadow-amber-500/20">
+                <button onclick="closeScreenshotWarningModal()" class="w-full bg-amber-500 hover:bg-amber-400 text-black font-bold py-3 sm:py-2.5 rounded-xl text-xs transition shadow-lg shadow-amber-500/20">
                     Понятно
                 </button>
             </div>
@@ -1127,7 +1127,7 @@ header.is-scrolled h1 {
             <!-- Header -->
             <div class="flex items-center justify-between border-b border-brand-border/60 pb-3">
                 <div class="flex items-center space-x-3">
-                    <div class="w-9 h-9 rounded-xl bg-[#e7b34b]/20 text-amber-400 flex items-center justify-center text-lg border border-amber-500/30">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg border border-amber-500/30">
                         <i class="fa-solid fa-seedling"></i>
                     </div>
                     <div>
@@ -1182,7 +1182,7 @@ header.is-scrolled h1 {
                             </div>
                         </div>
                         <!-- Линия таймера чтения снизу -->
-                        <div class="absolute bottom-0 left-0 h-[2px] bg-[#e7b34b] w-0 transition-all" id="timer-line-2"></div>
+                        <div class="absolute bottom-0 left-0 h-[2px] bg-amber-500 w-0 transition-all" id="timer-line-2"></div>
                     </div>
 
                     <!-- Блок 3 (Изначально заблокирован, текст скрыт подсказкой) -->
@@ -1200,7 +1200,7 @@ header.is-scrolled h1 {
                             </div>
                         </div>
                         <!-- Линия таймера чтения снизу -->
-                        <div class="absolute bottom-0 left-0 h-[2px] bg-[#e7b34b] w-0 transition-all" id="timer-line-3"></div>
+                        <div class="absolute bottom-0 left-0 h-[2px] bg-amber-500 w-0 transition-all" id="timer-line-3"></div>
                     </div>
                 </div>
 
@@ -1211,7 +1211,7 @@ header.is-scrolled h1 {
         <i class="fa-solid fa-desktop text-amber-400"></i>
         <span>Практика Бэктестов (FX Replay — Цель: 2 месяца)</span>
     </h4>
-    <span id="weekend-status-pill" class="text-[10px] text-amber-400 font-semibold bg-[#e7b34b]/10 px-2 py-0.5 rounded border border-amber-500/20 animate-pulse">Бектесты тебя ждут</span>
+    <span id="weekend-status-pill" class="text-[10px] text-amber-400 font-semibold bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 animate-pulse">Бектесты тебя ждут</span>
 </div>
 
                 <p class="text-xs text-gray-300 leading-relaxed">
@@ -1300,7 +1300,7 @@ header.is-scrolled h1 {
                         Уровень полезности: <span id="weekend-usefulness-score" class="font-bold text-amber-400">0%</span>
                     </div>
                 </div>
-                <button onclick="saveWeekendActivity()" class="w-full sm:w-auto bg-[#e7b34b] hover:bg-amber-400 text-black font-bold px-6 py-2.5 rounded-xl text-xs transition shadow-lg shadow-amber-500/20 flex items-center justify-center space-x-1.5">
+                <button onclick="saveWeekendActivity()" class="w-full sm:w-auto bg-amber-500 hover:bg-amber-400 text-black font-bold px-6 py-2.5 rounded-xl text-xs transition shadow-lg shadow-amber-500/20 flex items-center justify-center space-x-1.5">
                     <i class="fa-solid fa-check"></i>
                     <span>Зафиксировать и Сохранить</span>
                 </button>
@@ -1364,7 +1364,7 @@ header.is-scrolled h1 {
     <div class="glass-panel max-w-md w-full rounded-2xl p-5 sm:p-6 border border-amber-500/30 space-y-4 shadow-2xl" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between border-b border-brand-border/60 pb-3">
             <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-[#e7b34b]/15 text-amber-400 flex items-center justify-center border border-amber-500/30">
+                <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center border border-amber-500/30">
                     <i class="fa-solid fa-pen-to-square"></i>
                 </div>
                 <div>
@@ -1392,7 +1392,7 @@ header.is-scrolled h1 {
                 <button type="button" onclick="closeWeekCommentModal()" class="px-4 py-2 rounded-xl bg-brand-card hover:bg-gray-800 text-gray-300 text-xs border border-brand-border transition">
                     Отмена
                 </button>
-                <button type="button" onclick="saveWeekComment()" class="px-4 py-2 rounded-xl bg-[#e7b34b] hover:bg-amber-400 text-black font-bold text-xs transition shadow-lg shadow-amber-500/20">
+                <button type="button" onclick="saveWeekComment()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition shadow-lg shadow-amber-500/20">
                     Сохранить
                 </button>
             </div>
@@ -1434,7 +1434,7 @@ header.is-scrolled h1 {
 
             <div class="flex items-center justify-end space-x-2 pt-2">
                 <button onclick="clearFirebaseConfig()" class="text-xs text-rose-400 hover:text-rose-300 px-3 py-2">Сбросить</button>
-                <button onclick="saveFirebaseConfig()" class="bg-[#e7b34b] hover:bg-amber-400 text-black font-bold px-4 py-2.5 rounded-xl text-xs">Сохранить и Синхронизировать</button>
+                <button onclick="saveFirebaseConfig()" class="bg-amber-500 hover:bg-amber-400 text-black font-bold px-4 py-2.5 rounded-xl text-xs">Сохранить и Синхронизировать</button>
             </div>
         </div>
     </div>
@@ -1470,7 +1470,7 @@ header.is-scrolled h1 {
         <div class="glass-panel max-w-sm w-full rounded-2xl p-5 sm:p-6 border border-amber-500/35 space-y-4 shadow-2xl" onclick="event.stopPropagation()">
             <div class="flex items-center justify-between border-b border-brand-border/60 pb-3">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-[#e7b34b]/15 text-amber-400 flex items-center justify-center border border-amber-500/30">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center border border-amber-500/30">
                         <i class="fa-solid fa-pen-to-square"></i>
                     </div>
                     <div>
@@ -1518,7 +1518,7 @@ header.is-scrolled h1 {
                     <button type="button" onclick="closePnlQuickEntryModal()" class="px-4 py-2 rounded-xl bg-brand-card hover:bg-gray-800 text-gray-300 text-xs border border-brand-border transition">
                         Отмена
                     </button>
-                    <button type="button" onclick="savePnlQuickEntry()" class="px-4 py-2 rounded-xl bg-[#e7b34b] hover:bg-amber-400 text-black font-bold text-xs transition shadow-lg shadow-amber-500/20">
+                    <button type="button" onclick="savePnlQuickEntry()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition shadow-lg shadow-amber-500/20">
                         Зафиксировать
                     </button>
                 </div>
@@ -1555,7 +1555,7 @@ header.is-scrolled h1 {
                 <button type="button" id="mw-detail-clear-btn" class="text-xs text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 px-3.5 py-2 rounded-xl border border-rose-500/25 transition">
                     <i class="fa-solid fa-rotate-left mr-1"></i> Очистить ячейку
                 </button>
-                <button type="button" onclick="closeMwCellModal()" class="bg-[#e7b34b] hover:bg-amber-400 text-black font-bold px-5 py-2 rounded-xl text-xs transition">
+                <button type="button" onclick="closeMwCellModal()" class="bg-amber-500 hover:bg-amber-400 text-black font-bold px-5 py-2 rounded-xl text-xs transition">
                     Закрыть
                 </button>
             </div>
@@ -1768,7 +1768,7 @@ const DB_NODE_NAME = 'reports_vladimir';
                     btn.className = "glass-card p-3.5 mx-2 sm:mx-3 rounded-xl border border-brand-border hover:border-amber-400/50 cursor-pointer transition flex items-center justify-between font-medium group relative hover:z-20";
                     btn.innerHTML = `
                         <div class="flex items-center space-x-2 min-w-0 pr-2">
-                            <span class="w-6 h-6 rounded-lg bg-[#e7b34b]/10 text-amber-400 flex items-center justify-center font-bold text-[11px] border border-amber-500/20 flex-shrink-0 pt-[2px]">${idx}</span>
+                            <span class="w-6 h-6 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center font-bold text-[11px] border border-amber-500/20 flex-shrink-0 pt-[2px]">${idx}</span>
                             <span class="truncate">${rule.title}</span>
                         </div>
                         <i class="fa-solid fa-chevron-right text-gray-500 group-hover:text-amber-400 text-xs transition-all duration-300 transform group-hover:translate-x-0.5 flex-shrink-0"></i>
@@ -1841,12 +1841,12 @@ const formattedContent = rule.content.includes('<table')
                 ` : '';
 
                 const nextBtnHtml = !isLastStep ? `
-                    <button type="button" onclick="goToAdjacentRule(1)" class="flex-1 sm:flex-initial bg-[#e7b34b] hover:bg-amber-400 text-black font-bold px-5 py-2.5 rounded-xl text-xs transition shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2">
+                    <button type="button" onclick="goToAdjacentRule(1)" class="flex-1 sm:flex-initial bg-amber-500 hover:bg-amber-400 text-black font-bold px-5 py-2.5 rounded-xl text-xs transition shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2">
                         <span>Перейти к следующему этапу</span>
                         <i class="fa-solid fa-arrow-right text-xs"></i>
                     </button>
                 ` : `
-                    <button type="button" onclick="showRulesCompletionCongratulation()" class="flex-1 sm:flex-initial bg-[#e7b34b] hover:bg-amber-400 text-black font-bold px-5 py-2.5 rounded-xl text-xs transition shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2">
+                    <button type="button" onclick="showRulesCompletionCongratulation()" class="flex-1 sm:flex-initial bg-amber-500 hover:bg-amber-400 text-black font-bold px-5 py-2.5 rounded-xl text-xs transition shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2">
                         <i class="fa-solid fa-sparkles"></i>
                         <span>Завершить прочтение этапов</span>
                     </button>
@@ -1890,8 +1890,8 @@ const formattedContent = rule.content.includes('<table')
             }
 
             container.innerHTML = `
-                <div class="p-6 rounded-2xl bg-[#e7b34b]/10 border border-amber-400/40 text-center space-y-4 my-2">
-                    <div class="w-12 h-12 mx-auto rounded-full bg-[#e7b34b]/20 text-amber-400 flex items-center justify-center text-xl border border-amber-400/40">
+                <div class="p-6 rounded-2xl bg-amber-500/10 border border-amber-400/40 text-center space-y-4 my-2">
+                    <div class="w-12 h-12 mx-auto rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl border border-amber-400/40">
                         <i class="fa-solid fa-hands-praying"></i>
                     </div>
                     <div class="space-y-2">
@@ -1904,7 +1904,7 @@ const formattedContent = rule.content.includes('<table')
                         <button type="button" onclick="closeRuleDetail()" class="px-4 py-2.5 rounded-xl bg-brand-card hover:bg-gray-800 text-gray-200 border border-brand-border text-xs font-semibold transition">
                             К списку этапов
                         </button>
-                        <button type="button" onclick="toggleRuleModal()" class="px-5 py-2.5 rounded-xl bg-[#e7b34b] hover:bg-amber-400 text-black font-bold text-xs transition shadow-lg shadow-amber-500/20">
+                        <button type="button" onclick="toggleRuleModal()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition shadow-lg shadow-amber-500/20">
                             Закрыть окно
                         </button>
                     </div>
@@ -2219,7 +2219,7 @@ const formattedContent = rule.content.includes('<table')
 
         const badgeEl = document.getElementById('session-status-badge');
         if (badgeEl) {
-            badgeEl.className = "inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-medium bg-[#e7b34b]/10 text-amber-400 border border-amber-500/30";
+            badgeEl.className = "inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/30";
         }
 
         const remTextEl = document.getElementById('session-remaining-text');
@@ -2737,7 +2737,7 @@ function verifyUnlockPassword() {
                     <textarea id="edit-comment-input-${id}" rows="2" class="w-full bg-brand-dark border border-brand-border rounded-xl p-2.5 text-white text-xs focus:border-amber-400 outline-none resize-none">${currentComment}</textarea>
                     <div class="flex justify-end space-x-2">
                         <button type="button" onclick="renderReportsFeed()" class="px-3 py-1 rounded-lg bg-brand-card hover:bg-gray-800 text-gray-300 text-xs border border-brand-border transition">Отмена</button>
-                        <button type="button" onclick="saveReportComment('${id}', '${fbKey}')" class="px-3 py-1 rounded-lg bg-[#e7b34b] hover:bg-amber-400 text-black font-bold text-xs transition">Сохранить</button>
+                        <button type="button" onclick="saveReportComment('${id}', '${fbKey}')" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition">Сохранить</button>
                     </div>
                 </div>
             `;
@@ -2844,7 +2844,7 @@ function verifyUnlockPassword() {
                     <textarea id="edit-reply-input-${reportId}-${replyIndex}" rows="2" class="w-full bg-brand-dark border border-brand-border rounded-xl p-2 text-white text-xs focus:border-amber-400 outline-none resize-none">${currentText}</textarea>
                     <div class="flex justify-end space-x-1.5">
                         <button type="button" onclick="renderReportsFeed()" class="px-2.5 py-1 rounded-lg bg-brand-card hover:bg-gray-800 text-gray-300 text-[11px] border border-brand-border transition">Отмена</button>
-                        <button type="button" onclick="saveReplyText('${reportId}', ${replyIndex}, '${fbKey}')" class="px-3 py-1 rounded-lg bg-[#e7b34b] hover:bg-amber-400 text-black font-bold text-[11px] transition">Сохранить</button>
+                        <button type="button" onclick="saveReplyText('${reportId}', ${replyIndex}, '${fbKey}')" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-[11px] transition">Сохранить</button>
                     </div>
                 </div>
             `;
@@ -2996,7 +2996,7 @@ function verifyUnlockPassword() {
                 // Динамические надписи на плашке
                 let statusLabel = "";
                 let badgeClass = isPrimary 
-                    ? "bg-[#e7b34b]/10 text-amber-400 border border-amber-500/20" 
+                    ? "bg-amber-500/10 text-amber-400 border border-amber-500/20" 
                     : "bg-blue-500/10 text-blue-400 border border-blue-500/20";
 
                let badgeSizeClass = "text-xs"; // обычный размер для коротких статусов
@@ -3013,7 +3013,7 @@ if (filledSteps === 0) {
     statusLabel = "Уверенный шаг";
 } else if (filledSteps === 5) {
     statusLabel = "Пройди бэктест, чтобы добить до максимума";
-    badgeClass = "bg-[#e7b34b]/15 text-amber-400 border border-amber-500/30";
+    badgeClass = "bg-amber-500/15 text-amber-400 border border-amber-500/30";
     badgeSizeClass = "text-[0.45rem]"; // только для длинного текста на 5-м шаге
 } else if (filledSteps === 6) {
     statusLabel = "Неделя пройдена с максимальной полезностью 🔥";
@@ -3112,7 +3112,7 @@ if (filledSteps === 0) {
 
                 const isMyPost = item.author === currentUser;
                 const authorBadge = isMyPost
-                    ? `<span class="bg-[#e7b34b]/10 text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded text-[10px] font-semibold"><i class="fa-solid fa-user mr-1"></i>${item.author}</span>`
+                    ? `<span class="bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded text-[10px] font-semibold"><i class="fa-solid fa-user mr-1"></i>${item.author}</span>`
                     : `<span class="bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded text-[10px] font-semibold"><i class="fa-solid fa-user mr-1"></i>Брат</span>`;
                 
                 const isOpen = openAccordions.includes(item.id) || openAccordions.includes(String(item.id)) || openAccordions.includes(Number(item.id));
@@ -3135,7 +3135,7 @@ if (filledSteps === 0) {
                         </div>
 
                         <div class="flex items-center space-x-3">
-                            <button type="button" onclick="event.stopPropagation(); toggleReplyInput('${item.id}')" title="Добавить уточнение или комментарий" class="text-gray-400 hover:text-amber-400 w-8 h-8 rounded-lg bg-brand-dark/40 hover:bg-[#e7b34b]/10 border border-brand-border flex items-center justify-center transition cursor-pointer">
+                            <button type="button" onclick="event.stopPropagation(); toggleReplyInput('${item.id}')" title="Добавить уточнение или комментарий" class="text-gray-400 hover:text-amber-400 w-8 h-8 rounded-lg bg-brand-dark/40 hover:bg-amber-500/10 border border-brand-border flex items-center justify-center transition cursor-pointer">
                                 <i class="fa-solid fa-comment-dots text-xs pointer-events-none"></i>
                             </button>
                             ${badgeHtml}
@@ -3149,7 +3149,7 @@ if (filledSteps === 0) {
                         <div class="border-t border-brand-border/50 p-4 sm:p-5 bg-brand-card/40 space-y-4" onclick="event.stopPropagation()">
                             
                             ${item.comment || isMyPost ? `
-                                <div class="p-3 rounded-xl bg-[#e7b34b]/10 border border-amber-500/20 text-xs space-y-2" id="comment-container-${item.id}">
+                                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs space-y-2" id="comment-container-${item.id}">
                                     <div class="flex items-center justify-between">
                                         <div class="text-[10px] uppercase font-bold text-amber-400 tracking-wider flex items-center space-x-1">
                                             <i class="fa-solid fa-quote-left"></i>
@@ -3190,7 +3190,7 @@ if (filledSteps === 0) {
                                 <div class="space-y-1">
                                     <div class="flex items-center justify-between text-xs text-gray-400">
                                         <span>📸 Подтверждение ордеров:</span>
-                                        <button type="button" onclick="openLightbox('${item.image}')" class="text-amber-400 hover:text-amber-300 flex items-center space-x-1 text-[11px] font-medium bg-[#e7b34b]/10 px-2 py-0.5 rounded border border-amber-500/20 transition">
+                                        <button type="button" onclick="openLightbox('${item.image}')" class="text-amber-400 hover:text-amber-300 flex items-center space-x-1 text-[11px] font-medium bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 transition">
                                             <i class="fa-solid fa-expand"></i>
                                             <span>Увеличить</span>
                                         </button>
@@ -3207,7 +3207,7 @@ if (filledSteps === 0) {
                                         <i class="fa-solid fa-comments text-amber-400"></i>
                                         <span>Обсуждение и уточнения (${item.replies ? item.replies.length : 0})</span>
                                     </div>
-                                    <button type="button" onclick="toggleReplyInput('${item.id}')" class="text-xs text-amber-400 hover:text-amber-300 bg-[#e7b34b]/10 hover:bg-[#e7b34b]/20 px-3 py-1.5 rounded-lg border border-amber-500/25 transition flex items-center space-x-1.5 cursor-pointer">
+                                    <button type="button" onclick="toggleReplyInput('${item.id}')" class="text-xs text-amber-400 hover:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 px-3 py-1.5 rounded-lg border border-amber-500/25 transition flex items-center space-x-1.5 cursor-pointer">
                                         <i class="fa-solid fa-comment-medical"></i>
                                         <span>Добавить комментарий</span>
                                     </button>
@@ -3276,7 +3276,7 @@ if (filledSteps === 0) {
                                     <textarea id="reply-input-${item.id}" rows="2" placeholder="Напишите комментарий или уточнение..." class="w-full bg-brand-dark border border-brand-border rounded-xl p-2.5 text-white text-xs focus:border-amber-400 outline-none resize-none"></textarea>
                                     <div class="flex justify-end space-x-2">
                                         <button type="button" onclick="toggleReplyInput('${item.id}')" class="px-3 py-1.5 rounded-lg bg-brand-card hover:bg-gray-800 text-gray-300 text-xs border border-brand-border transition">Отмена</button>
-                                        <button type="button" onclick="addReplyToReport('${item.id}', '${item.fbKey || ''}')" class="px-3.5 py-1.5 rounded-lg bg-[#e7b34b] hover:bg-amber-400 text-black font-bold text-xs transition shadow-md">Отправить</button>
+                                        <button type="button" onclick="addReplyToReport('${item.id}', '${item.fbKey || ''}')" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition shadow-md">Отправить</button>
                                     </div>
                                 </div>
 
@@ -3576,10 +3576,10 @@ function closeWeekendModal() {
             if (pillEl) {
                 if (totalPhotos === 0) {
                     pillEl.innerText = "Бектесты тебя ждут";
-                    pillEl.className = "text-[10px] text-amber-400 font-semibold bg-[#e7b34b]/10 px-2 py-0.5 rounded border border-amber-500/20 animate-pulse";
+                    pillEl.className = "text-[10px] text-amber-400 font-semibold bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 animate-pulse";
                 } else if (totalPhotos === 1) {
                     pillEl.innerText = "Неплохо было бы еще один";
-                    pillEl.className = "text-[10px] text-amber-300 font-semibold bg-[#e7b34b]/15 px-2 py-0.5 rounded border border-amber-500/30 animate-pulse";
+                    pillEl.className = "text-[10px] text-amber-300 font-semibold bg-amber-500/15 px-2 py-0.5 rounded border border-amber-500/30 animate-pulse";
                 } else {
                     pillEl.innerText = "Слава Богу! Цель выполнена 🔥";
                     pillEl.className = "text-[10px] text-emerald-400 font-semibold bg-emerald-500/15 px-2 py-0.5 rounded border border-emerald-500/30";
@@ -3923,7 +3923,7 @@ function closeWeekendModal() {
                     }
                     if (box) {
                         box.classList.remove('opacity-40', 'pointer-events-none', 'filter', 'grayscale');
-                        box.classList.add('border-amber-400/60', 'bg-[#e7b34b]/10');
+                        box.classList.add('border-amber-400/60', 'bg-amber-500/10');
                     }
                     if (num > 1 && stepLessons[num]) {
                         if (titleEl) {
@@ -3970,9 +3970,9 @@ function closeWeekendModal() {
             localStorage.setItem(`weekend_checklist_${currentUser}`, JSON.stringify(savedState));
 
             if (chk.checked) {
-                box.classList.add('border-amber-400/60', 'bg-[#e7b34b]/10');
+                box.classList.add('border-amber-400/60', 'bg-amber-500/10');
             } else {
-                box.classList.remove('border-amber-400/60', 'bg-[#e7b34b]/10');
+                box.classList.remove('border-amber-400/60', 'bg-amber-500/10');
             }
 
             updateWeekendProgress();
@@ -4029,7 +4029,7 @@ function closeWeekendModal() {
 
             if (weekendSaved.length >= 2) {
                 container.innerHTML = `
-                    <div class="col-span-2 p-4 rounded-xl bg-[#e7b34b]/10 border border-amber-500/30 space-y-2 text-xs">
+                    <div class="col-span-2 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2 text-xs">
                         <div class="font-bold text-amber-300 flex items-center space-x-2">
                             <i class="fa-solid fa-star text-amber-400"></i>
                             <span>Дополнительные бэктесты для улучшения насмотренности</span>
@@ -4037,7 +4037,7 @@ function closeWeekendModal() {
                         <p class="text-gray-300 leading-relaxed">Цель за выходные зафиксирована! Если есть время и возможности, дополнительные месяцы можно загружать здесь — они будут автоматически вестись в архиве и общей квартальной статистике.</p>
                         <div>
                             <input type="file" id="extra-backtest-input" accept="image/*" class="hidden" onchange="handleExtraBacktest(event)">
-                            <button onclick="document.getElementById('extra-backtest-input').click()" class="bg-[#e7b34b] hover:bg-amber-400 text-black font-bold px-4 py-2 rounded-lg text-xs transition shadow-md">
+                            <button onclick="document.getElementById('extra-backtest-input').click()" class="bg-amber-500 hover:bg-amber-400 text-black font-bold px-4 py-2 rounded-lg text-xs transition shadow-md">
                                 <i class="fa-solid fa-plus mr-1"></i> Загрузить дополнительный месяц
                             </button>
                         </div>
@@ -4616,8 +4616,8 @@ function closeModal(modalId) {
                 return {
                     text: 'Не полностью системно',
                     short: 'Частично',
-                    cls: 'bg-[#e7b34b]/15 text-amber-300 border-amber-500/35',
-                    tileBorder: 'border-amber-500/50 bg-[#e7b34b]/10'
+                    cls: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+                    tileBorder: 'border-amber-500/50 bg-amber-500/10'
                 };
             }
             return {
@@ -4764,7 +4764,7 @@ function getOutcomeMeta(outcome, subOutcome) {
 ` : `
     <div class="h-24 rounded-lg border border-dashed border-brand-border/60 flex flex-col items-center justify-center gap-1.5 bg-brand-dark/40 px-2">
         <span class="text-[11px] text-gray-500">Без скриншота</span>
-        <label class="text-[10px] bg-[#e7b34b]/15 hover:bg-[#e7b34b]/25 text-amber-300 font-semibold px-2.5 py-1 rounded-md border border-amber-500/30 cursor-pointer transition inline-flex items-center gap-1">
+        <label class="text-[10px] bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 font-semibold px-2.5 py-1 rounded-md border border-amber-500/30 cursor-pointer transition inline-flex items-center gap-1">
             <i class="fa-solid fa-camera"></i>
             <span>Добавить скрин</span>
             <input type="file" accept="image/*" onchange="attachSavedDayImage('${isoDate}', event)" class="hidden">
@@ -4787,7 +4787,7 @@ function getOutcomeMeta(outcome, subOutcome) {
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-bold text-white">${dayLabel}</span>
                                 ${isToday
-                                    ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#e7b34b]/15 text-amber-400 border border-amber-500/30 font-semibold">Сегодня</span>'
+                                    ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 font-semibold">Сегодня</span>'
                                     : '<span class="text-[10px] text-gray-500">Свободно</span>'}
                             </div>
 
@@ -4832,7 +4832,7 @@ ${draft.outcome === 'one_reentry' ? `
                         </div>
 
                         <!-- Отправка в свою ячейку текущего месяца -->
-                        <button type="button" onclick="sendDayToMonth('${isoDate}', '${dayLabel}')" class="w-full bg-[#e7b34b] hover:bg-amber-400 text-black font-bold py-2 rounded-lg text-[11px] transition flex items-center justify-center gap-1.5 shadow">
+                        <button type="button" onclick="sendDayToMonth('${isoDate}', '${dayLabel}')" class="w-full bg-amber-500 hover:bg-amber-400 text-black font-bold py-2 rounded-lg text-[11px] transition flex items-center justify-center gap-1.5 shadow">
                             <i class="fa-solid fa-share"></i>
                             <span>В месяц</span>
                         </button>
@@ -4850,7 +4850,7 @@ ${draft.outcome === 'one_reentry' ? `
 
                 const isCurrentWeekRow = (weekObj.weekNum === info.weekNumberInMonth);
                 const weekTag = isCurrentWeekRow
-                    ? `<span class="text-[10px] px-2 rounded-lg py-1 font-semibold  bg-[#e7b34b]/15 text-amber-400 border border-amber-500/30 font-semibold">Текущая неделя</span>`
+                    ? `<span class="text-[10px] px-2 rounded-lg py-1 font-semibold  bg-amber-500/15 text-amber-400 border border-amber-500/30 font-semibold">Текущая неделя</span>`
                     : (weekObj.weekNum < info.weekNumberInMonth
                         ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-brand-card text-gray-400 border border-brand-border">Прошла</span>`
                         : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-brand-card/60 text-gray-500 border border-brand-border/50">Предстоит</span>`);
@@ -4906,7 +4906,7 @@ const weekCommentText = (userMonthEntries._weekComments?.[weekObj.weekNum]?.text
 const currentWeekActionHtml = isCurrentWeekRow ? `
     <button type="button" onclick="openWeekCommentModal(${weekObj.weekNum})" title="${hasWeekComment ? weekCommentText.replace(/"/g, '&quot;') : 'Прокомментировать текущую неделю'}" class="text-[11px] px-2.5 py-1 rounded-lg border font-semibold transition inline-flex items-center gap-1.5 ${
         hasWeekComment
-            ? 'bg-[#e7b34b]/20 hover:bg-[#e7b34b]/30 text-amber-300 border-amber-400/50'
+            ? 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border-amber-400/50'
             : 'bg-brand-card hover:bg-gray-800 text-gray-300 hover:text-amber-300 border-brand-border'
     }">
         <i class="fa-solid fa-comment-dots text-amber-400"></i>
@@ -5348,7 +5348,7 @@ rowDiv.innerHTML = `
                                 <button type="button"
                                         onclick="openPnlQuickEntryModal(${dayNum})"
                                         title="Вписать сумму за ${paddedDay} число (будний день)"
-                                        class="pnl-day-box group relative bg-[#12161f] hover:bg-[#e7b34b]/10 border ${isTodayBox ? 'border-gray-400/70 text-white' : 'border-white/5 hover:border-amber-400/40 text-gray-400 hover:text-amber-300'} cursor-pointer">
+                                        class="pnl-day-box group relative bg-[#12161f] hover:bg-amber-500/10 border ${isTodayBox ? 'border-gray-400/70 text-white' : 'border-white/5 hover:border-amber-400/40 text-gray-400 hover:text-amber-300'} cursor-pointer">
                                     <span>${paddedDay}</span>
                                     <span class="absolute top-0.5 right-1 text-[9px] text-amber-400/0 group-hover:text-amber-400/90 transition leading-none">+</span>
                                 </button>
@@ -5393,7 +5393,7 @@ rowDiv.innerHTML = `
                     : 'border-blue-400/35';
 
                 const nameBadgeCls = isActiveUserCard
-                    ? 'text-amber-400 bg-[#e7b34b]/10 border-amber-500/30'
+                    ? 'text-amber-400 bg-amber-500/10 border-amber-500/30'
                     : 'text-blue-400 bg-blue-500/10 border-blue-500/25';
 
                 const weekCls = weekSum < 0 ? 'text-rose-400' : 'text-emerald-400';
@@ -5759,7 +5759,7 @@ function startRuleInlineEdit() {
     container.style.fontSize = `${ruleFontSizeLevel}px`;
     container.innerHTML = `
         <div class="space-y-4">
-            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#e7b34b]/10 border border-amber-500/25 text-xs text-amber-200">
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200">
                 <span>Режим редактирования — кликните в любое место текста, чтобы изменить или дописать</span>
             </div>
 
@@ -5775,7 +5775,7 @@ function startRuleInlineEdit() {
                     Отмена
                 </button>
                 <button type="button" id="save-rule-inline-btn" onclick="saveRuleInlineEdit()"
-                        class="px-5 py-2.5 rounded-xl bg-[#e7b34b] hover:bg-amber-400 text-gray-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-amber-500/20 transition-all active:scale-95 flex items-center gap-2">
+                        class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-amber-500/20 transition-all active:scale-95 flex items-center gap-2">
                     <i class="fa-solid fa-check text-xs"></i>
                     <span>Сохранить</span>
                 </button>
