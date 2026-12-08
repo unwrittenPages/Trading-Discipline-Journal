@@ -613,9 +613,177 @@ header.is-scrolled h1 {
     border-radius: 9999px;
     transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+        .backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: #05060a;
+  background-image: radial-gradient(
+    140% 90% at 50% -20%,
+    rgba(24, 26, 34, 0.95) 0%,
+    rgba(7, 8, 12, 0.98) 46%,
+    #04050a 100%
+  );
+}
+
+        body {
+  position: relative;
+  z-index: 1;
+}
+
+.backdrop-aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  will-change: transform;
+}
+
+/* Золотое пятно сверху-слева — дрейф строго по горизонтали */
+.backdrop-aurora-gold {
+  width: 72vw;
+  height: 54vw;
+  top: -22vw;
+  left: -16vw;
+  opacity: 0.5;
+  background: radial-gradient(
+    circle at 45% 45%,
+    rgba(233, 180, 76, 0.55),
+    rgba(233, 180, 76, 0) 68%
+  );
+  animation: backdrop-drift-gold-x 25s ease-in-out infinite alternate;
+}
+
+/* Синее пятно справа */
+.backdrop-aurora-blue {
+  width: 66vw;
+  height: 52vw;
+  top: 8vw;
+  right: -20vw;
+  opacity: 0.42;
+  background: radial-gradient(
+    circle at 55% 45%,
+    rgba(108, 139, 255, 0.48),
+    rgba(108, 139, 255, 0) 70%
+  );
+  animation: backdrop-drift-b 29s ease-in-out infinite alternate;
+}
+
+/* Изумрудное пятно снизу */
+.backdrop-aurora-emerald {
+  width: 74vw;
+  height: 46vw;
+  bottom: -24vw;
+  left: 14vw;
+  opacity: 0.34;
+  background: radial-gradient(
+    circle at 50% 55%,
+    rgba(62, 226, 164, 0.42),
+    rgba(62, 226, 164, 0) 70%
+  );
+  animation: backdrop-drift-c 22s ease-in-out infinite alternate;
+}
+
+/* Конический луч золото -> синий */
+.backdrop-beam {
+  position: absolute;
+  inset: -25%;
+  opacity: 0.22;
+  filter: blur(48px);
+  background: conic-gradient(
+    from 215deg at 35% 15%,
+    rgba(233, 180, 76, 0) 0deg,
+    rgba(233, 180, 76, 0.32) 38deg,
+    rgba(108, 139, 255, 0.24) 88deg,
+    rgba(108, 139, 255, 0) 145deg,
+    transparent 360deg
+  );
+  animation: backdrop-beam-sway 27s ease-in-out infinite alternate;
+}
+
+/* Сетка 64px с растворяющейся маской */
+.backdrop-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.28;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 15%, transparent 85%);
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 15%, transparent 85%);
+}
+
+/* Лёгкое зерно (~5%) через SVG noise */
+.backdrop-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* Виньетка по краям */
+.backdrop-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 45%,
+    transparent 48%,
+    rgba(3, 4, 8, 0.78) 100%
+  );
+}
+
+@keyframes backdrop-drift-gold-x {
+  from {
+    transform: translate3d(-8vw, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(16vw, 0, 0) scale(1.06);
+  }
+}
+
+@keyframes backdrop-drift-b {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-5vw, 3vw, 0) scale(1.08);
+  }
+}
+
+@keyframes backdrop-drift-c {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(4vw, -3vw, 0) scale(1.1);
+  }
+}
+
+@keyframes backdrop-beam-sway {
+  from {
+    transform: rotate(-4deg) scale(1);
+  }
+  to {
+    transform: rotate(5deg) scale(1.06);
+  }
+}
     </style>
 </head>
 <body class="min-h-screen pb-16">
+
+    <div class="backdrop" aria-hidden="true">
+  <div class="backdrop-beam"></div>
+  <div class="backdrop-aurora backdrop-aurora-gold"></div>
+  <div class="backdrop-aurora backdrop-aurora-blue"></div>
+  <div class="backdrop-aurora backdrop-aurora-emerald"></div>
+  <div class="backdrop-grid"></div>
+  <div class="backdrop-grain"></div>
+  <div class="backdrop-vignette"></div>
+</div>
 
     <!-- Top Navigation Header -->
     <header class="border-b border-brand-border/50 bg-brand-dark/90 backdrop-blur-md sticky top-0 z-40">
