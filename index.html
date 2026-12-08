@@ -70,9 +70,6 @@
             color: #E2E8F0;
             font-family: 'Inter', sans-serif;
             background-image: radial-gradient(circle at 50% 0%, rgba(243, 186, 47, 0.05) 0%, transparent 70%);
-            
-  position: relative;
-  z-index: 0;
         }
 
         /* Блокировка второго слота бэктеста */
@@ -649,6 +646,24 @@ header.is-scrolled h1 {
   will-change: transform;
 }
 
+        .backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+main {
+  position: relative;
+  z-index: 10;
+}
+
 /* Золотое пятно сверху-слева — дрейф строго по горизонтали */
 .backdrop-aurora-gold {
   width: 72vw;
@@ -1032,7 +1047,7 @@ header.is-scrolled h1 {
         </span>
         <span class="inline-flex items-center gap-2">
           <svg class="w-4 h-4 shrink-0 flame-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <path d="M13.6 2.8C13.4 5.6 14.1 8 15.8 10.3C17.2 12.2 17.9 14.1 17.9 16.1C17.9 18.6 16.1 20.5 13.5 20.6C13.5 19 12.9 17.9 12 17.9C11.1 17.9 10.5 19 10.5 20.6C7.9 20.5 6.1 18.6 6.1 16C6.1 13 7.2 10.4 8.6 8.4C8.6 10 9.1 11.2 10 11.9C9.9 13.1 10.4 13.9 11.2 13.9C12.1 13.9 12.7 12.6 12.7 10.3C12.7 7.4 13.1 5 13.6 2.8Z" />
+  <path d="M13.6 2.8C13.4 5.6 14.1 8 15.8 10.3C17.2 12.2 17.9 14.1 17.9 16.1C17.9 18.6 16.1 20.5 12 20.5C7.9 20.5 6.1 18.6 6.1 16C6.1 13 7.2 10.4 8.6 8.4C8.6 10 9.1 11.2 10 11.9C9.9 13.1 10.4 13.9 11.2 13.9C12.1 13.9 12.7 12.6 12.7 10.3C12.7 7.4 13.1 5 13.6 2.8Z" />
 </svg>
             <span>Пять шагов закрываются бэктестом.</span>
         </span>
@@ -1040,7 +1055,7 @@ header.is-scrolled h1 {
 </section>
 
         <!-- MONTHLY & WEEKLY SYSTEM TRACKER SECTION -->
-        <section id="monthly-weekly-tracker-section" class="glass-panel rounded-2xl p-6 border border-brand-border/80 shadow-2xl space-y-6 bg-[linear-gradient(0deg,#0a0e13_0%,#13171e_100%)]">
+        <section id="monthly-weekly-tracker-section" class="glass-panel rounded-2xl p-6 border border-brand-border/80 shadow-2xl space-y-6 bg-[linear-gradient(0deg,#0a0e13_0%,#12151c_100%)]">
             <!-- Заголовок и счётчики месяца/недель -->
            <div class="header-col-880 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border/40 pb-4">
     <div>
