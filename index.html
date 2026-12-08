@@ -1946,284 +1946,322 @@ const formattedContent = rule.content.includes('<table')
 
 // Торговая сессия, проверка завершённости дня и логика 1-дневного Блока
         function initSessionTimer() {
-            if (isYesterdayModeActive) return;
-            const now = new Date();
-            const dayOfWeek = now.getDay(); // 0 - ВС, 1 - ПН, ..., 5 - ПТ, 6 - СБ
-            const hours = now.getHours();
-            const minutes = now.getMinutes();
-            const seconds = now.getSeconds();
-            const totalCurrentSeconds = hours * 3600 + minutes * 60 + seconds;
+    if (isYesterdayModeActive) return;
+    const now = new Date();
+    const dayOfWeek = now.getDay(); // 0 - ВС, 1 - ПН, ..., 5 - ПТ, 6 - СБ
+    const hours = now.getHours();
+    const minutes = now.getMinutes();
+    const seconds = now.getSeconds();
+    const totalCurrentSeconds = hours * 3600 + minutes * 60 + seconds;
 
-            const startSeconds = 9 * 3600;  // 09:00
-            const endSeconds = 12 * 3600;   // 12:00
+    const startSeconds = 9 * 3600;  // 09:00
+    const endSeconds = 12 * 3600;   // 12:00
 
-            const yesterdayBtn = document.getElementById('btn-yesterday-report');
-const yesterdayCheckDate = new Date(now);
-yesterdayCheckDate.setDate(yesterdayCheckDate.getDate() - 1);
-const yesterdayDateStr = yesterdayCheckDate.toDateString();
+    const yesterdayBtn = document.getElementById('btn-yesterday-report');
+    const yesterdayCheckDate = new Date(now);
+    yesterdayCheckDate.setDate(yesterdayCheckDate.getDate() - 1);
+    const yesterdayDateStr = yesterdayCheckDate.toDateString();
 
-const hasYesterdayReport = reportsHistory.some(item => {
-    return new Date(item.id).toDateString() === yesterdayDateStr && item.author === currentUser;
-});
+    const hasYesterdayReport = reportsHistory.some(item => {
+        return new Date(item.id).toDateString() === yesterdayDateStr && item.author === currentUser;
+    });
 
-if (yesterdayBtn) {
-    // Показываем кнопку «ПС» только утром до 09:00, если отчёт за прошлый день ещё не сдан
-    const showYesterdayBtn = (hours < 9) && !hasYesterdayReport;
-    yesterdayBtn.classList.toggle('hidden', !showYesterdayBtn);
-    yesterdayBtn.classList.toggle('flex', showYesterdayBtn);
-}
+    if (yesterdayBtn) {
+        // Показываем кнопку «ПС» только утром до 09:00, если отчёт за прошлый день ещё не сдан
+        const showYesterdayBtn = (hours < 9) && !hasYesterdayReport;
+        yesterdayBtn.classList.toggle('hidden', !showYesterdayBtn);
+        yesterdayBtn.classList.toggle('flex', showYesterdayBtn);
+    }
 
-            // Форматирование даты
-            const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
-            const days = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
-            
-            const dateStrEl = document.getElementById('session-date-str');
-            if (dateStrEl) dateStrEl.innerText = `${days[dayOfWeek]}, ${now.getDate()} ${months[now.getMonth()]}`;
-            
-            const liveClockEl = document.getElementById('live-clock');
-            if (liveClockEl) liveClockEl.innerText = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+    // Форматирование даты
+    const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+    const days = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
 
-            const todayKey = `session_unlocked_${now.getFullYear()}_${now.getMonth()}_${now.getDate()}`;
-            const isUnlockedToday = sessionStorage.getItem(todayKey) === 'true';
+    const dateStrEl = document.getElementById('session-date-str');
+    if (dateStrEl) dateStrEl.innerText = `${days[dayOfWeek]}, ${now.getDate()} ${months[now.getMonth()]}`;
 
-            const timerCard = document.getElementById('session-timer-card');
-            const wizardContainer = document.getElementById('wizard-container');
-            const completedCard = document.getElementById('completed-day-card');
-            const weekendPanel = document.getElementById('weekend-active-panel');
-            const tradingPanel = document.getElementById('trading-active-panel');
-            
-            // 1. ПРОВЕРКА НА АКТИВНЫЙ БЛОК С ПРОШЛОЙ СЕССИИ (Строго 24 часа / до 09:00 следующего дня)
-            const lastUserReport = reportsHistory.find(item => item.author === currentUser);
-            
-            if (lastUserReport && lastUserReport.compliance !== 'clean') {
-                const reportTime = lastUserReport.id;
-                let unlockTime = reportTime + (24 * 3600 * 1000);
+    const liveClockEl = document.getElementById('live-clock');
+    if (liveClockEl) liveClockEl.innerText = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 
-                const reportDate = new Date(reportTime);
-                const repDay = reportDate.getDay();
-                let unlockDate = new Date(unlockTime);
-                
-                if (repDay === 5 || repDay === 6 || repDay === 0) {
-                    unlockDate = new Date(reportDate);
-                    const daysToAdd = (repDay === 5) ? 3 : (repDay === 6 ? 2 : 1);
-                    unlockDate.setDate(unlockDate.getDate() + daysToAdd);
-                    unlockDate.setHours(9, 0, 0, 0);
-                } else {
-                    let nextMorning = new Date(reportDate);
-                    nextMorning.setDate(nextMorning.getDate() + 1);
-                    nextMorning.setHours(9, 0, 0, 0);
-                    if (unlockDate < nextMorning) {
-                        unlockDate = nextMorning;
-                    }
-                }
+    const todayKey = `session_unlocked_${now.getFullYear()}_${now.getMonth()}_${now.getDate()}`;
+    const isUnlockedToday = sessionStorage.getItem(todayKey) === 'true';
 
-                if (now < unlockDate) {
-                    if (timerCard) timerCard.classList.add('hidden');
-                    if (wizardContainer) wizardContainer.classList.add('hidden');
-                    if (completedCard) completedCard.classList.remove('hidden');
+    const timerCard = document.getElementById('session-timer-card');
+    const wizardContainer = document.getElementById('wizard-container');
+    const completedCard = document.getElementById('completed-day-card');
+    const weekendPanel = document.getElementById('weekend-active-panel');
+    const tradingPanel = document.getElementById('trading-active-panel');
 
-                    const authorInfoEl = document.getElementById('completed-author-info');
-                    if (authorInfoEl) authorInfoEl.innerText = `Дисциплинарный блок (${lastUserReport.author})`;
+    const brotherName = currentUser === 'Vladimir' ? 'Max' : 'Vladimir';
 
-                    const badgeContainerEl = document.getElementById('completed-badge-container');
-                    if (badgeContainerEl && badgeContainerEl.dataset.badgeType !== 'blocked') {
-                        badgeContainerEl.innerHTML = `
-                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-400 border border-rose-500/40 pulse-smooth">
-                                <i class="fa-solid fa-lock text-amber-400 mr-1.5"></i>
-                                БЛОК ТОРГОВЛИ: 1 ДЕНЬ
-                            </span>
-                        `;
-                        badgeContainerEl.dataset.badgeType = 'blocked';
-                    }
+    const getBrotherBadge = (sessionDateStr) => {
+        const brotherReport = reportsHistory.find(item => {
+            return new Date(item.id).toDateString() === sessionDateStr && item.author === brotherName;
+        });
 
-                    const unlockDateStr = `${unlockDate.getDate()} ${months[unlockDate.getMonth()]} в 09:00`;
-                    
-                    const thoughtEl = document.getElementById('completed-spiritual-thought');
-                    if (thoughtEl) {
-                        thoughtEl.innerHTML = `
-                            <div class="space-y-2">
-                                <p class="font-semibold text-rose-300">Почему этот блок необходим и почему наказание настолько строгое?</p>
-                                <p class="text-gray-300">Даже если завтра Брат заберёт свои +2% профита, а ты останешься позади и лишён этих денег — прими это смиренно как целебное лекарство от гордыни и зависти.</p>
-                                <p class="text-gray-400">Блок на 1 день убивает азарт и иллюзию контроля. Мы учимся радоваться успехам Брата больше, чем собственным процентам, осознавая полную немощь своего «я».</p>
-                            </div>
-                        `;
-                        thoughtEl.classList.remove('hidden');
-                    }
+        if (!brotherReport) {
+            return {
+                key: 'pending',
+                html: `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-gray-800/80 text-gray-400 border border-gray-700/80 whitespace-nowrap">${brotherName}: ждём отчёт</span>`
+            };
+        }
 
-                    const countdownTextEl = document.getElementById('next-session-countdown-text');
-                    if (countdownTextEl) {
-                        countdownTextEl.innerHTML = `<span class="text-rose-400 font-bold">Торговля заблокирована. Доступ откроется строго: ${unlockDateStr}</span>`;
-                    }
-                    return;
-                }
+        if (brotherReport.compliance === 'clean') {
+            return {
+                key: 'clean',
+                html: `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 whitespace-nowrap">${brotherName}: 100% по системе</span>`
+            };
+        }
+
+        return {
+            key: 'violation',
+            html: `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/35 whitespace-nowrap">${brotherName}: Нарушение</span>`
+        };
+    };
+
+    const renderBadgeContainer = (myBadgeHtml, myBadgeKey, sessionDateStr) => {
+        const badgeContainerEl = document.getElementById('completed-badge-container');
+        if (!badgeContainerEl) return;
+
+        const brotherBadge = getBrotherBadge(sessionDateStr);
+        const combinedBadgeKey = `${myBadgeKey}_${brotherBadge.key}`;
+
+        if (badgeContainerEl.dataset.badgeType !== combinedBadgeKey) {
+            badgeContainerEl.innerHTML = `
+                <div class="flex flex-col items-center sm:items-end gap-1.5">
+                    ${myBadgeHtml}
+                    ${brotherBadge.html}
+                </div>
+            `;
+            badgeContainerEl.dataset.badgeType = combinedBadgeKey;
+        }
+    };
+
+    // 1. ПРОВЕРКА НА АКТИВНЫЙ БЛОК С ПРОШЛОЙ СЕССИИ (Строго 24 часа / до 09:00 следующего дня)
+    const lastUserReport = reportsHistory.find(item => item.author === currentUser);
+
+    if (lastUserReport && lastUserReport.compliance !== 'clean') {
+        const reportTime = lastUserReport.id;
+        let unlockTime = reportTime + (24 * 3600 * 1000);
+
+        const reportDate = new Date(reportTime);
+        const repDay = reportDate.getDay();
+        let unlockDate = new Date(unlockTime);
+
+        if (repDay === 5 || repDay === 6 || repDay === 0) {
+            unlockDate = new Date(reportDate);
+            const daysToAdd = (repDay === 5) ? 3 : (repDay === 6 ? 2 : 1);
+            unlockDate.setDate(unlockDate.getDate() + daysToAdd);
+            unlockDate.setHours(9, 0, 0, 0);
+        } else {
+            let nextMorning = new Date(reportDate);
+            nextMorning.setDate(nextMorning.getDate() + 1);
+            nextMorning.setHours(9, 0, 0, 0);
+            if (unlockDate < nextMorning) {
+                unlockDate = nextMorning;
+            }
+        }
+
+        if (now < unlockDate) {
+            if (timerCard) timerCard.classList.add('hidden');
+            if (wizardContainer) wizardContainer.classList.add('hidden');
+            if (completedCard) completedCard.classList.remove('hidden');
+
+            const authorInfoEl = document.getElementById('completed-author-info');
+            if (authorInfoEl) authorInfoEl.innerText = `Дисциплинарный блок (${lastUserReport.author})`;
+
+            const myBlockedHtml = `
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-400 border border-rose-500/40 pulse-smooth whitespace-nowrap">
+                    <i class="fa-solid fa-lock text-amber-400 mr-1.5"></i>
+                    БЛОК ТОРГОВЛИ: 1 ДЕНЬ
+                </span>
+            `;
+            renderBadgeContainer(myBlockedHtml, 'blocked', reportDate.toDateString());
+
+            const unlockDateStr = `${unlockDate.getDate()} ${months[unlockDate.getMonth()]} в 09:00`;
+
+            const thoughtEl = document.getElementById('completed-spiritual-thought');
+            if (thoughtEl) {
+                thoughtEl.innerHTML = `
+                    <div class="space-y-2">
+                        <p class="font-semibold text-rose-300">Почему этот блок необходим и почему наказание настолько строгое?</p>
+                        <p class="text-gray-300">Даже если завтра Брат заберёт свои +2% профита, а ты останешься позади и лишён этих денег — прими это смиренно как целебное лекарство от гордыни и зависти.</p>
+                        <p class="text-gray-400">Блок на 1 день убивает азарт и иллюзию контроля. Мы учимся радоваться успехам Брата больше, чем собственным процентам, осознавая полную немощь своего «я».</p>
+                    </div>
+                `;
+                thoughtEl.classList.remove('hidden');
             }
 
-            // 2. ПРОВЕРКА: Если отчёт за сессию (сегодняшнюю или вчерашнюю ночную/утреннюю до 09:00) уже сдан
-            let targetCheckDate = new Date(now);
+            const countdownTextEl = document.getElementById('next-session-countdown-text');
+            if (countdownTextEl) {
+                countdownTextEl.innerHTML = `<span class="text-rose-400 font-bold">Торговля заблокирована. Доступ откроется строго: ${unlockDateStr}</span>`;
+            }
+            return;
+        }
+    }
+
+    // 2. ПРОВЕРКА: Если отчёт за сессию (сегодняшнюю или вчерашнюю ночную/утреннюю до 09:00) уже сдан
+    let targetCheckDate = new Date(now);
+    if (hours < 9) {
+        targetCheckDate.setDate(targetCheckDate.getDate() - 1);
+    }
+    const targetDateStr = targetCheckDate.toDateString();
+
+    const userTodayReport = reportsHistory.find(item => {
+        return new Date(item.id).toDateString() === targetDateStr && item.author === currentUser;
+    });
+
+    if (userTodayReport) {
+        if (timerCard) timerCard.classList.add('hidden');
+        if (wizardContainer) wizardContainer.classList.add('hidden');
+        if (completedCard) completedCard.classList.remove('hidden');
+
+        const isClean = userTodayReport.compliance === 'clean';
+        const authorInfoEl = document.getElementById('completed-author-info');
+
+        // Четкая логика: если отчет сдан за прошлый день (до 9 утра), пишем "Отчёт за вчера", иначе "Отчёт за сегодня"
+        const isYesterdayReport = hours < 9;
+        if (authorInfoEl) {
+            authorInfoEl.innerText = isYesterdayReport
+                ? `Отчёт за вчера зафиксирован (${userTodayReport.author})`
+                : `Отчёт за сегодня зафиксирован (${userTodayReport.author})`;
+        }
+
+        // Главный заголовок плашки тоже привязываем к контексту
+        const mainTitleEl = completedCard.querySelector('h3');
+        if (mainTitleEl) {
+            mainTitleEl.innerText = isYesterdayReport ? "Отчёт за вчера зафиксирован" : "Отчёт за сегодня зафиксирован";
+        }
+
+        const myBadgeHtml = isClean
+            ? `<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 whitespace-nowrap">100% По системе</span>`
+            : `<span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-400 border border-rose-500/40 pulse-smooth whitespace-nowrap"><i class="fa-solid fa-lock text-amber-400 mr-1.5"></i>БЛОК ТОРГОВЛИ: 1 ДЕНЬ</span>`;
+
+        renderBadgeContainer(myBadgeHtml, isClean ? 'clean' : 'blocked', targetDateStr);
+
+        // Духовная цитата
+        const thoughtEl = document.getElementById('completed-spiritual-thought');
+        if (thoughtEl) {
+            if (isClean) {
+                thoughtEl.innerHTML = `«Слава Богу за победу Духа над плотью! Кодекс соблюдён не силой нашей самоуверенной воли, а Его живой праведностью. Пусть это чистое стекло продолжает смиренно отражать свет Мастера, не приписывая себе заслуг».`;
+            } else {
+                thoughtEl.innerHTML = `
+                    <div class="space-y-1">
+                        <p class="font-semibold text-rose-300">«Урок смирения за нарушение кодекса»</p>
+                        <p>Завтрашний день ты пропустишь, пока Брат будет торговать. Это сильное наказание нужно для того, чтобы укротить жадность и страх упущенной выгоды. Поразмышляй в тишине над ошибкой — Истина важнее комфорта.</p>
+                    </div>
+                `;
+            }
+            thoughtEl.classList.remove('hidden');
+        }
+
+        // Расчет времени до следующего открытия с учетом живого таймера
+        const countdownTextEl = document.getElementById('next-session-countdown-text');
+        if (countdownTextEl) {
             if (hours < 9) {
-                targetCheckDate.setDate(targetCheckDate.getDate() - 1);
-            }
-            const targetDateStr = targetCheckDate.toDateString();
-
-            const userTodayReport = reportsHistory.find(item => {
-                return new Date(item.id).toDateString() === targetDateStr && item.author === currentUser;
-            });
-
-            if (userTodayReport) {
-                if (timerCard) timerCard.classList.add('hidden');
-                if (wizardContainer) wizardContainer.classList.add('hidden');
-                if (completedCard) completedCard.classList.remove('hidden');
-
-                const isClean = userTodayReport.compliance === 'clean';
-                const authorInfoEl = document.getElementById('completed-author-info');
-                
-                // Четкая логика: если отчет сдан за прошлый день (до 9 утра), пишем "Отчёт за вчера", иначе "Отчёт за сегодня"
-                const isYesterdayReport = hours < 9;
-                if (authorInfoEl) {
-                    authorInfoEl.innerText = isYesterdayReport 
-                        ? `Отчёт за вчера зафиксирован (${userTodayReport.author})` 
-                        : `Отчёт за сегодня зафиксирован (${userTodayReport.author})`;
-                }
-                
-                // Главный заголовок плашки тоже привязываем к контексту
-                const mainTitleEl = completedCard.querySelector('h3');
-                if (mainTitleEl) {
-                    mainTitleEl.innerText = isYesterdayReport ? "Отчёт за вчера зафиксирован" : "Отчёт за сегодня зафиксирован";
-                }
-                
-                const badgeContainerEl = document.getElementById('completed-badge-container');
-                const badgeType = isClean ? 'clean' : 'blocked';
-
-                if (badgeContainerEl && badgeContainerEl.dataset.badgeType !== badgeType) {
-                    badgeContainerEl.innerHTML = isClean
-                    ? `<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">100% По системе</span>`
-                    : `<span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-400 border border-rose-500/40 pulse-smooth"><i class="fa-solid fa-lock text-amber-400 mr-1.5"></i>БЛОК ТОРГОВЛИ: 1 ДЕНЬ</span>`;
-                    badgeContainerEl.dataset.badgeType = badgeType;
-                }
-              
-                // Духовная цитата
-                const thoughtEl = document.getElementById('completed-spiritual-thought');
-                if (thoughtEl) {
-                    if (isClean) {
-                        thoughtEl.innerHTML = `«Слава Богу за победу Духа над плотью! Кодекс соблюдён не силой нашей самоуверенной воли, а Его живой праведностью. Пусть это чистое стекло продолжает смиренно отражать свет Мастера, не приписывая себе заслуг».`;
-                    } else {
-                        thoughtEl.innerHTML = `
-                            <div class="space-y-1">
-                                <p class="font-semibold text-rose-300">«Урок смирения за нарушение кодекса»</p>
-                                <p>Завтрашний день ты пропустишь, пока Брат будет торговать. Это сильное наказание нужно для того, чтобы укротить жадность и страх упущенной выгоды. Поразмышляй в тишине над ошибкой — Истина важнее комфорта.</p>
-                            </div>
-                        `;
-                    }
-                    thoughtEl.classList.remove('hidden');
-                }
-
-                // Расчет времени до следующего открытия с учетом живого таймера
-                const countdownTextEl = document.getElementById('next-session-countdown-text');
-                if (countdownTextEl) {
-                    if (hours < 9) {
-                        // Если сейчас раннее утро (до 9:00), то окно откроется СЕГОДНЯ в 09:00
-                        const timeToStart = startSeconds - totalCurrentSeconds;
-                        const sHours = Math.floor(timeToStart / 3600);
-                        const sMins = Math.floor((timeToStart % 3600) / 60);
-                        const sSecs = timeToStart % 60;
-                        countdownTextEl.innerHTML = `Следующее торговое окно откроется: <span class="text-amber-400 font-bold">Сегодня в 09:00 (через ${sHours}ч ${sMins}мин ${sSecs}сек)</span>`;
-                    } else {
-                        // Если уже после сессии, то окно откроется ЗАВТРА в 09:00
-                        let targetDayName = "Завтра в 09:00";
-                        if (!isClean) {
-                            if (dayOfWeek === 5 || dayOfWeek === 6) targetDayName = "Во вторник в 09:00";
-                            else targetDayName = "Послезавтра в 09:00";
-                        } else {
-                            if (dayOfWeek === 6) targetDayName = "В понедельник в 09:00";
-                        }
-                        countdownTextEl.innerText = `Следующее торговое окно откроется: ${targetDayName}`;
-                    }
-                }
-                return;
-            }
-
-            // 3. Выходной день (Суббота / Воскресенье)
-            if (dayOfWeek === 6 || dayOfWeek === 0) {
-                if (completedCard) completedCard.classList.add('hidden');
-                if (wizardContainer) wizardContainer.classList.add('hidden');
-                
-                if (timerCard) {
-                    timerCard.classList.remove('hidden');
-                    const badgeTextEl = document.getElementById('session-badge-text');
-                    if (badgeTextEl) badgeTextEl.innerText = "Выходной день (Покой и Бэктесты)";
-                    
-                    const clockEl = document.getElementById('live-clock');
-                    if (clockEl) clockEl.innerText = "ПОКОЙ";
-                    
-                    const remTextEl = document.getElementById('session-remaining-text');
-                    if (remTextEl) remTextEl.innerText = "Время для FX Replay и разбора ошибок";
-
-                    const unlockBtn = timerCard.querySelector('button');
-                    if (unlockBtn) {
-                        unlockBtn.setAttribute('onclick', 'openWeekendModal()');
-                        unlockBtn.innerHTML = `
-                            <i class="fa-solid fa-seedling text-amber-400"></i>
-                            <span>Проводим выходные с пользой</span>
-                        `;
-                    }
-                }
-                return;
-            }
-
-            // 4. Обычный рабочий день (Пн–Пт)
-            if (totalCurrentSeconds < startSeconds) {
-                // До 09:00 утра — показываем плашку таймера ожидания сессии
-                if (timerCard) timerCard.classList.remove('hidden');
-                if (wizardContainer) wizardContainer.classList.add('hidden');
-                if (completedCard) completedCard.classList.add('hidden');
-
-                const badgeTextEl = document.getElementById('session-badge-text');
-                if (badgeTextEl) badgeTextEl.innerText = "Окно откроется в 09:00";
-                
-                const badgeEl = document.getElementById('session-status-badge');
-                if (badgeEl) {
-                    badgeEl.className = "inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/30";
-                }
-
-                const remTextEl = document.getElementById('session-remaining-text');
+                // Если сейчас раннее утро (до 9:00), то окно откроется СЕГОДНЯ в 09:00
                 const timeToStart = startSeconds - totalCurrentSeconds;
                 const sHours = Math.floor(timeToStart / 3600);
                 const sMins = Math.floor((timeToStart % 3600) / 60);
                 const sSecs = timeToStart % 60;
-                if (remTextEl) remTextEl.innerText = `до открытия: ${sHours} ч ${sMins} мин ${sSecs} сек`;
-
-                if (tradingPanel) tradingPanel.classList.add('hidden');
-            } else if (totalCurrentSeconds >= startSeconds && totalCurrentSeconds < endSeconds && !isUnlockedToday) {
-                // Во время сессии (09:00 - 12:00)
-                if (timerCard) timerCard.classList.remove('hidden');
-                if (wizardContainer) timerCard.classList.add('hidden');
-                if (completedCard) completedCard.classList.add('hidden');
-
-                const badgeTextEl = document.getElementById('session-badge-text');
-                if (badgeTextEl) badgeTextEl.innerText = "Окно открыто";
-
-                const badgeEl = document.getElementById('session-status-badge');
-                if (badgeEl) {
-                    badgeEl.className = "inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30";
-                }
-
-                if (weekendPanel) weekendPanel.classList.add('hidden');
-                if (tradingPanel) tradingPanel.classList.remove('hidden');
-
-                const remainingSecs = endSeconds - totalCurrentSeconds;
-                const remHours = Math.floor(remainingSecs / 3600);
-                const remMins = Math.floor((remainingSecs % 3600) / 60);
-                const remSecs = remainingSecs % 60;
-                
-                const remTextEl = document.getElementById('session-remaining-text');
-                if (remTextEl) remTextEl.innerText = `осталось ${remHours} ч ${remMins} мин ${remSecs} сек`;
+                countdownTextEl.innerHTML = `Следующее торговое окно откроется: <span class="text-amber-400 font-bold">Сегодня в 09:00 (через ${sHours}ч ${sMins}мин ${sSecs}сек)</span>`;
             } else {
-                // После 12:00 (если отчёт за сессию еще НЕ сдан) — открывается форма ввода
-                if (timerCard) timerCard.classList.add('hidden');
-                if (completedCard) completedCard.classList.add('hidden');
-                if (wizardContainer) wizardContainer.classList.remove('hidden');
+                // Если уже после сессии, то окно откроется ЗАВТРА в 09:00
+                let targetDayName = "Завтра в 09:00";
+                if (!isClean) {
+                    if (dayOfWeek === 5 || dayOfWeek === 6) targetDayName = "Во вторник в 09:00";
+                    else targetDayName = "Послезавтра в 09:00";
+                } else {
+                    if (dayOfWeek === 6) targetDayName = "В понедельник в 09:00";
+                }
+                countdownTextEl.innerText = `Следующее торговое окно откроется: ${targetDayName}`;
             }
         }
+        return;
+    }
+
+    // 3. Выходной день (Суббота / Воскресенье)
+    if (dayOfWeek === 6 || dayOfWeek === 0) {
+        if (completedCard) completedCard.classList.add('hidden');
+        if (wizardContainer) wizardContainer.classList.add('hidden');
+
+        if (timerCard) {
+            timerCard.classList.remove('hidden');
+            const badgeTextEl = document.getElementById('session-badge-text');
+            if (badgeTextEl) badgeTextEl.innerText = "Выходной день (Покой и Бэктесты)";
+
+            const clockEl = document.getElementById('live-clock');
+            if (clockEl) clockEl.innerText = "ПОКОЙ";
+
+            const remTextEl = document.getElementById('session-remaining-text');
+            if (remTextEl) remTextEl.innerText = "Время для FX Replay и разбора ошибок";
+
+            const unlockBtn = timerCard.querySelector('button');
+            if (unlockBtn) {
+                unlockBtn.setAttribute('onclick', 'openWeekendModal()');
+                unlockBtn.innerHTML = `
+                    <i class="fa-solid fa-seedling text-amber-400"></i>
+                    <span>Проводим выходные с пользой</span>
+                `;
+            }
+        }
+        return;
+    }
+
+    // 4. Обычный рабочий день (Пн–Пт)
+    if (totalCurrentSeconds < startSeconds) {
+        // До 09:00 утра — показываем плашку таймера ожидания сессии
+        if (timerCard) timerCard.classList.remove('hidden');
+        if (wizardContainer) wizardContainer.classList.add('hidden');
+        if (completedCard) completedCard.classList.add('hidden');
+
+        const badgeTextEl = document.getElementById('session-badge-text');
+        if (badgeTextEl) badgeTextEl.innerText = "Окно откроется в 09:00";
+
+        const badgeEl = document.getElementById('session-status-badge');
+        if (badgeEl) {
+            badgeEl.className = "inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/30";
+        }
+
+        const remTextEl = document.getElementById('session-remaining-text');
+        const timeToStart = startSeconds - totalCurrentSeconds;
+        const sHours = Math.floor(timeToStart / 3600);
+        const sMins = Math.floor((timeToStart % 3600) / 60);
+        const sSecs = timeToStart % 60;
+        if (remTextEl) remTextEl.innerText = `до открытия: ${sHours} ч ${sMins} мин ${sSecs} сек`;
+
+        if (tradingPanel) tradingPanel.classList.add('hidden');
+    } else if (totalCurrentSeconds >= startSeconds && totalCurrentSeconds < endSeconds && !isUnlockedToday) {
+        // Во время сессии (09:00 - 12:00)
+        if (timerCard) timerCard.classList.remove('hidden');
+        if (wizardContainer) wizardContainer.classList.add('hidden');
+        if (completedCard) completedCard.classList.add('hidden');
+
+        const badgeTextEl = document.getElementById('session-badge-text');
+        if (badgeTextEl) badgeTextEl.innerText = "Окно открыто";
+
+        const badgeEl = document.getElementById('session-status-badge');
+        if (badgeEl) {
+            badgeEl.className = "inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30";
+        }
+
+        if (weekendPanel) weekendPanel.classList.add('hidden');
+        if (tradingPanel) tradingPanel.classList.remove('hidden');
+
+        const remainingSecs = endSeconds - totalCurrentSeconds;
+        const remHours = Math.floor(remainingSecs / 3600);
+        const remMins = Math.floor((remainingSecs % 3600) / 60);
+        const remSecs = remainingSecs % 60;
+
+        const remTextEl = document.getElementById('session-remaining-text');
+        if (remTextEl) remTextEl.innerText = `осталось ${remHours} ч ${remMins} мин ${remSecs} сек`;
+    } else {
+        // После 12:00 (если отчёт за сессию еще НЕ сдан) — открывается форма ввода
+        if (timerCard) timerCard.classList.add('hidden');
+        if (completedCard) completedCard.classList.add('hidden');
+        if (wizardContainer) wizardContainer.classList.remove('hidden');
+    }
+}
 
        // Модальное окно пароля для досрочного ввода с проверкой сессии и выходных
         function openUnlockModal() {
