@@ -792,7 +792,15 @@ header.is-scrolled h1 {
     -webkit-text-fill-color: transparent;
     filter: drop-shadow(0 -1px 3px rgba(255, 227, 150, 0.35));
 }
-        
+
+        .flame-outline {
+  color: #f3c45b;
+  filter: drop-shadow(0 0 4px rgba(243, 196, 91, 0.38));
+}
+        .shield-check-outline {
+  color: #34d399;
+  filter: drop-shadow(0 0 4px rgba(52, 211, 153, 0.38));
+}
     </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -886,7 +894,7 @@ header.is-scrolled h1 {
 <section class="glass-panel rounded-2xl p-5 sm:p-6 border border-brand-border/80 shadow-2xl space-y-5 bg-[linear-gradient(0deg,#0a0e13_0%,#13171e_100%)]">
     <div class="flex items-start justify-between gap-3">
         <div class="space-y-1">
-            <div class="text-[11px] uppercase font-mono-code tracking-[0.14em] label-mono mb-2 text-white/45">
+            <div class="text-[11px] uppercase font-mono-code tracking-[0.17em] label-mono mb-2 text-white/45">
                 ИНДЕКС ДИСЦИПЛИНЫ
             </div>
             <h2 id="monthly-stats-title" class="text-lg sm:text-xl font-bold text-white tracking-tight">
@@ -911,11 +919,16 @@ header.is-scrolled h1 {
     <!-- Нижняя строка пояснений -->
     <div class="pt-1 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-gray-400">
         <span class="inline-flex items-center gap-2">
-            <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+            <svg class="w-4 h-4 shrink-0 shield-check-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M12 3l7 3.2v5.8c0 5-3 8.8-7 10.5-4-1.7-7-5.5-7-10.5V6.2L12 3z" />
+  <path d="M9 12.2l2 2 4-4.2" />
+</svg>
             <span>Ошибка откатывает шкалу на шаг назад.</span>
         </span>
         <span class="inline-flex items-center gap-2">
-            <i class="fa-solid fa-fire text-amber-400"></i>
+            <svg class="w-4 h-4 shrink-0 flame-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M8.5 14.5A2.5 2.5 0 0 0 11 17c1.38 0 2.5-1.12 2.5-2.5 0-.96-.54-1.83-1.39-2.25-.62-.31-1.11-.87-1.11-1.57 0-.55.26-1.08.69-1.42-.97.14-1.87.64-2.5 1.4A6.5 6.5 0 0 0 7 15.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5c0-2.61-1.36-4.88-3.22-6.18-.28 1.09-1.03 1.98-2.03 2.43-.36-1.95-.02-4.09 1.15-5.75.29-.41.61-.79.96-1.14-3.4.55-6.25 3.1-7.22 6.45-.34 1.17-.39 2.41-.12 3.65z" />
+</svg>
             <span>Пять шагов закрываются бэктестом.</span>
         </span>
     </div>
