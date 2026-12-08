@@ -943,7 +943,7 @@ header.is-scrolled h1 {
     </main>
 
     <!-- Password Unlock Modal for Early Session Submission -->
-    <div id="unlock-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div id="unlock-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-60 flex items-center justify-center p-4 hidden">
         <div class="glass-panel max-w-sm w-full rounded-2xl p-6 border border-amber-500/30 text-center space-y-4 shadow-2xl">
             <div class="w-12 h-12 mx-auto rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl border border-amber-500/30">
                 <i class="fa-solid fa-lock"></i>
@@ -4911,8 +4911,21 @@ rowDiv.innerHTML = `
                 }
                 return;
             }
+            if (unlockModalPurpose === 'edit_codex_rule') {
+                const inputEl = document.getElementById('unlock-password-input');
+                const val = inputEl ? inputEl.value : '';
+                if (val === SESSION_UNLOCK_PASSWORD) {
+                    closeUnlockModal();
+                    startRuleInlineEdit();
+                } else {
+                    alert('Неверный пароль!');
+                    if (inputEl) inputEl.value = '';
+                }
+                return;
+            }
             _origVerifyUnlockPassword();
         };
+        onkeydown="if(event.key==='Enter'){event.preventDefault();verifyUnlockPassword();}"
 
         // =====================================================================
         // КАЛЕНДАРЬ PNL И СИСТЕМНОСТИ ЗА МЕСЯЦ (ДВА АККАУНТА)
@@ -5622,6 +5635,24 @@ renderRulesModalList = function() {
 };
 
 function enableRuleInlineEdit() {
+    if (activeRuleIndex === null || isRuleEditing) return;
+
+    unlockModalPurpose = 'edit_codex_rule';
+    const modal = document.getElementById('unlock-modal');
+    const titleEl = modal?.querySelector('h3');
+    const descEl = modal?.querySelector('p');
+    const inputEl = document.getElementById('unlock-password-input');
+
+    if (titleEl) titleEl.innerText = 'Редактирование Кодекса';
+    if (descEl) descEl.innerText = 'Регламент защищён от случайных правок. Введите пароль для изменения текста этапа:';
+    if (inputEl) {
+        inputEl.value = '';
+        modal?.classList.remove('hidden');
+        setTimeout(() => inputEl.focus(), 40);
+    }
+}
+
+function startRuleInlineEdit() {
     if (activeRuleIndex === null || isRuleEditing) return;
     isRuleEditing = true;
 
