@@ -2319,15 +2319,16 @@ function clearUnlockErrorState() {
 document.getElementById('unlock-password-input')?.addEventListener('input', clearUnlockErrorState);
 
 function verifyUnlockPassword() {
-    const input = document.getElementById('unlock-password-input');
-    const val = (input ? input.value : '').trim();
+    const inputEl = document.getElementById('unlock-password-input');
+    const val = (inputEl ? inputEl.value : '').trim();
 
     if (val !== SESSION_UNLOCK_PASSWORD) {
-        setUnlockErrorState('Неверный пароль — попробуйте ещё раз');
+        showUnlockFieldError();
         return;
     }
 
-    clearUnlockErrorState();
+    clearUnlockFieldError();
+    if (inputEl) inputEl.value = '';
 
     if (unlockModalPurpose === 'reset_reports') {
         executeReportsReset();
@@ -5990,31 +5991,39 @@ function normalizeRuleHtml(rawHtml) {
 
     return html;
 }
-        const EXPECTED_PASSWORD = '1888';
+        function showUnlockFieldError(message = 'Неверный пароль — попробуйте ещё раз') {
+    const modal = document.getElementById('unlock-modal');
+    const card = modal ? modal.querySelector('.glass-panel') : null;
+    const input = document.getElementById('unlock-password-input');
+    const errorEl = document.getElementById('codexPasswordError');
 
-function showPasswordError(modalEl, inputEl, errorEl, message = 'Неверный пароль — попробуйте ещё раз') {
-    if (!inputEl || !errorEl) return;
-
-    errorEl.textContent = message;
-    errorEl.classList.add('visible');
-    inputEl.classList.add('password-input-error');
-    inputEl.select();
-    inputEl.focus();
-
-    if (modalEl) {
-        modalEl.classList.remove('password-modal-shake');
-        void modalEl.offsetWidth; // перезапуск анимации при повторной ошибке
-        modalEl.classList.add('password-modal-shake');
+    if (errorEl) {
+        errorEl.textContent = message;
+        errorEl.classList.add('visible');
+    }
+    if (input) {
+        input.classList.add('password-input-error');
+        input.select();
+        input.focus();
+    }
+    if (card) {
+        card.classList.remove('password-modal-shake');
+        void card.offsetWidth;
+        card.classList.add('password-modal-shake');
     }
 }
 
-function clearPasswordError(inputEl, errorEl) {
-    if (inputEl) inputEl.classList.remove('password-input-error');
+function clearUnlockFieldError() {
+    const input = document.getElementById('unlock-password-input');
+    const errorEl = document.getElementById('codexPasswordError');
+    if (input) input.classList.remove('password-input-error');
     if (errorEl) {
         errorEl.classList.remove('visible');
         errorEl.textContent = '';
     }
 }
+
+document.getElementById('unlock-password-input')?.addEventListener('input', clearUnlockFieldError);
 
 // Пример подключения к форме / кнопке «Разблокировать»
 const modalEl = document.getElementById('codexPasswordModal');
