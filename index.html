@@ -921,6 +921,22 @@ main {
     color: #9aa2b1 !important;
     border-color: rgba(255, 255, 255, 0.08) !important;
 }
+
+        .text-mist-section {
+  text-shadow: 0 1px 10px rgba(4, 6, 12, 0.85), 0 0 2px rgba(0, 0, 0, 0.9);
+}
+
+.text-mist-section h2,
+.text-mist-section h3,
+.text-mist-section h4 {
+  text-shadow: 0 2px 14px rgba(4, 6, 12, 0.92), 0 0 3px rgba(0, 0, 0, 0.95);
+}
+
+/* Чтобы дымка не размывала мелкие бейджи и счётчики */
+.text-mist-section span[class*="rounded-full"],
+.text-mist-section span[class*="rounded "] {
+  text-shadow: none;
+}
     </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -1350,7 +1366,7 @@ main {
         </section>
 
         <!-- MONTHLY PNL & DISCIPLINE CALENDARS (BEFORE SESSION FEED) -->
-        <section id="pnl-calendars-section" class="space-y-4 bg-[linear-gradient(0deg,#0a0e13_0%,#13171e_100%)]">
+        <section id="pnl-calendars-section" class="space-y-4 text-mist-section">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div class="flex flex-col items-start gap-1">
     <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
@@ -1367,7 +1383,7 @@ main {
         </section>
 
         <!-- SESSION FEED / HISTORY SECTION -->
-        <section class="space-y-4 bg-[linear-gradient(0deg,#0a0e13_0%,#13171e_100%)]">
+        <section class="space-y-4 text-mist-section">
             <div class="flex items-center justify-between gap-3">
                 <div>
                     <h2 class="text-base sm:text-lg font-bold text-white flex items-center flex-wrap gap-2">
