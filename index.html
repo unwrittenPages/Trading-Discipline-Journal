@@ -889,6 +889,23 @@ header.is-scrolled h1 {
     box-shadow: 0 0 16px rgba(59, 130, 246, 0.32);
   }
 }
+        #mw-month-badge,
+#mw-weeks-elapsed-badge {
+    border-radius: 9999px !important;
+    line-height: 1.25;
+}
+
+#mw-month-badge {
+    background-color: rgba(36, 33, 25, 0.9) !important;
+    color: #e4b654 !important;
+    border-color: rgba(92, 73, 35, 0.6) !important;
+}
+
+#mw-weeks-elapsed-badge {
+    background-color: rgba(24, 27, 34, 0.9) !important;
+    color: #9aa2b1 !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
     </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -1034,8 +1051,8 @@ header.is-scrolled h1 {
         <p id="mw-tracker-subtitle" class="text-xs text-gray-400 mt-0.5">Загрузка календарных данных...</p>
     </div>
     <div class="flex flex-wrap items-center gap-2 text-xs">
-        <span id="mw-month-badge" class="px-3 py-1 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30 font-semibold">Месяц</span>
-        <span id="mw-weeks-elapsed-badge" class="px-3 py-1 rounded-lg bg-brand-card text-gray-300 border border-brand-border font-medium">Недель прошло: 0</span>
+        <span id="mw-month-badge" class="px-3.5 py-1.5 rounded-full bg-[#242119]/90 text-[#e4b654] border border-[#5c4923]/60 font-medium tracking-tight">Месяц</span>
+        <span id="mw-weeks-elapsed-badge" class="px-3.5 py-1.5 rounded-full bg-[#181b22]/90 text-[#9aa2b1] border border-white/[0.08] font-medium tracking-tight">Недель прошло: 0</span>
     </div>
 </div>
 
