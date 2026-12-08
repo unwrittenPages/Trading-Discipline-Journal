@@ -2284,30 +2284,77 @@ if (yesterdayBtn) {
             if (modal) modal.classList.add('hidden');
         }
 
-        function verifyUnlockPassword() {
-            const val = document.getElementById('unlock-password-input').value;
-            if (val === SESSION_UNLOCK_PASSWORD) {
-                const now = new Date();
-                const todayKey = `session_unlocked_${now.getFullYear()}_${now.getMonth()}_${now.getDate()}`;
-                
-                // Локальная разблокировка
-                sessionStorage.setItem(todayKey, 'true');
+         function setUnlockErrorState(message) {
+    const modal = document.getElementById('unlock-modal');
+    const input = document.getElementById('unlock-password-input');
+    const errorEl = document.getElementById('codexPasswordError');
 
-                // Синхронизация разблокировки через Firebase для обоих
-                if (isFirebaseConnected && dbInstance) {
-                    const unlockRef = window.fbSDK.ref(dbInstance, `unlocks/${todayKey}`);
-                    window.fbSDK.set(unlockRef, true).catch(err => {
-                        console.error("Firebase unlock sync error:", err);
-                    });
-                }
+    if (errorEl) {
+        errorEl.textContent = message;
+        errorEl.classList.add('visible');
+    }
+    if (input) {
+        input.classList.add('password-input-error');
+        input.value = '';
+        input.focus();
+    }
+    if (modal) {
+        const card = modal.querySelector('.glass-panel') || modal;
+        card.classList.remove('password-modal-shake');
+        void card.offsetWidth;
+        card.classList.add('password-modal-shake');
+    }
+}
 
-                closeUnlockModal();
-                initSessionTimer();
-            } else {
-                alert('Неверный пароль!');
-                document.getElementById('unlock-password-input').value = '';
-            }
-        }
+function clearUnlockErrorState() {
+    const input = document.getElementById('unlock-password-input');
+    const errorEl = document.getElementById('codexPasswordError');
+    if (input) input.classList.remove('password-input-error');
+    if (errorEl) {
+        errorEl.classList.remove('visible');
+        errorEl.textContent = '';
+    }
+}
+
+document.getElementById('unlock-password-input')?.addEventListener('input', clearUnlockErrorState);
+
+function verifyUnlockPassword() {
+    const input = document.getElementById('unlock-password-input');
+    const val = (input ? input.value : '').trim();
+
+    if (val !== SESSION_UNLOCK_PASSWORD) {
+        setUnlockErrorState('Неверный пароль — попробуйте ещё раз');
+        return;
+    }
+
+    clearUnlockErrorState();
+
+    if (unlockModalPurpose === 'reset_reports') {
+        executeReportsReset();
+        closeUnlockModal();
+        return;
+    }
+
+    if (unlockModalPurpose === 'edit_codex_rule') {
+        closeUnlockModal();
+        startRuleInlineEdit();
+        return;
+    }
+
+    const now = new Date();
+    const todayKey = `session_unlocked_${now.getFullYear()}_${now.getMonth()}_${now.getDate()}`;
+    sessionStorage.setItem(todayKey, 'true');
+
+    if (isFirebaseConnected && dbInstance) {
+        const unlockRef = window.fbSDK.ref(dbInstance, `unlocks/${todayKey}`);
+        window.fbSDK.set(unlockRef, true).catch(err => {
+            console.error("Firebase unlock sync error:", err);
+        });
+    }
+
+    closeUnlockModal();
+    initSessionTimer();
+}
 
         // Date formatter for Russian concise format (e.g., "24 окт.")
         function formatDate(timestamp) {
@@ -4931,34 +4978,7 @@ rowDiv.innerHTML = `
             if (descEl) descEl.innerText = 'Сессия ещё идёт. Введите пароль для принудительного открытия формы отчёта:';
         };
 
-        const _origVerifyUnlockPassword = verifyUnlockPassword;
-        verifyUnlockPassword = function() {
-            if (unlockModalPurpose === 'reset_reports') {
-                const inputEl = document.getElementById('unlock-password-input');
-                const val = inputEl ? inputEl.value : '';
-                if (val === SESSION_UNLOCK_PASSWORD) {
-                    executeReportsReset();
-                    closeUnlockModal();
-                } else {
-                    alert('Неверный пароль!');
-                    if (inputEl) inputEl.value = '';
-                }
-                return;
-            }
-            if (unlockModalPurpose === 'edit_codex_rule') {
-                const inputEl = document.getElementById('unlock-password-input');
-                const val = inputEl ? inputEl.value : '';
-                if (val === SESSION_UNLOCK_PASSWORD) {
-                    closeUnlockModal();
-                    startRuleInlineEdit();
-                } else {
-                    alert('Неверный пароль!');
-                    if (inputEl) inputEl.value = '';
-                }
-                return;
-            }
-            _origVerifyUnlockPassword();
-        }; 
+    
 
         // =====================================================================
         // КАЛЕНДАРЬ PNL И СИСТЕМНОСТИ ЗА МЕСЯЦ (ДВА АККАУНТА)
