@@ -504,7 +504,40 @@ header.is-scrolled h1 {
         line-height: 1.35;
     }
 }
-    
+
+        @keyframes shakeError {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(7px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+}
+
+.password-modal-shake {
+    animation: shakeError 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.password-input-error {
+    border-color: rgba(239, 68, 68, 0.85) !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18) !important;
+    background: rgba(127, 29, 29, 0.16) !important;
+}
+
+.password-error-msg {
+    min-height: 20px;
+    margin-top: 8px;
+    font-size: 12.5px;
+    line-height: 1.35;
+    color: #f87171;
+    opacity: 0;
+    transform: translateY(-3px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.password-error-msg.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
     </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -956,6 +989,7 @@ header.is-scrolled h1 {
             </div>
             <div>
                 <input type="password" id="unlock-password-input" placeholder="Введите пароль..." onkeydown="if(event.key==='Enter'){event.preventDefault();verifyUnlockPassword();}" class="w-full bg-brand-dark border border-brand-border rounded-xl p-3 text-white text-xs focus:border-amber-400 outline-none text-center">
+            <div id="codexPasswordError" class="password-error-msg" role="alert" aria-live="polite"></div>
             </div>
             <div class="flex items-center space-x-3 pt-2">
                 <button onclick="closeUnlockModal()" class="w-1/2 bg-brand-card hover:bg-gray-800 text-gray-300 py-3 sm:py-2.5 rounded-xl border border-brand-border text-xs transition">
@@ -5935,6 +5969,55 @@ function normalizeRuleHtml(rawHtml) {
         .trim();
 
     return html;
+}
+        const EXPECTED_PASSWORD = '1888';
+
+function showPasswordError(modalEl, inputEl, errorEl, message = 'Неверный пароль — попробуйте ещё раз') {
+    if (!inputEl || !errorEl) return;
+
+    errorEl.textContent = message;
+    errorEl.classList.add('visible');
+    inputEl.classList.add('password-input-error');
+    inputEl.select();
+    inputEl.focus();
+
+    if (modalEl) {
+        modalEl.classList.remove('password-modal-shake');
+        void modalEl.offsetWidth; // перезапуск анимации при повторной ошибке
+        modalEl.classList.add('password-modal-shake');
+    }
+}
+
+function clearPasswordError(inputEl, errorEl) {
+    if (inputEl) inputEl.classList.remove('password-input-error');
+    if (errorEl) {
+        errorEl.classList.remove('visible');
+        errorEl.textContent = '';
+    }
+}
+
+// Пример подключения к форме / кнопке «Разблокировать»
+const modalEl = document.getElementById('codexPasswordModal');
+const inputEl = document.getElementById('codexPasswordInput');
+const errorEl = document.getElementById('codexPasswordError');
+
+inputEl?.addEventListener('input', () => {
+    clearPasswordError(inputEl, errorEl);
+});
+
+function handleUnlockSubmit(event) {
+    if (event) event.preventDefault();
+    const value = (inputEl?.value || '').trim();
+
+    if (value !== EXPECTED_PASSWORD) {
+        showPasswordError(modalEl, inputEl, errorEl);
+        return false;
+    }
+
+    clearPasswordError(inputEl, errorEl);
+    if (inputEl) inputEl.value = '';
+    // дальше — штатное открытие редактирования Кодекса
+    return true;
 }
     </script>
     
