@@ -1221,7 +1221,20 @@ main {
         transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Круглое жёлтое пятно, изначально расположенное по центру снизу */
+.plus-gold-btn {
+    position: relative;
+    overflow: hidden;
+    --spot-x: 50%;
+    --spot-y: 85%;
+
+    border: 1px solid rgba(231, 179, 75, 0.42);
+    box-shadow:
+        0 6px 22px -6px rgba(231, 179, 75, 0.22),
+        inset 0 0 18px rgba(231, 179, 75, 0.08);
+    filter: brightness(1.04);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .plus-gold-btn::before {
     content: "";
     position: absolute;
@@ -1229,16 +1242,10 @@ main {
     border-radius: inherit;
     pointer-events: none;
     z-index: 0;
-    opacity: 0.85;
-    background: radial-gradient(
-        circle 85px at var(--spot-x) var(--spot-y),
-        rgba(255, 224, 130, 0.28) 0%,
-        rgba(231, 179, 75, 0.14) 52%,
-        transparent 78%
-    );
+    opacity: 0.9;
+    background: radial-gradient( circle 85px at var(--spot-x) var(--spot-y), rgb(255 224 130 / 26%) 0%, rgb(231 179 75 / 15%) 52%, #00000000 78% );
 }
 
-/* Сам знак «+» или иконка внутри кнопки */
 .plus-gold-btn > * {
     position: relative;
     z-index: 1;
@@ -1246,15 +1253,6 @@ main {
     text-shadow: 0 0 14px rgba(243, 186, 47, 0.32);
 }
 
-/* При наведении ничего лишнего не меняется — только более быстрый отклик координат */
-.plus-gold-btn:hover {
-    transition:
-        --spot-x 0.14s cubic-bezier(0.22, 1, 0.36, 1),
-        --spot-y 0.14s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Лёгкий отклик при клике */
 .plus-gold-btn:active {
     transform: scale(0.965);
 }
@@ -7186,23 +7184,89 @@ const outerH = rect.height + 48;
     document.addEventListener('pointercancel', releasePress);
 })();
 
-        document.querySelectorAll('.plus-gold-btn').forEach((btn) => {
-    btn.addEventListener('pointermove', (e) => {
-        const rect = btn.getBoundingClientRect();
-        const x = ((e.clientX - rect.left) / rect.width) * 100;
-        const y = ((e.clientY - rect.top) / rect.height) * 100;
+      document.querySelectorAll('.plus-gold-btn').forEach((btn) => {
+    let isHovered = false;
 
-        btn.style.setProperty('--spot-x', `${x.toFixed(1)}%`);
-        btn.style.setProperty('--spot-y', `${y.toFixed(1)}%`);
+    // Текущие координаты пятна в процентах (0..100)
+    let curX = 50;
+    let curY = 80;
+
+    // Целевые координаты
+    let targetX = 50;
+    let targetY = 80;
+
+    // Параметры медленного кругового дрейфа с лёгкими притормаживаниями
+    let angle = Math.random() * Math.PI * 2;
+    let speedFactor = 1;
+    let pauseTimer = 0;
+
+    btn.addEventListener('pointerenter', (e) => {
+        isHovered = true;
+        const rect = btn.getBoundingClientRect();
+        targetX = ((e.clientX - rect.left) / rect.width) * 100;
+        targetY = ((e.clientY - rect.top) / rect.height) * 100;
     });
 
-    const resetSpot = () => {
-        btn.style.setProperty('--spot-x', '50%');
-        btn.style.setProperty('--spot-y', '100%');
+    btn.addEventListener('pointermove', (e) => {
+        if (!isHovered) return;
+        const rect = btn.getBoundingClientRect();
+        targetX = ((e.clientX - rect.left) / rect.width) * 100;
+        targetY = ((e.clientY - rect.top) / rect.height) * 100;
+    });
+
+    const leaveHandler = () => {
+        isHovered = false;
     };
 
-    btn.addEventListener('pointerleave', resetSpot);
-    btn.addEventListener('pointercancel', resetSpot);
+    btn.addEventListener('pointerleave', leaveHandler);
+    btn.addEventListener('pointercancel', leaveHandler);
+
+    let lastTime = performance.now();
+
+    function tick(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        if (!isHovered) {
+            // Иногда делаем короткую мягкую «заминку», чтобы движение было живым, а не механическим
+            if (pauseTimer > 0) {
+                pauseTimer -= dt;
+                speedFactor = Math.max(0.12, speedFactor - dt * 2.5);
+            } else {
+                speedFactor = Math.min(1, speedFactor + dt * 1.4);
+                // Базовая угловая скорость + лёгкая модуляция для "хаотичности" орбиты
+                const angularSpeed = (0.55 + 0.25 * Math.sin(now * 0.0011)) * speedFactor;
+                angle += angularSpeed * dt;
+
+                if (Math.random() < dt * 0.35) {
+                    pauseTimer = 0.35 + Math.random() * 0.55;
+                }
+            }
+
+            // Вытянутый круг (эллипс) по кнопке с лёгким смещением
+            const radiusX = 24 + 4 * Math.cos(now * 0.0007);
+            const radiusY = 18 + 3 * Math.sin(now * 0.0009);
+            const centerX = 50 + 5 * Math.sin(now * 0.0005);
+            const centerY = 56 + 6 * Math.cos(now * 0.0006);
+
+            targetX = centerX + Math.cos(angle) * radiusX;
+            targetY = centerY + Math.sin(angle) * radiusY;
+        }
+
+        // Плавная интерполяция: при наведении — быстрее к курсору, в покое — плавно по кругу
+        const followRate = isHovered ? 14 : 4.5;
+        const lerp = 1 - Math.exp(-followRate * dt);
+
+        curX += (targetX - curX) * lerp;
+        curY += (targetY - curY) * lerp;
+
+        btn.style.setProperty('--spot-x', `${curX.toFixed(2)}%`);
+        btn.style.setProperty('--spot-y', `${curY.toFixed(2)}%`);
+
+        requestAnimationFrame(tick);
+    }
+
+    requestAnimationFrame(tick);
 });
     </script>
     
