@@ -992,8 +992,7 @@ main {
     transform: rotate(5deg) scale(1.06);
   }
 }
-
-        h1, h2, h3, h4, h5, h6 {
+        h1, h2, h3, h4, h5, h6, .font-heading {
     font-family: 'Sora', 'Inter', sans-serif;
 }
 
@@ -2430,7 +2429,9 @@ const DB_NODE_NAME = 'reports_vladimir';
                 // Главный список
                 if (titleEl) {
                     titleEl.innerText = `Кодекс Дисциплины и Регламент AMD`;
-                    titleEl.className = "truncate block w-full";
+                    titleEl.className = isOverflowing
+    ? "font-heading block animate-marquee"
+    : "font-heading block truncate";
                 }
                  
 
@@ -2469,7 +2470,7 @@ const DB_NODE_NAME = 'reports_vladimir';
                     if (rule.title.length > 25) {
                         titleEl.className = "block animate-marquee";
                     } else {
-                        titleEl.className = "block truncate";
+                        titleEl.className = "block truncate font-heading";
                     }
                 }
 
@@ -3726,7 +3727,7 @@ const avatarLetterClass = isPrimary ? 'gold-title-glint' : 'blue-avatar-letter';
 </div>
                         <div class="min-w-0">
                             <div class="font-bold text-white text-sm leading-tight truncate">${name}</div>
-                            <div class="text-[10px] font-semibold tracking-[0.12em] text-white/40 uppercase mt-0.5">${roleLabel}</div>
+                            <div class="text-[10px] uppercase font-mono-code tracking-[0.17em] label-mono mb-2 text-white/45">${roleLabel}</div>
                         </div>
                     </div>
 
