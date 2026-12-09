@@ -1182,10 +1182,6 @@ main {
     transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
 }
 
-.blue-avatar-letter {
-  color: var(--theme-gold);
-    text-shadow: 0 0 8px rgba(96, 165, 250, 0.35);
-}
         .blue-avatar-glint {
     border-color: rgba(110, 151, 247, 0.45);
     background-color: rgba(59, 130, 246, 0.14);
@@ -3700,7 +3696,7 @@ function verifyUnlockPassword() {
         const filledSteps = Math.max(0, Math.min(6, runningSteps));
         const percent = Math.round((filledSteps / 6) * 100);
 
-        const avatarFrameClass = isPrimary ? 'gold-frame-glint' : 'blue-avatar-glint';
+        const avatarFrameClass = isPrimary ? 'gold-avatar-glint' : 'blue-avatar-glint';
 const avatarLetterClass = isPrimary ? 'gold-title-glint' : 'blue-avatar-letter';
 
         const counterColor = isPrimary ? 'digit-gold-gradient' : 'gold-text';
