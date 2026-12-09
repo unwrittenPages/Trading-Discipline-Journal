@@ -170,6 +170,7 @@
 }
 
         /* === 1. CSS для плавной дымки, перелива текста и упругого нажатия === */
+/* === Плавная дымка, перелив текста и упругое нажатие === */
 .gold-hover-color,
 .gold-halo-cursor {
     position: relative;
@@ -181,64 +182,49 @@
     --hover-opacity: 0;
     --press-glow: 0;
     transition:
-        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 0.35s ease,
-        box-shadow 0.35s ease,
-        background-color 0.35s ease;
-    will-change: transform;
+        transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Мягкая золотая дымка за курсором */
+/* Мягкая золотая дымка */
 .gold-hover-color::before,
 .gold-halo-cursor::before {
     content: "";
     position: absolute;
-    inset: -24px;
+    inset: -20px;
     border-radius: inherit;
     pointer-events: none;
-    z-index: -1;
-    opacity: var(--hactive);
-    transition: opacity 0.25s ease;
-    filter: blur(18px);
+    z-index: 0;
+    opacity: calc(var(--hover-opacity) * 0.85 + var(--press-glow) * 0.25);
+    transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    filter: blur(16px);
     background: radial-gradient(
-        circle 82px at var(--hx) var(--hy),
-        rgba(255, 224, 130, 0.24) 0%,
-        rgba(231, 179, 75, 0.10) 52%,
-        transparent 78%
+        circle 78px at var(--hx) var(--hy),
+        rgba(255, 224, 130, 0.26) 0%,
+        rgba(231, 179, 75, 0.11) 54%,
+        transparent 80%
     );
 }
-
- .btn-new-report--amber-pill {
-      color: transparent;
-    background-clip: text;
-    background-image: linear-gradient( 115deg, #d8a038 0%, #f5d78e 48%, #d8a038 100% );
-  font-weight: 600 !important;
-     border-color: rgba(92, 73, 35, 0.6) !important;
-}
-
-
-
-.btn-new-report--amber-pill:active {
-  transform: scale(0.97) !important;
-  background-color: rgba(245, 158, 11, 0.28) !important;
-}
-
 
 .gold-hover-color > *,
 .gold-halo-cursor > * {
     position: relative;
     z-index: 1;
     transition:
-        color 0.35s ease,
-        text-shadow 0.35s ease,
-        filter 0.35s ease;
+        color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        text-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Перелив текста и иконки при наведении */
+/* Наведение (только на устройствах с курсором) */
 @media (hover: hover) {
     .gold-hover-color:hover,
     .gold-halo-cursor:hover {
         --hover-opacity: 1;
+        filter: brightness(1.04);
         border-color: rgba(231, 179, 75, 0.42);
         box-shadow:
             0 6px 22px -6px rgba(231, 179, 75, 0.22),
@@ -248,28 +234,25 @@
     .gold-hover-color:hover > *,
     .gold-halo-cursor:hover > * {
         color: #f8dfa0;
-        text-shadow: 0 0 14px rgba(243, 186, 47, 0.35);
+        text-shadow: 0 0 14px rgba(243, 186, 47, 0.32);
     }
 }
 
-        .labal1 {
-            background-image: linear-gradient( 135deg, #ebb75024 0%, #ffc63b08 55%, #9f7e328a 100% );
-        }
-
-        .labal2 {
-background-image: linear-gradient( 135deg, #4b6be71c 0%, #3b82f600 55%, rgb(59 130 246 / 0.5) 100% );
-        }
-/* Упругая анимация нажатия */
+/* Упругое нажатие */
 .gold-hover-color:active,
 .gold-halo-cursor:active,
 .gold-hover-color.is-pressing,
 .gold-halo-cursor.is-pressing {
     --press-glow: 1;
-    transform: scale(0.955);
-    transition-duration: 0.12s;
+    transform: scale(0.965);
+    filter: brightness(1.06);
+    transition:
+        transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     box-shadow:
-        0 2px 10px -2px rgba(231, 179, 75, 0.28),
-        inset 0 0 24px rgba(243, 186, 47, 0.22);
+        0 3px 12px -2px rgba(231, 179, 75, 0.25),
+        inset 0 0 20px rgba(243, 186, 47, 0.18);
 }
 
 .gold-hover-color:active > *,
@@ -277,38 +260,19 @@ background-image: linear-gradient( 135deg, #4b6be71c 0%, #3b82f600 55%, rgb(59 1
 .gold-hover-color.is-pressing > *,
 .gold-halo-cursor.is-pressing > * {
     color: #fff3cf;
-    text-shadow: 0 0 18px rgba(255, 218, 121, 0.55);
+    text-shadow: 0 0 16px rgba(255, 218, 121, 0.45);
+    transition:
+        color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        text-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.gold-hover-color:hover {
-    filter: brightness(1.06);
-}
-        .gold-halo-cursor {
-    position: relative;
-    --hx: 50%;
-    --hy: 50%;
-    --hactive: 0;
+.labal1 {
+    background-image: linear-gradient(135deg, #ebb75024 0%, #ffc63b08 55%, #9f7e328a 100%);
 }
 
-/* Мягкая дымка снаружи рамки — без обрезки по краям */
-.gold-halo-cursor::before {
-    content: "";
-    position: absolute;
-    inset: -18px;
-    border-radius: inherit;
-    pointer-events: none;
-    z-index: -1;
-    opacity: var(--hactive);
-    transition: opacity 0.25s ease;
-    filter: blur(14px);
-    background: radial-gradient(
-        circle 70px at var(--hx) var(--hy),
-        rgba(255, 224, 130, 0.34) 0%,
-        rgba(231, 179, 75, 0.14) 50%,
-        transparent 75%
-    );
+.labal2 {
+    background-image: linear-gradient(135deg, #4b6be71c 0%, #3b82f600 55%, rgb(59 130 246 / 0.5) 100%);
 }
-
         .gold-title-glint,
 .gold-title-glint > i,
 .gold-title-glint > span {
