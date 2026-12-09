@@ -1225,6 +1225,39 @@ main {
 .plus-gold-btn:active {
     transform: scale(0.965);
 }
+
+        @media (max-width: 640px) {
+    .plus-gold-btn {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 0.3rem;
+        padding: 0.42rem 0.6rem !important;
+        font-size: 11px !important;
+        line-height: 1.1 !important;
+        white-space: nowrap !important;
+        flex-shrink: 0;
+    }
+
+    .plus-gold-btn > i {
+        margin-right: 0 !important;
+        font-size: 10px;
+    }
+
+    header .max-w-5xl {
+        gap: 0.4rem;
+    }
+
+    header .max-w-5xl > div:last-child {
+        gap: 0.35rem !important;
+        flex-shrink: 0;
+    }
+
+    #user-select-btn {
+        padding: 0.38rem 0.5rem !important;
+        font-size: 11px !important;
+    }
+}
     </style>
 </head>
 <body class="min-h-screen pb-16">
