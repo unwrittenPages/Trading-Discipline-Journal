@@ -1256,6 +1256,44 @@ main {
         line-height: 1 !important;
     }
 }
+
+        @media (max-width: 639px) {
+    html, body {
+        overflow-x: hidden;
+        max-width: 100vw;
+    }
+
+    header .max-w-5xl {
+        gap: 6px;
+    }
+
+    header .max-w-5xl > div:first-child {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    header .max-w-5xl > div:last-child {
+        gap: 6px !important;
+        flex-shrink: 0;
+    }
+
+    header .max-w-5xl > div:last-child > :not([hidden]) ~ :not([hidden]) {
+        margin-left: 0 !important;
+    }
+
+    #user-select-btn {
+        padding: 0.35rem 0.5rem !important;
+        font-size: 11px !important;
+    }
+
+    .plus-gold-btn {
+        width: 32px !important;
+        height: 32px !important;
+        min-width: 32px !important;
+        padding: 0 !important;
+        border-radius: 8px !important;
+    }
+}
     </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -1316,12 +1354,13 @@ main {
                     <i id="sync-plug-icon" class="fa-solid fa-plug  gold-title-glint"></i>
                 </button>
 
-                <!-- New Report Quick Button -->
-               <button onclick="openNewReportWizard()"
-        class="px-3.5 py-1.5 rounded-lg  plus-gold-btn text-xs border font-medium tracking-tight">
-    <i class="fa-solid fa-plus mr-1.5"></i>
-    <span>Новый Отчёт</span>
+                <button onclick="openNewReportWizard()"
+        title="Новый Отчёт"
+        class="plus-gold-btn w-8 h-8 sm:w-auto sm:h-auto sm:px-3.5 sm:py-1.5 rounded-lg border font-medium tracking-tight flex items-center justify-center shrink-0">
+    <i class="fa-solid fa-plus text-xs sm:mr-1.5"></i>
+    <span class="hidden sm:inline text-xs">Новый Отчёт</span>
 </button>
+
             </div>
         </div>
     </header>
