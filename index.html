@@ -209,22 +209,13 @@
 }
 
  .btn-new-report--amber-pill {
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.12s ease !important;
-     display: inline-flex !important;
-  align-items: center !important;
-  padding: 6px 14px !important;
-  font-size: 12px !important;
+      color: transparent;
+    background-clip: text;
+    background-image: linear-gradient( 115deg, #d8a038 0%, #f5d78e 48%, #d8a038 100% );
   font-weight: 600 !important;
 }
 
-.btn-new-report--amber-pill:hover {
-  box-shadow: 0 0 16px rgba(251, 191, 36, 0.18) !important;
-}
+
 
 .btn-new-report--amber-pill:active {
   transform: scale(0.97) !important;
@@ -1085,7 +1076,7 @@ main {
         .gold-frame-glint {
     position: relative;
     border-color: rgba(231, 179, 75, 0.42);
-    background-color: #242119;
+    background-color: #0d0c09;
     background-image: linear-gradient(
         125deg,
         rgba(231, 179, 75, 0.16) 0%,
@@ -1154,9 +1145,10 @@ main {
     line-height: 1.25;
 }
 
-#mw-month-badge {
-    background-color: rgba(36, 33, 25, 0.9) !important;
-    color: #e4b654 !important;
+#mw-month-badge { 
+    color: transparent;
+    background-clip: text;
+    background-image: linear-gradient( 115deg, #d8a038 0%, #f5d78e 48%, #d8a038 100% );
     border-color: rgba(92, 73, 35, 0.6) !important;
 }
 
@@ -1262,7 +1254,7 @@ main {
 
                 <!-- New Report Quick Button -->
                <button onclick="openNewReportWizard()"
-        class="btn-new-report--amber-pill px-3.5 py-1.5 rounded-lg text-xs gold-frame-glint gold-halo-cursor border text-[#f2c45a] font-medium tracking-tight">
+        class="btn-new-report--amber-pill px-3.5 py-1.5 rounded-lg text-xs gold-frame-glint border text-[#f2c45a] font-medium tracking-tight">
     <i class="fa-solid fa-plus mr-1.5"></i>
     <span>Новый Отчёт</span>
 </button>
