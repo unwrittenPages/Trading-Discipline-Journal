@@ -208,6 +208,35 @@
     );
 }
 
+ .btn-new-report--amber-pill {
+  color: #fcd34d !important;
+  background-color: rgba(245, 158, 11, 0.1) !important;
+  border: 1px solid rgba(251, 191, 36, 0.35) !important;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.12s ease !important;
+     display: inline-flex !important;
+  align-items: center !important;
+  padding: 6px 14px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+
+.btn-new-report--amber-pill:hover {
+  color: #fde68a !important;
+  background-color: rgba(245, 158, 11, 0.2) !important;
+  border-color: rgba(251, 191, 36, 0.7) !important;
+  box-shadow: 0 0 16px rgba(251, 191, 36, 0.18) !important;
+}
+
+.btn-new-report--amber-pill:active {
+  transform: scale(0.97) !important;
+  background-color: rgba(245, 158, 11, 0.28) !important;
+}
+
 /* Тонкий световой контур по краю в точке курсора */
 .gold-hover-color::after,
 .gold-halo-cursor::after {
@@ -1239,7 +1268,7 @@ main {
 
                 <!-- New Report Quick Button -->
                <button onclick="openNewReportWizard()"
-        class="gold-halo-cursor gold-hover-color text-xs bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 px-3 py-1.5 rounded-lg border border-amber-500/30 font-medium transition hidden sm:inline-flex items-center">
+        class="btn-new-report--amber-pill">
     <i class="fa-solid fa-plus mr-1.5"></i>
     <span>Новый Отчёт</span>
 </button>
