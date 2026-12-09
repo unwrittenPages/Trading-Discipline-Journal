@@ -276,6 +276,13 @@
     }
 }
 
+        .labal1 {
+            background-image: linear-gradient( 135deg, #ebb75024 0%, #ffc63b08 55%, #9f7e328a 100% );
+        }
+
+        .labal2 {
+background-image: linear-gradient( 135deg, #4b6be71c 0%, #3b82f600 55%, rgb(59 130 246 / 0.5) 100% );
+        }
 /* Упругая анимация нажатия */
 .gold-hover-color:active,
 .gold-halo-cursor:active,
@@ -3709,8 +3716,8 @@ const avatarLetterClass = isPrimary ? 'gold-avatar-letter' : 'blue-avatar-letter
 
         let pillText = 'Рынок тебя ждет';
         let pillClasses = isPrimary
-            ? 'bg-amber-500/10 gold-text border-amber-500/30 badge-shine'
-  : 'bg-blue-500/15 text-blue-300 border-blue-500/35 badge-shine badge-shine--blue';
+            ? 'bg-amber-500/10 gold-text border-amber-500/30 badge-shine labal1'
+  : 'bg-blue-500/15 text-blue-300 border-blue-500/35 badge-shine badge-shine--blue labal2';
 
         if (filledSteps === 0) {
             pillText = violationCount > 0 ? 'Откат из-за ошибки' : 'Рынок тебя ждет';
@@ -3779,15 +3786,7 @@ const avatarLetterClass = isPrimary ? 'gold-avatar-letter' : 'blue-avatar-letter
                 </div>
 
                 <div>
-                    <span class="px-2.5 py-1 text-[11px] font-medium rounded-full inline-flex items-center gap-1.5 border whitespace-nowrap border-white/10 ${pillClasses}" style="
-    
-    background-image: linear-gradient(
-        135deg,
-        rgba(231, 179, 75, 0.11) 0%,
-        rgba(255, 232, 163, 0.02) 55%,
-        rgba(200, 145, 43, 0.09) 100%
-    );
-">
+                    <span class="px-2.5 py-1 text-[11px] font-medium rounded-full inline-flex items-center gap-1.5 border whitespace-nowrap border-white/10 ${pillClasses}">
                         ${pillText}
                     </span>
                 </div>
