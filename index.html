@@ -1246,7 +1246,6 @@ main {
 
     /* Если плюсик написан обычным символом "+" внутри кнопки или span */
     .plus-gold-btn > span {
-        
         content: "";
     }
 }
@@ -1285,7 +1284,7 @@ main {
             <div class="flex items-center space-x-2 sm:space-x-3">
                 <!-- User Selector Button -->
                 <div class="relative">
-                    <button onclick="toggleUserSelector()" id="user-select-btn" class="text-xs bg-brand-card hover:bg-gray-800 text-gray-200 px-2.5 sm:px-3 py-1.5 rounded-lg border border-brand-border flex items-center space-x-1.5 sm:space-x-2 transition">
+                    <button onclick="toggleUserSelector()" id="user-select-btn" class="text-xs bg-brand-card hover:bg-gray-800 h-8 text-gray-200 px-2.5 sm:px-3 py-1.5 rounded-lg border border-brand-border flex items-center space-x-1.5 sm:space-x-2 transition">
                         <i class="fa-solid fa-user-gear  gold-title-glint"></i>
                         <span id="current-user-name">Vladimir</span>
                         <i class="fa-solid fa-chevron-down text-[9px] text-white/40"></i>
@@ -1314,7 +1313,7 @@ main {
                <button onclick="openNewReportWizard()"
         class="px-3.5 py-1.5 h-9 rounded-xl plus-gold-btn text-xs border font-medium tracking-tight">
     <i class="fa-solid fa-plus mr-1.5"></i>
-    <span>Новый Отчёт</span>
+    <span class="hidden sm:inline">Новый Отчёт</span>
 </button>
             </div>
         </div>
