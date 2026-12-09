@@ -6954,6 +6954,24 @@ function openNewReportWizard() {
     }
 }
 
+        requestAnimationFrame(() => {
+    // Укажите селектор вашей шапки (например, 'header', '.navbar' или '#header')
+    const header = document.querySelector('header');
+    const headerHeight = header ? header.offsetHeight : 0;
+    const extraOffset = 30; // обязательный отступ снизу от шапки
+
+    const rect = wizard.getBoundingClientRect();
+    const absoluteTop = rect.top + window.scrollY;
+    const targetY = Math.max(0, absoluteTop - headerHeight - extraOffset);
+
+    if (typeof lenis !== 'undefined' && lenis !== null) {
+        lenis.scrollTo(targetY, { immediate: false });
+    } else {
+        window.scrollTo({ top: targetY, behavior: 'smooth' });
+    }
+});
+
+
 
       (function initHoverTextColor() {
     const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
