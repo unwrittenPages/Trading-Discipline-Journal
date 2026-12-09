@@ -1187,51 +1187,16 @@ main {
 }
 
 
-
-        /* Позволяет браузеру плавно анимировать координаты жёлтого пятна */
-@property --spot-x {
-    syntax: "<length-percentage>";
-    inherits: false;
-    initial-value: 50%;
-}
-
-@property --spot-y {
-    syntax: "<length-percentage>";
-    inherits: false;
-    initial-value: 100%;
-}
-
 .plus-gold-btn {
     position: relative;
     overflow: hidden;
     --spot-x: 50%;
-    --spot-y: 100%;
-
-    /* Изначальное состояние: те же границы, тень и свечение, что и при hover */
-    border: 1px solid rgba(231, 179, 75, 0.42);
-    box-shadow:
-        0 6px 22px -6px rgba(231, 179, 75, 0.22),
-        inset 0 0 18px rgba(231, 179, 75, 0.08);
-    filter: brightness(1.04);
-
-    /* Плавный возврат пятна в центр снизу, когда курсор уходит */
-    transition:
-        --spot-x 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        --spot-y 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.plus-gold-btn {
-    position: relative;
-    overflow: hidden;
-    --spot-x: 50%;
-    --spot-y: 85%;
+    --spot-y: 50%;
 
     border: 1px solid rgba(231, 179, 75, 0.42);
     box-shadow:
         0 6px 22px -6px rgba(231, 179, 75, 0.22),
         inset 0 0 18px rgba(231, 179, 75, 0.08);
-    filter: brightness(1.04);
     transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1242,8 +1207,12 @@ main {
     border-radius: inherit;
     pointer-events: none;
     z-index: 0;
-    opacity: 0.9;
-    background: radial-gradient( circle 85px at var(--spot-x) var(--spot-y), rgb(255 224 130 / 26%) 0%, rgb(231 179 75 / 15%) 52%, #00000000 78% );
+    background: radial-gradient(
+        circle 85px at var(--spot-x) var(--spot-y),
+        rgba(255, 224, 130, 0.34) 0%,
+        rgba(231, 179, 75, 0.16) 48%,
+        transparent 75%
+    );
 }
 
 .plus-gold-btn > * {
