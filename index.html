@@ -2222,22 +2222,30 @@ main {
             <div id="mw-detail-img-wrap" class="rounded-xl overflow-hidden border border-brand-border bg-black/50 p-1.5 hidden">
                 <img id="mw-detail-img" src="" onclick="openLightbox(this.src)" class="w-full max-h-64 object-contain rounded-lg cursor-zoom-in">
             </div>
+<div class="p-3.5 rounded-xl bg-brand-dark/60 border border-brand-border/60 text-xs space-y-2">
+                <div class="flex items-center justify-between">
+                    <div class="text-[10px] uppercase font-bold text-amber-400 tracking-wider">Комментарий к сделке / дню</div>
+                    <button type="button" id="mw-detail-edit-comment-btn" title="Редактировать комментарий" class="text-gray-400 hover:text-amber-400 transition p-1 rounded-lg hover:bg-white/5">
+                        <i class="fa-solid fa-pen text-[11px]"></i>
+                    </button>
+                </div>
 
-            <div class="p-3.5 rounded-xl bg-brand-dark/60 border border-brand-border/60 text-xs space-y-1">
-                <div class="text-[10px] uppercase font-bold text-amber-400 tracking-wider">Комментарий к сделке / дню</div>
-                <p id="mw-detail-comment" class="text-gray-200 leading-relaxed"></p>
-            </div>
+                <!-- Режим просмотра -->
+                <p id="mw-detail-comment" class="text-gray-200 leading-relaxed whitespace-pre-wrap"></p>
 
-            <div class="flex items-center justify-between pt-2">
-                <button type="button" id="mw-detail-clear-btn" class="text-xs text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 px-3.5 py-2 rounded-xl border border-rose-500/25 transition">
-                    <i class="fa-solid fa-rotate-left mr-1"></i> Очистить ячейку
-                </button>
-                <button type="button" onclick="closeMwCellModal()" class="bg-amber-500 hover:bg-amber-400 text-black font-bold px-5 py-2 rounded-xl text-xs transition">
-                    Закрыть
-                </button>
+                <!-- Режим редактирования (скрыт по умолчанию) -->
+                <div id="mw-detail-comment-editor" class="hidden space-y-2 pt-1">
+                    <textarea id="mw-detail-comment-input" rows="3" placeholder="Напишите комментарий к сделке или дню..." class="w-full bg-brand-dark border border-brand-border rounded-xl p-2.5 text-white text-xs leading-relaxed focus:border-amber-400 outline-none resize-none"></textarea>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" id="mw-detail-comment-cancel" class="px-3 py-1.5 rounded-lg bg-brand-card hover:bg-gray-800 text-gray-300 text-[11px] border border-brand-border transition">
+                            Отмена
+                        </button>
+                        <button type="button" id="mw-detail-comment-save" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-[11px] transition shadow-md">
+                            Сохранить
+                        </button>
+                    </div>
+                </div>
             </div>
-        </div>
-    </div>
 
     <!-- Плавающее полное название этапа только для мобильных экранов -->
     <div id="mobile-rule-title-popover" class="is-hidden" role="tooltip"></div>
@@ -5349,13 +5357,13 @@ function getOutcomeMeta(outcome, subOutcome) {
     return { label: 'Стоп', icon: 'fa-solid fa-arrow-trend-down', color: 'text-rose-400' };
 }
 
-       function openMwCellModal(isoDate, dayTitle) {
-    const store = loadMwStore();
-    const entry = store.entriesByUser[currentUser]?.[isoDate];
-    if (!entry) return;
+    function openMwCellModal(isoDate, dayTitle) {
+            const store = loadMwStore();
+            const entry = store.entriesByUser[currentUser]?.[isoDate];
+            if (!entry) return;
 
-    const statusMeta = getStatusMeta(entry.systemStatus);
-    const outcomeMeta = getOutcomeMeta(entry.outcome, entry.subOutcome);
+            const statusMeta = getStatusMeta(entry.systemStatus);
+            const outcomeMeta = getOutcomeMeta(entry.outcome, entry.subOutcome);
 
             document.getElementById('mw-detail-title').innerText = `${dayTitle} — ${entry.author}`;
             document.getElementById('mw-detail-meta').innerText = `Дата: ${entry.isoDate}`;
@@ -5377,7 +5385,48 @@ function getOutcomeMeta(outcome, subOutcome) {
                 imgWrap.classList.add('hidden');
             }
 
-            document.getElementById('mw-detail-comment').innerText = entry.comment || 'Комментарий не добавлен.';
+            const commentViewEl = document.getElementById('mw-detail-comment');
+            const editBtn = document.getElementById('mw-detail-edit-comment-btn');
+            const editorWrap = document.getElementById('mw-detail-comment-editor');
+            const commentInput = document.getElementById('mw-detail-comment-input');
+            const cancelBtn = document.getElementById('mw-detail-comment-cancel');
+            const saveBtn = document.getElementById('mw-detail-comment-save');
+
+            // Сбрасываем состояние в режим просмотра при каждом открытии
+            commentViewEl.innerText = entry.comment || 'Комментарий не добавлен.';
+            commentViewEl.classList.remove('hidden');
+            editorWrap.classList.add('hidden');
+            editBtn.classList.remove('hidden');
+
+            editBtn.onclick = () => {
+                const latestStore = loadMwStore();
+                const latestEntry = latestStore.entriesByUser[currentUser]?.[isoDate];
+                commentInput.value = latestEntry?.comment || '';
+                commentViewEl.classList.add('hidden');
+                editBtn.classList.add('hidden');
+                editorWrap.classList.remove('hidden');
+                commentInput.focus();
+            };
+
+            cancelBtn.onclick = () => {
+                editorWrap.classList.add('hidden');
+                commentViewEl.classList.remove('hidden');
+                editBtn.classList.remove('hidden');
+            };
+
+            saveBtn.onclick = () => {
+                const newComment = commentInput.value.trim();
+                const updatedStore = loadMwStore();
+                if (updatedStore.entriesByUser[currentUser]?.[isoDate]) {
+                    updatedStore.entriesByUser[currentUser][isoDate].comment = newComment;
+                    saveMwStore(updatedStore);
+                    renderMonthlyWeeklyTracker();
+                }
+                commentViewEl.innerText = newComment || 'Комментарий не добавлен.';
+                editorWrap.classList.add('hidden');
+                commentViewEl.classList.remove('hidden');
+                editBtn.classList.remove('hidden');
+            };
 
             const clearBtn = document.getElementById('mw-detail-clear-btn');
             clearBtn.onclick = () => {
