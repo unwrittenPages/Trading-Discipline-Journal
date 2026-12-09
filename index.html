@@ -1225,6 +1225,30 @@ main {
 .plus-gold-btn:active {
     transform: scale(0.965);
 }
+        @media (max-width: 640px) {
+    .plus-gold-btn {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 36px !important;
+        height: 36px !important;
+        min-width: 36px !important;
+        padding: 0 !important;
+        flex-shrink: 0;
+    }
+
+    .plus-gold-btn > i {
+        margin: 0 !important;
+        font-size: 16px !important;
+        line-height: 1 !important;
+    }
+
+    /* Если плюсик написан обычным символом "+" внутри кнопки или span */
+    .plus-gold-btn > span {
+        
+        content: "";
+    }
+}
     </style>
 </head>
 <body class="min-h-screen pb-16">
