@@ -193,18 +193,19 @@
 .gold-halo-cursor::before {
     content: "";
     position: absolute;
-    inset: -1px;
+    inset: -24px;
     border-radius: inherit;
     pointer-events: none;
-    z-index: 0;
-    opacity: var(--hover-opacity);
+    z-index: -1;
+    opacity: var(--hactive);
+    transition: opacity 0.25s ease;
+    filter: blur(18px);
     background: radial-gradient(
-        130px circle at var(--hx) var(--hy),
-        rgba(243, 186, 47, calc(0.26 + var(--press-glow) * 0.22)) 0%,
-        rgba(231, 179, 75, calc(0.11 + var(--press-glow) * 0.1)) 42%,
-        rgba(231, 179, 75, 0) 76%
+        circle 82px at var(--hx) var(--hy),
+        rgba(255, 224, 130, 0.24) 0%,
+        rgba(231, 179, 75, 0.10) 52%,
+        transparent 78%
     );
-    transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Тонкий световой контур по краю в точке курсора */
@@ -2425,14 +2426,17 @@ const DB_NODE_NAME = 'reports_vladimir';
             container.style.fontSize = `${ruleFontSizeLevel}px`;
             container.innerHTML = '';
 
-            if (activeRuleIndex === null) {
-                // Главный список
-                if (titleEl) {
-                    titleEl.innerText = `Кодекс Дисциплины и Регламент AMD`;
-                    titleEl.className = isOverflowing
-    ? "font-heading block animate-marquee"
-    : "font-heading block truncate";
-                }
+           if (activeRuleIndex === null) {
+    // Главный список
+    if (titleEl) {
+        const mainTitle = 'Кодекс Дисциплины и Регламент AMD';
+        titleEl.innerText = mainTitle;
+        const isTitleOverflowing = mainTitle.length > 28;
+        titleEl.className = isTitleOverflowing
+            ? "font-heading block animate-marquee"
+            : "font-heading block truncate";
+    }
+}
                  
 
                 if (topBtn && topIcon) {
@@ -6920,7 +6924,7 @@ function openNewReportWizard() {
         (function initOuterHaloCursor() {
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
-    const PAD = 24; // зона реакции в пикселях за пределами рамки
+    const PAD = 28; // зона реакции в пикселях за пределами рамки
 
     document.addEventListener('pointermove', (e) => {
         document.querySelectorAll('.gold-halo-cursor').forEach((el) => {
@@ -6938,11 +6942,11 @@ function openNewReportWizard() {
                 return;
             }
 
-            // Координаты внутри расширенной области [-18px .. +18px]
-            const outerLeft = rect.left - 18;
-            const outerTop = rect.top - 18;
-            const outerW = rect.width + 36;
-            const outerH = rect.height + 36;
+            // Координаты внутри расширенной области [-24px .. +24px]
+const outerLeft = rect.left - 24;
+const outerTop = rect.top - 24;
+const outerW = rect.width + 48;
+const outerH = rect.height + 48;
 
             const x = Math.max(0, Math.min(100, ((e.clientX - outerLeft) / outerW) * 100));
             const y = Math.max(0, Math.min(100, ((e.clientY - outerTop) / outerH) * 100));
