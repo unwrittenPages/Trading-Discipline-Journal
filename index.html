@@ -7184,89 +7184,92 @@ const outerH = rect.height + 48;
     document.addEventListener('pointercancel', releasePress);
 })();
 
-      document.querySelectorAll('.plus-gold-btn').forEach((btn) => {
-    let isHovered = false;
+    document.querySelectorAll('.plus-gold-btn').forEach((btn) => {
+    let hovered = false;
 
-    // Текущие координаты пятна в процентах (0..100)
-    let curX = 50;
-    let curY = 80;
-
-    // Целевые координаты
+    // Текущие и целевые координаты центра пятна (в %)
+    let x = 50;
+    let y = 50;
     let targetX = 50;
-    let targetY = 80;
+    let targetY = 50;
 
-    // Параметры медленного кругового дрейфа с лёгкими притормаживаниями
+    // Параметры движения по кругу и пауз
     let angle = Math.random() * Math.PI * 2;
-    let speedFactor = 1;
-    let pauseTimer = 0;
+    let isPaused = false;
+    let stateTimer = 1.2 + Math.random() * 1.5;
+    const radiusX = 24;
+    const radiusY = 24;
+    const angularSpeed = 1.1; // радиан в секунду
+
+    function setFromPointer(e) {
+        const rect = btn.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const px = ((e.clientX - rect.left) / rect.width) * 100;
+        const py = ((e.clientY - rect.top) / rect.height) * 100;
+        targetX = Math.max(0, Math.min(100, px));
+        targetY = Math.max(0, Math.min(100, py));
+    }
 
     btn.addEventListener('pointerenter', (e) => {
-        isHovered = true;
-        const rect = btn.getBoundingClientRect();
-        targetX = ((e.clientX - rect.left) / rect.width) * 100;
-        targetY = ((e.clientY - rect.top) / rect.height) * 100;
+        hovered = true;
+        setFromPointer(e);
     });
 
     btn.addEventListener('pointermove', (e) => {
-        if (!isHovered) return;
-        const rect = btn.getBoundingClientRect();
-        targetX = ((e.clientX - rect.left) / rect.width) * 100;
-        targetY = ((e.clientY - rect.top) / rect.height) * 100;
+        if (!hovered) return;
+        setFromPointer(e);
     });
 
-    const leaveHandler = () => {
-        isHovered = false;
+    const resetHover = () => {
+        hovered = false;
+        // Продолжаем круговую траекторию от текущей точки
+        const dx = Math.max(-1, Math.min(1, (x - 50) / radiusX));
+        const dy = Math.max(-1, Math.min(1, (y - 50) / radiusY));
+        angle = Math.atan2(dy, dx);
+        isPaused = false;
+        stateTimer = 1.0 + Math.random() * 1.4;
     };
 
-    btn.addEventListener('pointerleave', leaveHandler);
-    btn.addEventListener('pointercancel', leaveHandler);
+    btn.addEventListener('pointerleave', resetHover);
+    btn.addEventListener('pointercancel', resetHover);
 
     let lastTime = performance.now();
 
-    function tick(now) {
+    function animate(now) {
         const dt = Math.min((now - lastTime) / 1000, 0.05);
         lastTime = now;
 
-        if (!isHovered) {
-            // Иногда делаем короткую мягкую «заминку», чтобы движение было живым, а не механическим
-            if (pauseTimer > 0) {
-                pauseTimer -= dt;
-                speedFactor = Math.max(0.12, speedFactor - dt * 2.5);
-            } else {
-                speedFactor = Math.min(1, speedFactor + dt * 1.4);
-                // Базовая угловая скорость + лёгкая модуляция для "хаотичности" орбиты
-                const angularSpeed = (0.55 + 0.25 * Math.sin(now * 0.0011)) * speedFactor;
-                angle += angularSpeed * dt;
-
-                if (Math.random() < dt * 0.35) {
-                    pauseTimer = 0.35 + Math.random() * 0.55;
-                }
+        if (!hovered) {
+            stateTimer -= dt;
+            if (stateTimer <= 0) {
+                isPaused = !isPaused;
+                // Длительность движения или остановки
+                stateTimer = isPaused
+                    ? 0.45 + Math.random() * 0.85
+                    : 1.1 + Math.random() * 1.8;
             }
 
-            // Вытянутый круг (эллипс) по кнопке с лёгким смещением
-            const radiusX = 24 + 4 * Math.cos(now * 0.0007);
-            const radiusY = 18 + 3 * Math.sin(now * 0.0009);
-            const centerX = 50 + 5 * Math.sin(now * 0.0005);
-            const centerY = 56 + 6 * Math.cos(now * 0.0006);
+            if (!isPaused) {
+                angle += angularSpeed * dt;
+            }
 
-            targetX = centerX + Math.cos(angle) * radiusX;
-            targetY = centerY + Math.sin(angle) * radiusY;
+            targetX = 50 + Math.cos(angle) * radiusX;
+            targetY = 50 + Math.sin(angle) * radiusY;
         }
 
-        // Плавная интерполяция: при наведении — быстрее к курсору, в покое — плавно по кругу
-        const followRate = isHovered ? 14 : 4.5;
-        const lerp = 1 - Math.exp(-followRate * dt);
+        const speed = hovered ? 18 : 6;
+        const factor = 1 - Math.exp(-speed * dt);
 
-        curX += (targetX - curX) * lerp;
-        curY += (targetY - curY) * lerp;
+        x += (targetX - x) * factor;
+        y += (targetY - y) * factor;
 
-        btn.style.setProperty('--spot-x', `${curX.toFixed(2)}%`);
-        btn.style.setProperty('--spot-y', `${curY.toFixed(2)}%`);
+        btn.style.setProperty('--spot-x', `${x.toFixed(2)}%`);
+        btn.style.setProperty('--spot-y', `${y.toFixed(2)}%`);
 
-        requestAnimationFrame(tick);
+        requestAnimationFrame(animate);
     }
 
-    requestAnimationFrame(tick);
+    requestAnimationFrame(animate);
 });
     </script>
     
