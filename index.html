@@ -141,8 +141,79 @@
             transition: all 0.4s ease-in-out;
         }
 
-        .gold-text {
+       .gold-text {
+    position: relative;
+    display: inline-block;
     color: #e7b34b;
+    --glint-x: 50%;
+    --glint-y: 50%;
+    --glint-active: 0;
+}
+
+/* Основной слой с мягким белым бликом поверх золота */
+.gold-text::after {
+    content: attr(data-glint-text);
+    position: absolute;
+    inset: 0;
+    color: transparent;
+    pointer-events: none;
+    user-select: none;
+    -webkit-background-clip: text;
+    background-clip: text;
+    background-image: radial-gradient(
+        circle 42px at var(--glint-x) var(--glint-y),
+        rgba(255, 255, 255, 0.42) 0%,
+        rgba(255, 255, 255, 0.14) 45%,
+        transparent 75%
+    );
+    opacity: calc(0.28 + var(--glint-active) * 0.72);
+    transition: opacity 0.25s ease;
+}
+
+/* Еле заметный фоновый дрейф блика, когда нет наведения */
+@media (hover: hover) {
+    .gold-text:not(:hover)::after {
+        animation: gold-glint-idle 9s ease-in-out infinite alternate;
+    }
+}
+
+/* На тач-устройствах — только лёгкий неспешный блик, без следования за касанием */
+@media (hover: none) {
+    .gold-text::after {
+        background-image: linear-gradient(
+            115deg,
+            transparent 35%,
+            rgba(255, 255, 255, 0.22) 50%,
+            transparent 65%
+        );
+        background-size: 220% 100%;
+        opacity: 0.45;
+        animation: gold-glint-mobile 10s ease-in-out infinite;
+    }
+}
+
+@keyframes gold-glint-idle {
+    0% {
+        --glint-x: 15%;
+        --glint-y: 35%;
+    }
+    50% {
+        --glint-x: 85%;
+        --glint-y: 65%;
+    }
+    100% {
+        --glint-x: 30%;
+        --glint-y: 75%;
+    }
+}
+
+@keyframes gold-glint-mobile {
+    0%, 70% {
+        background-position: 140% 0;
+    }
+    92%, 100% {
+        background-position: -40% 0;
+    }
 }
 
         /* Мобильная адаптация */
@@ -6580,6 +6651,67 @@ function openNewReportWizard() {
             }
         });
     }}
+
+        (function initGoldenTextGlint() {
+    const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    function prepareGlintElements(root = document) {
+        root.querySelectorAll('.gold-text').forEach((el) => {
+            const isIcon = el.matches('i, svg') || Boolean(el.querySelector('svg'));
+            if (!isIcon && !el.hasAttribute('data-glint-text')) {
+                const text = (el.textContent || '').trim();
+                if (text) {
+                    el.setAttribute('data-glint-text', text);
+                }
+            }
+        });
+    }
+
+    prepareGlintElements();
+
+    // На случай динамического рендера карточек через JS
+    const observer = new MutationObserver((mutations) => {
+        for (const m of mutations) {
+            m.addedNodes.forEach((node) => {
+                if (node.nodeType === 1) {
+                    if (node.classList?.contains('gold-text')) {
+                        prepareGlintElements(node.parentElement || document);
+                    } else if (node.querySelectorAll) {
+                        prepareGlintElements(node);
+                    }
+                }
+            });
+        }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    if (!isFinePointer) return;
+
+    document.addEventListener('pointermove', (e) => {
+        const target = e.target.closest('.gold-text');
+        if (!target) return;
+
+        const rect = target.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+
+        target.style.setProperty('--glint-x', `${Math.max(0, Math.min(100, x)).toFixed(1)}%`);
+        target.style.setProperty('--glint-y', `${Math.max(0, Math.min(100, y)).toFixed(1)}%`);
+        target.style.setProperty('--glint-active', '1');
+    }, { passive: true });
+
+    document.addEventListener('pointerout', (e) => {
+        const target = e.target.closest('.gold-text');
+        if (!target) return;
+        if (!e.relatedTarget || !target.contains(e.relatedTarget)) {
+            target.style.setProperty('--glint-active', '0');
+            target.style.removeProperty('--glint-x');
+            target.style.removeProperty('--glint-y');
+        }
+    }, { passive: true });
+})();
 
     </script>
     
