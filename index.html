@@ -169,6 +169,118 @@
     transition: filter 0.2s ease;
 }
 
+        /* === 1. CSS для плавной дымки, перелива текста и упругого нажатия === */
+.gold-hover-color,
+.gold-halo-cursor {
+    position: relative;
+    overflow: hidden;
+    --mx: 50%;
+    --my: 50%;
+    --hx: 50%;
+    --hy: 50%;
+    --hover-opacity: 0;
+    --press-glow: 0;
+    transition:
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.35s ease,
+        box-shadow 0.35s ease,
+        background-color 0.35s ease;
+    will-change: transform;
+}
+
+/* Мягкая золотая дымка за курсором */
+.gold-hover-color::before,
+.gold-halo-cursor::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+    opacity: var(--hover-opacity);
+    background: radial-gradient(
+        130px circle at var(--hx) var(--hy),
+        rgba(243, 186, 47, calc(0.26 + var(--press-glow) * 0.22)) 0%,
+        rgba(231, 179, 75, calc(0.11 + var(--press-glow) * 0.1)) 42%,
+        rgba(231, 179, 75, 0) 76%
+    );
+    transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Тонкий световой контур по краю в точке курсора */
+.gold-hover-color::after,
+.gold-halo-cursor::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    z-index: 0;
+    opacity: var(--hover-opacity);
+    background: radial-gradient(
+        105px circle at var(--hx) var(--hy),
+        rgba(255, 224, 140, 0.75) 0%,
+        rgba(231, 179, 75, 0.25) 48%,
+        transparent 75%
+    );
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gold-hover-color > *,
+.gold-halo-cursor > * {
+    position: relative;
+    z-index: 1;
+    transition:
+        color 0.35s ease,
+        text-shadow 0.35s ease,
+        filter 0.35s ease;
+}
+
+/* Перелив текста и иконки при наведении */
+@media (hover: hover) {
+    .gold-hover-color:hover,
+    .gold-halo-cursor:hover {
+        --hover-opacity: 1;
+        border-color: rgba(231, 179, 75, 0.42);
+        box-shadow:
+            0 6px 22px -6px rgba(231, 179, 75, 0.22),
+            inset 0 0 18px rgba(231, 179, 75, 0.08);
+    }
+
+    .gold-hover-color:hover > *,
+    .gold-halo-cursor:hover > * {
+        color: #f8dfa0;
+        text-shadow: 0 0 14px rgba(243, 186, 47, 0.35);
+    }
+}
+
+/* Упругая анимация нажатия */
+.gold-hover-color:active,
+.gold-halo-cursor:active,
+.gold-hover-color.is-pressing,
+.gold-halo-cursor.is-pressing {
+    --press-glow: 1;
+    transform: scale(0.955);
+    transition-duration: 0.12s;
+    box-shadow:
+        0 2px 10px -2px rgba(231, 179, 75, 0.28),
+        inset 0 0 24px rgba(243, 186, 47, 0.22);
+}
+
+.gold-hover-color:active > *,
+.gold-halo-cursor:active > *,
+.gold-hover-color.is-pressing > *,
+.gold-halo-cursor.is-pressing > * {
+    color: #fff3cf;
+    text-shadow: 0 0 18px rgba(255, 218, 121, 0.55);
+}
+
 .gold-hover-color:hover {
     filter: brightness(1.06);
 }
@@ -6839,6 +6951,105 @@ function openNewReportWizard() {
             el.style.setProperty('--hactive', '1');
         });
     }, { passive: true });
+})();
+
+        // === 2. JS с инерцией (lerp) за курсором и поддержкой клика/тача ===
+(() => {
+    const SELECTOR = '.gold-hover-color, .gold-halo-cursor';
+    const tracked = new WeakMap();
+
+    function initElement(el) {
+        if (tracked.has(el)) return tracked.get(el);
+        const state = {
+            targetX: el.offsetWidth * 0.5,
+            targetY: el.offsetHeight * 0.5,
+            currentX: el.offsetWidth * 0.5,
+            currentY: el.offsetHeight * 0.5,
+            rafId: null,
+            active: false
+        };
+        tracked.set(el, state);
+        return state;
+    }
+
+    function animate(el, state) {
+        const ease = 0.14; // Плавность дотягивания дымки за курсором
+        state.currentX += (state.targetX - state.currentX) * ease;
+        state.currentY += (state.targetY - state.currentY) * ease;
+
+        const x = `${state.currentX.toFixed(2)}px`;
+        const y = `${state.currentY.toFixed(2)}px`;
+
+        el.style.setProperty('--mx', x);
+        el.style.setProperty('--my', y);
+        el.style.setProperty('--hx', x);
+        el.style.setProperty('--hy', y);
+
+        const dist = Math.hypot(state.targetX - state.currentX, state.targetY - state.currentY);
+        if (state.active || dist > 0.25) {
+            state.rafId = requestAnimationFrame(() => animate(el, state));
+        } else {
+            state.rafId = null;
+        }
+    }
+
+    function updateCoords(el, clientX, clientY, immediate = false) {
+        const rect = el.getBoundingClientRect();
+        const state = initElement(el);
+        state.targetX = clientX - rect.left;
+        state.targetY = clientY - rect.top;
+
+        if (immediate) {
+            state.currentX = state.targetX;
+            state.currentY = state.targetY;
+        }
+        if (!state.rafId) {
+            state.rafId = requestAnimationFrame(() => animate(el, state));
+        }
+    }
+
+    document.addEventListener('pointerenter', (e) => {
+        const el = e.target.closest?.(SELECTOR);
+        if (!el) return;
+        const state = initElement(el);
+        state.active = true;
+        updateCoords(el, e.clientX, e.clientY, true);
+    }, true);
+
+    document.addEventListener('pointermove', (e) => {
+        const el = e.target.closest?.(SELECTOR);
+        if (!el) return;
+        const state = initElement(el);
+        state.active = true;
+        updateCoords(el, e.clientX, e.clientY, false);
+    }, { passive: true });
+
+    document.addEventListener('pointerleave', (e) => {
+        const el = e.target.closest?.(SELECTOR);
+        if (!el) return;
+        const state = initElement(el);
+        state.active = false;
+    }, true);
+
+    document.addEventListener('pointerdown', (e) => {
+        const el = e.target.closest?.(SELECTOR);
+        if (!el) return;
+        updateCoords(el, e.clientX, e.clientY, true);
+        el.style.setProperty('--hover-opacity', '1');
+        el.classList.add('is-pressing');
+    });
+
+    const releasePress = () => {
+        document.querySelectorAll(`${SELECTOR}.is-pressing`).forEach((el) => {
+            el.classList.remove('is-pressing');
+            if (!el.matches(':hover')) {
+                el.style.removeProperty('--hover-opacity');
+            }
+        });
+    };
+
+    document.addEventListener('pointerup', releasePress);
+    document.addEventListener('pointercancel', releasePress);
 })();
     </script>
     
