@@ -6794,6 +6794,7 @@ function enableRuleInlineEdit() {
     }
 }
 
+
 // Сбрасываем временный режим при закрытии модалки пароля
 const _origCloseUnlockModalForCodex = closeUnlockModal;
 closeUnlockModal = function() {
@@ -6962,23 +6963,6 @@ async function saveRuleListInlineEdit() {
 }
 
 
-function enableRuleInlineEdit() {
-    if (activeRuleIndex === null || isRuleEditing) return;
-
-    unlockModalPurpose = 'edit_codex_rule';
-    const modal = document.getElementById('unlock-modal');
-    const titleEl = modal?.querySelector('h3');
-    const descEl = modal?.querySelector('p');
-    const inputEl = document.getElementById('unlock-password-input');
-
-    if (titleEl) titleEl.innerText = 'Редактирование Кодекса';
-    if (descEl) descEl.innerText = 'Регламент защищён от случайных правок. Введите пароль для изменения текста этапа:';
-    if (inputEl) {
-        inputEl.value = '';
-        modal?.classList.remove('hidden');
-        setTimeout(() => inputEl.focus(), 40);
-    }
-}
 
 function startRuleInlineEdit() {
     if (activeRuleIndex === null || isRuleEditing) return;
