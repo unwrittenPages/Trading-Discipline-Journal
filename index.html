@@ -3343,11 +3343,17 @@ function verifyUnlockPassword() {
         return;
     }
 
-    if (unlockModalPurpose === 'edit_codex_rule') {
+        if (unlockModalPurpose === 'edit_codex_rule') {
+        const targetMode = unlockTargetMode;
         closeUnlockModal();
-        startRuleInlineEdit();
+        if (targetMode === 'list') {
+            startRuleListInlineEdit();
+        } else {
+            startRuleInlineEdit();
+        }
         return;
     }
+
 
     const now = new Date();
     const todayKey = `session_unlocked_${now.getFullYear()}_${now.getMonth()}_${now.getDate()}`;
@@ -6724,6 +6730,7 @@ function bindCodexRulesFirebase() {
 const _origRenderRulesModalList = renderRulesModalList;
 renderRulesModalList = function() {
     isRuleEditing = false;
+    isRuleListEditing = false;
     _origRenderRulesModalList();
 
     const editBtn = document.getElementById('edit-rule-btn');
@@ -6731,28 +6738,229 @@ renderRulesModalList = function() {
     const topBtn = document.getElementById('rule-modal-top-btn');
     const topIcon = document.getElementById('rule-modal-top-icon');
 
+    if (editBtn) {
+        editBtn.classList.remove('hidden');
+        editBtn.title = activeRuleIndex === null
+            ? 'Редактировать названия этапов и добавить новый этап'
+            : 'Редактировать текст этапа';
+    }
+
     if (activeRuleIndex === null) {
-        if (editBtn) editBtn.classList.add('hidden');
         if (backBtn) backBtn.classList.add('hidden');
-        if (topBtn) {
-            topBtn.onclick = toggleRuleModal;
-            topBtn.title = "Закрыть";
-        }
-        if (topIcon) {
-            topIcon.className = "fa-solid fa-xmark text-sm";
-        }
     } else {
-        if (editBtn) editBtn.classList.remove('hidden');
         if (backBtn) backBtn.classList.remove('hidden');
-        if (topBtn) {
-            topBtn.onclick = toggleRuleModal;
-            topBtn.title = "Закрыть";
-        }
-        if (topIcon) {
-            topIcon.className = "fa-solid fa-xmark text-sm";
-        }
+    }
+
+    if (topBtn) {
+        topBtn.onclick = toggleRuleModal;
+        topBtn.title = "Закрыть";
+    }
+    if (topIcon) {
+        topIcon.className = "fa-solid fa-xmark text-sm";
     }
 };
+
+        let isRuleListEditing = false;
+let unlockTargetMode = 'detail'; // 'list' | 'detail'
+let draftListRules = [];
+
+// Переопределяем/дополняем вход по карандашику
+function enableRuleInlineEdit() {
+    if (isRuleEditing || isRuleListEditing) return;
+
+    unlockModalPurpose = 'edit_codex_rule';
+    unlockTargetMode = (activeRuleIndex === null) ? 'list' : 'detail';
+
+    const modal = document.getElementById('unlock-modal');
+    const titleEl = modal?.querySelector('h3');
+    const descEl = modal?.querySelector('p');
+    const inputEl = document.getElementById('unlock-password-input');
+
+    if (titleEl) {
+        titleEl.innerText = unlockTargetMode === 'list'
+            ? 'Редактирование списка этапов'
+            : 'Редактирование Кодекса';
+    }
+    if (descEl) {
+        descEl.innerText = unlockTargetMode === 'list'
+            ? 'Введите пароль для изменения названий и добавления новых этапов:'
+            : 'Регламент защищён от случайных правок. Введите пароль для изменения текста этапа:';
+    }
+    if (inputEl) {
+        inputEl.value = '';
+        clearUnlockFieldError();
+        modal?.classList.remove('hidden');
+        setTimeout(() => inputEl.focus(), 40);
+    }
+}
+
+// Сбрасываем временный режим при закрытии модалки пароля
+const _origCloseUnlockModalForCodex = closeUnlockModal;
+closeUnlockModal = function() {
+    _origCloseUnlockModalForCodex();
+    unlockTargetMode = 'detail';
+};
+
+// Запуск редактирования общего списка этапов (названия + кнопка «+» для добавления новой строки)
+function startRuleListInlineEdit() {
+    if (isRuleListEditing) return;
+    isRuleListEditing = true;
+    draftListRules = rulesList.map(item => ({
+        title: item.title || '',
+        content: item.content || ''
+    }));
+    renderEditableRulesList();
+}
+
+function renderEditableRulesList() {
+    const container = document.getElementById('rule-modal-content-container');
+    const editBtn = document.getElementById('edit-rule-btn');
+    if (!container) return;
+
+    if (editBtn) editBtn.classList.add('hidden');
+    container.style.fontSize = `${ruleFontSizeLevel}px`;
+
+    const rowsHtml = draftListRules.map((rule, idx) => `
+        <div class="p-3.5 mx-2 sm:mx-3 rounded-xl bg-brand-dark/70 border border-amber-500/30 space-y-2.5">
+            <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center font-bold text-[11px] border border-amber-500/30 shrink-0">${idx}</span>
+                <input type="text"
+                       value="${escapeRuleAttr(rule.title)}"
+                       oninput="updateDraftRuleTitle(${idx}, this.value)"
+                       placeholder="Название этапа..."
+                       class="flex-1 bg-brand-card border border-brand-border focus:border-amber-400 rounded-lg px-3 py-1.5 text-white text-xs sm:text-sm font-semibold outline-none transition">
+            </div>
+            <textarea rows="2"
+                      oninput="updateDraftRuleContent(${idx}, this.value)"
+                      placeholder="Текст этапа (необязательно, можно заполнить позже)..."
+                      class="w-full bg-brand-card/80 border border-brand-border/80 focus:border-amber-400 rounded-lg px-3 py-1.5 text-gray-200 text-xs outline-none resize-y transition">${escapeRuleHtml(rule.content)}</textarea>
+        </div>
+    `).join('');
+
+    container.innerHTML = `
+        <div class="space-y-3 pb-2">
+            <div class="flex items-center justify-between px-3 py-2 mx-2 sm:mx-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200">
+                <span>Режим редактирования списка: меняйте названия или добавьте новый этап снизу</span>
+            </div>
+
+            <div class="space-y-2.5">
+                ${rowsHtml}
+            </div>
+
+            <!-- Кнопка «+» для создания новой строки / нового этапа снизу -->
+            <div class="px-2 sm:px-3 pt-1">
+                <button type="button"
+                        id="add-new-rule-step-btn"
+                        onclick="addNewRuleStepRow()"
+                        class="w-full py-3 rounded-xl border border-dashed border-amber-400/50 hover:border-amber-400 bg-amber-500/5 hover:bg-amber-500/15 text-amber-300 hover:text-amber-200 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Добавить новый этап</span>
+                </button>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5 pt-3 px-2 sm:px-3 border-t border-white/10">
+                <button type="button"
+                        onclick="cancelRuleListInlineEdit()"
+                        class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-semibold text-gray-300 hover:text-white transition-all active:scale-95">
+                    Отмена
+                </button>
+                <button type="button"
+                        id="save-rule-list-btn"
+                        onclick="saveRuleListInlineEdit()"
+                        class="gold-btn-glint px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-amber-500/20 transition-all active:scale-95 flex items-center gap-2">
+                    <i class="fa-solid fa-check text-xs relative z-10"></i>
+                    <span class="relative z-10">Сохранить список</span>
+                </button>
+            </div>
+        </div>
+    `;
+}
+
+function escapeRuleAttr(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
+function escapeRuleHtml(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
+function updateDraftRuleTitle(idx, val) {
+    if (draftListRules[idx]) draftListRules[idx].title = val;
+}
+
+function updateDraftRuleContent(idx, val) {
+    if (draftListRules[idx]) draftListRules[idx].content = val;
+}
+
+function addNewRuleStepRow() {
+    const nextNumber = draftListRules.length;
+    draftListRules.push({
+        title: `Этап ${nextNumber}: Новый пункт`,
+        content: ''
+    });
+    renderEditableRulesList();
+
+    const container = document.getElementById('rule-modal-content-container');
+    if (container) {
+        requestAnimationFrame(() => {
+            container.scrollTop = container.scrollHeight;
+        });
+    }
+}
+
+function cancelRuleListInlineEdit() {
+    isRuleListEditing = false;
+    draftListRules = [];
+    renderRulesModalList();
+}
+
+async function saveRuleListInlineEdit() {
+    const saveBtn = document.getElementById('save-rule-list-btn');
+    if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<span>Сохранение...</span>';
+    }
+
+    const sanitizedList = draftListRules
+        .map((item, i) => ({
+            title: (item.title || '').trim() || `Этап ${i}`,
+            content: (item.content || '').trim()
+        }));
+
+    rulesList.length = 0;
+    sanitizedList.forEach(item => rulesList.push(item));
+
+    const cachedMap = {};
+    rulesList.forEach((item, idx) => {
+        cachedMap[idx] = {
+            title: item.title,
+            content: item.content,
+            updatedAt: Date.now()
+        };
+    });
+    localStorage.setItem('amd_custom_rules_v1', JSON.stringify(cachedMap));
+
+    try {
+        if (isFirebaseConnected && dbInstance && window.fbSDK) {
+            const rulesRef = window.fbSDK.ref(dbInstance, `${DB_NODE_NAME}_codex_rules`);
+            await window.fbSDK.set(rulesRef, cachedMap);
+        }
+    } catch (err) {
+        console.error('Ошибка сохранения списка этапов в Firebase:', err);
+    }
+
+    isRuleListEditing = false;
+    draftListRules = [];
+    renderRulesModalList();
+}
+
 
 function enableRuleInlineEdit() {
     if (activeRuleIndex === null || isRuleEditing) return;
