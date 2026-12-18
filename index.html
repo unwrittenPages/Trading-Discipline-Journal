@@ -1858,6 +1858,25 @@ main {
         </div>
     </div>
 
+    <div id="pin-modal" class="fixed inset-0 bg-black/95 backdrop-blur-md z-[100] flex items-center justify-center p-4 hidden">
+    <div class="glass-panel max-w-sm w-full rounded-2xl p-6 border border-amber-500/30 text-center space-y-4 shadow-2xl">
+        <div class="mx-auto w-12 h-12 rounded-full bg-amber-500/10 text-amber-400 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-lock"></i>
+        </div>
+        <h3 class="font-bold text-white text-base">Вход в дневник</h3>
+        <div id="pin-chips" class="flex flex-wrap justify-center gap-2"></div>
+        <input type="password" inputmode="numeric" autocomplete="off" id="pin-input" placeholder="PIN-код..."
+               onkeydown="if(event.key==='Enter'){event.preventDefault();submitPin();}"
+               class="w-full bg-brand-dark border border-brand-border rounded-xl p-3 text-white text-xs focus:border-amber-400 outline-none text-center">
+        <div id="pin-error" class="text-rose-400 text-xs min-h-[1rem]" role="alert"></div>
+        <div class="flex items-center space-x-3 pt-1">
+            <button id="pin-cancel-btn" onclick="cancelPin()" class="w-1/2 bg-brand-card hover:bg-gray-800 text-gray-300 py-2.5 rounded-xl border border-brand-border text-xs transition">Отмена</button>
+            <button onclick="submitPin()" class="flex-1 bg-amber-500 hover:bg-amber-400 text-black font-bold py-2.5 rounded-xl text-xs transition">Войти</button>
+        </div>
+    </div>
+</div>
+
+    
     <!-- Custom Notice Modal for Out-of-Session / Weekends -->
     <div id="notice-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
         <div class="glass-panel max-w-sm w-full rounded-2xl p-6 border border-amber-500/30 text-center space-y-4 shadow-2xl">
@@ -2445,6 +2464,89 @@ main {
 const ALL_USERS = ['Vladimir', 'Max', 'Timur'];
 const PARTNER_CHOICES = ['Max', 'Timur'];
 
+        // ===== PIN-вход =====
+const PIN_SALT = 'amd-journal';
+const PIN_HASHES = {
+    Vladimir: '8f5eca64534d02cfb8dcc9f24bc3b30b2abbfd6418ea804201a50783aaa1b88b',
+    Max:   '0066449659d76948dfd34c83e9c6a78fbeb7164331b6ef10e108ac0fbe667fd9',
+    Timur: 'e5fb6a91fb4bf133bd2a788ec0978e96be752e76df489cabbca54b201017dc63'
+};
+
+async function hashPin(name, pin) {
+    const data = new TextEncoder().encode(`${PIN_SALT}|${name}|${pin}`);
+    const buf = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+// Чтобы получить хэш для себя: в консоли браузера ввести
+// hashPin('Vladimir', 'ТВОЙ_PIN').then(console.log)
+
+function getAuthMap() {
+    try { return JSON.parse(localStorage.getItem('journal_auth') || '{}'); } catch (e) { return {}; }
+}
+function isAuthorized(name) {
+    return !PIN_HASHES[name] || getAuthMap()[name] === PIN_HASHES[name];
+}
+
+let pinTarget = null;
+let pinLocked = false;
+
+function openPinModal(name, locked) {
+    pinTarget = name;
+    pinLocked = !!locked;
+    renderPinChips();
+    document.getElementById('pin-error').innerText = '';
+    const inp = document.getElementById('pin-input');
+    inp.value = '';
+    document.getElementById('pin-cancel-btn').classList.toggle('hidden', pinLocked);
+    const dd = document.getElementById('user-dropdown');
+    if (dd) dd.classList.add('hidden');
+    openModal('pin-modal');
+    setTimeout(() => inp.focus(), 50);
+}
+
+function renderPinChips() {
+    const box = document.getElementById('pin-chips');
+    box.innerHTML = ALL_USERS.map(u => `
+        <button onclick="selectPinTarget('${u}')" class="px-3 py-1.5 rounded-lg text-xs border transition ${u === pinTarget
+            ? 'bg-amber-500 text-black border-amber-500 font-bold'
+            : 'bg-brand-card text-gray-300 border-brand-border'}">${u}</button>`).join('');
+}
+
+function selectPinTarget(name) {
+    if (isAuthorized(name)) {
+        closeModal('pin-modal');
+        pinLocked = false;
+        switchUser(name);
+        return;
+    }
+    pinTarget = name;
+    renderPinChips();
+    document.getElementById('pin-error').innerText = '';
+    const inp = document.getElementById('pin-input');
+    inp.value = '';
+    inp.focus();
+}
+
+async function submitPin() {
+    const inp = document.getElementById('pin-input');
+    const hash = await hashPin(pinTarget, inp.value.trim());
+    if (hash !== PIN_HASHES[pinTarget]) {
+        document.getElementById('pin-error').innerText = 'Неверный PIN';
+        inp.value = '';
+        return;
+    }
+    const map = getAuthMap();
+    map[pinTarget] = hash;
+    localStorage.setItem('journal_auth', JSON.stringify(map));
+    closeModal('pin-modal');
+    pinLocked = false;
+    switchUser(pinTarget);
+}
+
+function cancelPin() {
+    if (!pinLocked) closeModal('pin-modal');
+}
+
 let currentUser = localStorage.getItem('trading_journal_user');
 if (!ALL_USERS.includes(currentUser)) currentUser = OWNER;
 
@@ -2941,6 +3043,7 @@ async function downloadCodexPDF(btnEl) {
         ];
 
        window.addEventListener('load', () => {
+           if (!isAuthorized(currentUser)) openPinModal(currentUser, true);
             updateUserUI();
             initRulesAndErrors();
             loadFirebaseConfig();
@@ -3437,6 +3540,7 @@ function verifyUnlockPassword() {
 
 function switchUser(name) {
     if (!ALL_USERS.includes(name)) return;
+    if (!isAuthorized(name)) { openPinModal(name, false); return; }
     currentUser = name;
     localStorage.setItem('trading_journal_user', name);
     updateUserUI();
@@ -3677,7 +3781,8 @@ function updateUserUI() {
                     closeDeleteModal();
                 });
             } else {
-                reportsHistory = reportsHistory.filter(item => item.id !== id);
+                reportsHistoryAll = reportsHistoryAll.filter(item => item.id !== id);
+                rebuildVisibleReports();
                 localStorage.setItem('local_trading_reports', JSON.stringify(reportsHistory));
                 renderReportsFeed();
                 closeDeleteModal();
@@ -4278,8 +4383,7 @@ const avatarLetterClass = isPrimary ? 'gold-avatar-letter' : 'blue-avatar-letter
                                     ${item.replies && item.replies.length > 0 ? item.replies.map((r, replyIdx) => {
                                         const isMe = r.author === currentUser;
                                         let displayName = r.author;
-                                        if (currentUser === 'Vladimir' && r.author === 'Max') displayName = 'Брат';
-                                        if (currentUser === 'Max' && r.author === 'Vladimir') displayName = 'Брат';
+                                        if (r.author !== currentUser) displayName = 'Брат';
 
                                         const likes = (r.reactions && r.reactions.likes) ? r.reactions.likes : [];
                                         const dislikes = (r.reactions && r.reactions.dislikes) ? r.reactions.dislikes : [];
@@ -4512,11 +4616,11 @@ const avatarLetterClass = isPrimary ? 'gold-avatar-letter' : 'blue-avatar-letter
 
             const localData = localStorage.getItem('local_trading_reports');
             if (localData) {
-                reportsHistory = JSON.parse(localData).map(item => ({ ...item, fbKey: null }));
-            } else {
-                reportsHistory = [];
-            }
-            renderReportsFeed();
+    reportsHistoryAll = JSON.parse(localData).map(item => ({ ...item, fbKey: null }));
+} else {
+    reportsHistoryAll = [];
+}
+rebuildVisibleReports();
         }
 
         function saveFirebaseConfig() {
@@ -6175,19 +6279,12 @@ rowDiv.innerHTML = `
                 store = {};
             }
             if (store.monthKey !== monthKey) {
-                store = {
-                    monthKey,
-                    daysByUser: {
-                        Vladimir: {},
-                        Max: {}
-                    }
-                };
-                localStorage.setItem(PNL_CAL_STORAGE_KEY, JSON.stringify(store));
-            }
-            if (!store.daysByUser) store.daysByUser = { Vladimir: {}, Max: {} };
-            if (!store.daysByUser.Vladimir) store.daysByUser.Vladimir = {};
-            if (!store.daysByUser.Max) store.daysByUser.Max = {};
-            return store;
+    store = { monthKey, daysByUser: {} };
+}
+if (!store.daysByUser) store.daysByUser = {};
+ALL_USERS.forEach(u => { if (!store.daysByUser[u]) store.daysByUser[u] = {}; });
+localStorage.setItem(PNL_CAL_STORAGE_KEY, JSON.stringify(store));
+return store;
         }
 
         function savePnlCalendarStore(store) {
@@ -6207,7 +6304,7 @@ rowDiv.innerHTML = `
             if (monthKey !== currentMonth) return;
 
             const dayNum = d.getDate();
-            const store = { monthKey, daysByUser: Object.fromEntries(ALL_USERS.map(u => [u, {}])) };
+            const store = loadPnlCalendarStore();
             store.daysByUser[author][dayNum] = {
                 day: dayNum,
                 compliance: compliance === 'clean' ? 'clean' : 'violation',
@@ -6250,8 +6347,7 @@ rowDiv.innerHTML = `
             const now = new Date();
             const curYear = now.getFullYear();
             const curMonth = now.getMonth();
-            if (!store.daysByUser) store.daysByUser = {};
-ALL_USERS.forEach(u => { if (!store.daysByUser[u]) store.daysByUser[u] = {}; });
+            const store = loadPnlCalendarStore();
             let changed = false;
 
             reportsHistory.forEach(rep => {
