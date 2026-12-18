@@ -6312,6 +6312,9 @@ return store;
                 comment: comment || '',
                 updatedAt: Date.now()
             };
+
+            if (store.daysByUser[author]._cleared) delete store.daysByUser[author]._cleared[dayNum];
+            
             savePnlCalendarStore(store);
             renderPnlCalendars();
         }
@@ -6354,7 +6357,7 @@ return store;
                 const d = new Date(rep.id);
                 if (d.getFullYear() === curYear && d.getMonth() === curMonth && store.daysByUser[rep.author]) {
                     const dayNum = d.getDate();
-                    if (!store.daysByUser[rep.author][dayNum]) {
+                    if (!store.daysByUser[rep.author][dayNum] && !store.daysByUser[rep.author]._cleared?.[dayNum]) {
                         store.daysByUser[rep.author][dayNum] = {
                             day: dayNum,
                             compliance: rep.compliance === 'clean' ? 'clean' : 'violation',
@@ -6462,21 +6465,27 @@ return store;
                 updatedAt: Date.now()
             };
 
+        if (store.daysByUser[currentUser]._cleared) delete store.daysByUser[currentUser]._cleared[pnlQuickEntryDay];
+
             savePnlCalendarStore(store);
             closePnlQuickEntryModal();
             renderPnlCalendars();
         }
 
         function clearPnlQuickEntry() {
-            if (!pnlQuickEntryDay) return;
-            const store = loadPnlCalendarStore();
-            if (store.daysByUser[currentUser]?.[pnlQuickEntryDay]) {
-                delete store.daysByUser[currentUser][pnlQuickEntryDay];
-                savePnlCalendarStore(store);
-            }
-            closePnlQuickEntryModal();
-            renderPnlCalendars();
-        }
+    if (!pnlQuickEntryDay) return;
+    const store = loadPnlCalendarStore();
+    const days = store.daysByUser[currentUser];
+    if (days) {
+        delete days[pnlQuickEntryDay];
+        // Метка «день очищен вручную»: синхронизация из отчётов его не вернёт
+        if (!days._cleared) days._cleared = {};
+        days._cleared[pnlQuickEntryDay] = Date.now();
+        savePnlCalendarStore(store);
+    }
+    closePnlQuickEntryModal();
+    renderPnlCalendars();
+}
 
         function renderPnlCalendars() {
             const grid = document.getElementById('pnl-calendars-grid');
