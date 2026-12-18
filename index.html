@@ -1385,6 +1385,23 @@ main {
                             <span>Max</span>
                             <i class="fa-solid fa-check  gold-title-glint text-xs hidden" id="check-max"></i>
                         </button>
+                        <button onclick="switchUser('Timur')" class="rounded-xl w-full text-left px-3 py-2 text-gray-200 hover:bg-brand-gold/10 gold-halo-cursor hover:gold-title-glint flex items-center justify-between">
+    <span>Timur</span>
+    <i class="fa-solid fa-check gold-title-glint text-xs hidden" id="check-timur"></i>
+</button>
+
+<!-- Выбор напарника справа: виден только Владимиру -->
+<div id="partner-selector" class="hidden border-t border-brand-border mt-1.5 pt-1.5">
+    <div class="px-3 h-8 py-1.5 text-[10px] uppercase font-bold text-white/40 tracking-wider">Напарник справа</div>
+    <button onclick="setPartner('Max')" class="rounded-xl w-full text-left px-3 py-2 text-gray-200 hover:bg-brand-gold/10 flex items-center justify-between">
+        <span>Max</span>
+        <i class="fa-solid fa-check text-blue-400 text-xs hidden" id="partner-check-max"></i>
+    </button>
+    <button onclick="setPartner('Timur')" class="rounded-xl w-full text-left px-3 py-2 text-gray-200 hover:bg-brand-gold/10 flex items-center justify-between">
+        <span>Timur</span>
+        <i class="fa-solid fa-check text-blue-400 text-xs hidden" id="partner-check-timur"></i>
+    </button>
+</div>
                     </div>
                 </div>
 
@@ -2112,7 +2129,7 @@ main {
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     <div class="p-3 rounded-xl bg-brand-card/60 border border-brand-border space-y-2">
                         <div class="font-bold text-white flex items-center justify-between">
-                            <span>Vladimir</span>
+                            <span id="bt-wk-name-left">Vladimir</span> 
                             <span id="vlad-weekend-count" class="text-amber-400">0 мес.</span>
                         </div>
                         <div class="w-full bg-brand-dark h-2 rounded-full overflow-hidden border border-brand-border">
@@ -2123,7 +2140,7 @@ main {
 
                     <div class="p-3 rounded-xl bg-brand-card/60 border border-brand-border space-y-2">
                         <div class="font-bold text-white flex items-center justify-between">
-                            <span>Max</span>
+                            <span id="bt-wk-name-right">Max</span> 
                             <span id="max-weekend-count" class="text-amber-400">0 мес.</span>
                         </div>
                         <div class="w-full bg-brand-dark h-2 rounded-full overflow-hidden border border-brand-border">
@@ -2160,7 +2177,7 @@ main {
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     <div class="p-3 rounded-xl bg-brand-card/60 border border-brand-border space-y-2">
                         <div class="font-bold text-white flex items-center justify-between">
-                            <span>Vladimir</span>
+                            <span id="bt-q-name-left">Vladimir</span>
                             <span id="vlad-backtest-count" class="text-amber-400">0 мес.</span>
                         </div>
                         <div class="w-full bg-brand-dark h-2 rounded-full overflow-hidden border border-brand-border">
@@ -2171,7 +2188,7 @@ main {
 
                     <div class="p-3 rounded-xl bg-brand-card/60 border border-brand-border space-y-2">
                         <div class="font-bold text-white flex items-center justify-between">
-                            <span>Max</span>
+                            <span id="bt-q-name-right">Max</span>
                             <span id="max-backtest-count" class="text-amber-400">0 мес.</span>
                         </div>
                         <div class="w-full bg-brand-dark h-2 rounded-full overflow-hidden border border-brand-border">
@@ -2424,7 +2441,29 @@ main {
     <!-- App Main Script -->
     <script>
         // State variables
-        let currentUser = localStorage.getItem('trading_journal_user') || 'Vladimir';
+        const OWNER = 'Vladimir';
+const ALL_USERS = ['Vladimir', 'Max', 'Timur'];
+const PARTNER_CHOICES = ['Max', 'Timur'];
+
+let currentUser = localStorage.getItem('trading_journal_user');
+if (!ALL_USERS.includes(currentUser)) currentUser = OWNER;
+
+let partnerUser = localStorage.getItem('trading_journal_partner');
+if (!PARTNER_CHOICES.includes(partnerUser)) partnerUser = 'Max';
+
+// Владимир видит выбранного напарника, Макс и Тимур видят только Владимира
+function getPartner() {
+    return currentUser === OWNER ? partnerUser : OWNER;
+}
+function getVisibleUsers() {
+    return [currentUser, getPartner()];
+}
+
+let reportsHistoryAll = [];
+function rebuildVisibleReports() {
+    const vis = getVisibleUsers();
+    reportsHistory = reportsHistoryAll.filter(r => vis.includes(r.author));
+}
         let currentStep = 1;
         let dbRef = null;
         let dbInstance = null;
@@ -2961,7 +3000,7 @@ async function downloadCodexPDF(btnEl) {
     const weekendPanel = document.getElementById('weekend-active-panel');
     const tradingPanel = document.getElementById('trading-active-panel');
 
-    const brotherName = currentUser === 'Vladimir' ? 'Max' : 'Vladimir';
+    const brotherName = getPartner();
 
     const getBrotherBadge = (sessionDateStr) => {
         const brotherReport = reportsHistory.find(item => {
@@ -3385,18 +3424,48 @@ function verifyUnlockPassword() {
             document.getElementById('user-dropdown').classList.toggle('hidden');
         }
 
-        function switchUser(name) {
-            currentUser = name;
-            localStorage.setItem('trading_journal_user', name);
-            updateUserUI();
-            document.getElementById('user-dropdown').classList.add('hidden');
-        }
+        function refreshAfterUserChange() {
+    rebuildVisibleReports();
+    if (typeof bindMwFirebaseListener === 'function') bindMwFirebaseListener();
+    if (typeof bindPnlCalendarFirebaseListener === 'function') bindPnlCalendarFirebaseListener();
+    if (typeof renderReportsFeed === 'function') renderReportsFeed();
+    if (typeof renderPnlCalendars === 'function') renderPnlCalendars();
+    if (typeof renderMonthlyWeeklyTracker === 'function') renderMonthlyWeeklyTracker();
+    if (typeof renderBacktestStats === 'function') renderBacktestStats();
+    if (typeof renderBacktestHistory === 'function') renderBacktestHistory();
+}
 
-        function updateUserUI() {
-            document.getElementById('current-user-name').innerText = currentUser;
-            document.getElementById('check-vladimir').classList.toggle('hidden', currentUser !== 'Vladimir');
-            document.getElementById('check-max').classList.toggle('hidden', currentUser !== 'Max');
-        }
+function switchUser(name) {
+    if (!ALL_USERS.includes(name)) return;
+    currentUser = name;
+    localStorage.setItem('trading_journal_user', name);
+    updateUserUI();
+    refreshAfterUserChange();
+    document.getElementById('user-dropdown').classList.add('hidden');
+}
+
+function setPartner(name) {
+    if (currentUser !== OWNER || !PARTNER_CHOICES.includes(name)) return;
+    partnerUser = name;
+    localStorage.setItem('trading_journal_partner', name);
+    updateUserUI();
+    refreshAfterUserChange();
+    document.getElementById('user-dropdown').classList.add('hidden');
+}
+
+function updateUserUI() {
+    document.getElementById('current-user-name').innerText = currentUser;
+    ALL_USERS.forEach(u => {
+        const el = document.getElementById('check-' + u.toLowerCase());
+        if (el) el.classList.toggle('hidden', currentUser !== u);
+    });
+    const ps = document.getElementById('partner-selector');
+    if (ps) ps.classList.toggle('hidden', currentUser !== OWNER);
+    PARTNER_CHOICES.forEach(u => {
+        const el = document.getElementById('partner-check-' + u.toLowerCase());
+        if (el) el.classList.toggle('hidden', partnerUser !== u);
+    });
+}
 
     
 
@@ -3895,10 +3964,8 @@ function verifyUnlockPassword() {
     const backtests = JSON.parse(localStorage.getItem('local_backtest_reports') || '[]');
     const weekendBacktests = backtests.filter(item => item.id >= weekStartTime);
 
-    let stats = {
-        'Vladimir': { reports: [], hasWeekend: false },
-        'Max': { reports: [], hasWeekend: false }
-    };
+    let stats = {};
+ALL_USERS.forEach(u => { stats[u] = { reports: [], hasWeekend: false }; });
 
     weekReports.forEach(item => {
         const author = item.author;
@@ -3907,7 +3974,7 @@ function verifyUnlockPassword() {
         }
     });
 
-    ['Vladimir', 'Max'].forEach(author => {
+   ALL_USERS.forEach(author => {
         const userBk = weekendBacktests.filter(i => i.author === author);
         const checklist = JSON.parse(localStorage.getItem(`weekend_checklist_${author}`) || '{}');
         const isChecklistDone = checklist['chk_1'] || checklist['chk_2'] || checklist['chk_3'];
@@ -3917,7 +3984,7 @@ function verifyUnlockPassword() {
         }
     });
 
-    const otherUser = currentUser === 'Vladimir' ? 'Max' : 'Vladimir';
+    const otherUser = getPartner();
     const orderedUsers = [currentUser, otherUser];
 
     const gridContainer = document.getElementById('monthly-stats-grid');
@@ -4403,18 +4470,14 @@ const avatarLetterClass = isPrimary ? 'gold-avatar-letter' : 'blue-avatar-letter
                 dbInstance = window.fbSDK.getDatabase(app);
                 dbRef = window.fbSDK.ref(dbInstance, DB_NODE_NAME);
 
-                window.fbSDK.onValue(dbRef, (snapshot) => {
-                    const data = snapshot.val();
-                    if (data) {
-                        reportsHistory = Object.entries(data).map(([key, val]) => ({
-                            ...val,
-                            fbKey: key
-                        })).sort((a, b) => b.id - a.id);
-                    } else {
-                        reportsHistory = [];
-                    }
-                    renderReportsFeed();
-                });
+               window.fbSDK.onValue(dbRef, (snapshot) => {
+    const data = snapshot.val();
+    reportsHistoryAll = data
+        ? Object.entries(data).map(([key, val]) => ({ ...val, fbKey: key })).sort((a, b) => b.id - a.id)
+        : [];
+    rebuildVisibleReports();   // в ленту попадают только я и мой напарник
+    renderReportsFeed();
+});
 
                 isFirebaseConnected = true;
                 updateMobilePlugStatus(true);
@@ -4677,8 +4740,14 @@ function closeWeekendModal() {
             // Статистика за текущие выходные
             const todayStr = formatDate(now.getTime());
             const weekendBacktests = backtests.filter(item => item.date === todayStr);
-            let vladWeekCount = weekendBacktests.filter(i => i.author === 'Vladimir').length;
-            let maxWeekCount = weekendBacktests.filter(i => i.author === 'Max').length;
+            const me = currentUser, partner = getPartner();
+document.getElementById('bt-wk-name-left').innerText = me;
+document.getElementById('bt-wk-name-right').innerText = partner;
+document.getElementById('bt-q-name-left').innerText = me;
+document.getElementById('bt-q-name-right').innerText = partner;
+
+let vladWeekCount = weekendBacktests.filter(i => i.author === me).length;
+let maxWeekCount  = weekendBacktests.filter(i => i.author === partner).length;
 
             document.getElementById('vlad-weekend-count').innerText = `${vladWeekCount} / 2 мес.`;
             document.getElementById('vlad-weekend-bar').style.width = `${Math.min(100, (vladWeekCount / 2) * 100)}%`;
@@ -4691,8 +4760,8 @@ function closeWeekendModal() {
                 return Math.floor(d.getMonth() / 3) === currentQuarter && d.getFullYear() === currentYear;
             });
 
-            let vladCount = quarterBacktests.filter(i => i.author === 'Vladimir').length;
-            let maxCount = quarterBacktests.filter(i => i.author === 'Max').length;
+            let vladCount = quarterBacktests.filter(i => i.author === me).length;
+let maxCount  = quarterBacktests.filter(i => i.author === partner).length;
             const maxQuarterTarget = 24;
 
             document.getElementById('vlad-backtest-count').innerText = `${vladCount} / ${maxQuarterTarget} мес.`;
@@ -4744,7 +4813,7 @@ function closeWeekendModal() {
             if (!grid) return;
             grid.innerHTML = '';
 
-            const otherUser = currentUser === 'Vladimir' ? 'Max' : 'Vladimir';
+            const otherUser = getPartner();
             const authors = [currentUser, otherUser];
 
             authors.forEach((author, index) => {
@@ -5108,8 +5177,7 @@ function closeWeekendModal() {
             
             // Очищаем локальное хранилище бэктестов и чекбоксов обоих пользователей
             localStorage.removeItem('local_backtest_reports');
-            localStorage.removeItem('weekend_checklist_Vladimir');
-            localStorage.removeItem('weekend_checklist_Max');
+            ALL_USERS.forEach(u => localStorage.removeItem(`weekend_checklist_${u}`));
 
             // Сбрасываем временные переменные картинок
             backtestImage1 = null;
@@ -5497,13 +5565,15 @@ function closeModal(modalId) {
                 `${DB_NODE_NAME}_mw/${monthKey}/${currentUser}`
             );
 
-            window.fbSDK.onValue(userBranchRef, (snapshot) => {
-                const remoteData = snapshot.val();
-                const store = loadMwStore();
-                store.entriesByUser[currentUser] = remoteData && typeof remoteData === 'object' ? remoteData : {};
-                localStorage.setItem(MW_STORAGE_KEY, JSON.stringify(store));
-                renderMonthlyWeeklyTracker();
-            });
+           const boundUser = currentUser;
+window.fbSDK.onValue(userBranchRef, (snapshot) => {
+    if (boundUser !== currentUser) return;   // слушатель прошлого пользователя игнорируем
+    const remoteData = snapshot.val();
+    const store = loadMwStore();
+    store.entriesByUser[currentUser] = remoteData && typeof remoteData === 'object' ? remoteData : {};
+    localStorage.setItem(MW_STORAGE_KEY, JSON.stringify(store));
+    renderMonthlyWeeklyTracker();
+});
         }
         
         function getDraftForDay(isoDate) {
@@ -6123,11 +6193,11 @@ rowDiv.innerHTML = `
         function savePnlCalendarStore(store) {
             localStorage.setItem(PNL_CAL_STORAGE_KEY, JSON.stringify(store));
             if (isFirebaseConnected && dbInstance && window.fbSDK) {
-                const refPath = window.fbSDK.ref(dbInstance, `${DB_NODE_NAME}_pnl_cal/${store.monthKey}`);
-                window.fbSDK.set(refPath, store.daysByUser).catch(err => {
-                    console.error("PNL calendar Firebase sync error:", err);
-                });
-            }
+    const refPath = window.fbSDK.ref(dbInstance, `${DB_NODE_NAME}_pnl_cal/${store.monthKey}/${currentUser}`);
+    window.fbSDK.set(refPath, store.daysByUser[currentUser] || {}).catch(err => {
+        console.error("PNL calendar Firebase sync error:", err);
+    });
+}
         }
 
         function recordDayInPnlCalendar(author, timestamp, compliance, pnlAmount, comment) {
@@ -6137,7 +6207,7 @@ rowDiv.innerHTML = `
             if (monthKey !== currentMonth) return;
 
             const dayNum = d.getDate();
-            const store = loadPnlCalendarStore();
+            const store = { monthKey, daysByUser: Object.fromEntries(ALL_USERS.map(u => [u, {}])) };
             store.daysByUser[author][dayNum] = {
                 day: dayNum,
                 compliance: compliance === 'clean' ? 'clean' : 'violation',
@@ -6180,7 +6250,8 @@ rowDiv.innerHTML = `
             const now = new Date();
             const curYear = now.getFullYear();
             const curMonth = now.getMonth();
-            const store = loadPnlCalendarStore();
+            if (!store.daysByUser) store.daysByUser = {};
+ALL_USERS.forEach(u => { if (!store.daysByUser[u]) store.daysByUser[u] = {}; });
             let changed = false;
 
             reportsHistory.forEach(rep => {
@@ -6331,7 +6402,7 @@ rowDiv.innerHTML = `
             const monthTitle = monthUpperNames[month];
 
             const store = loadPnlCalendarStore();
-            const otherUser = currentUser === 'Vladimir' ? 'Max' : 'Vladimir';
+            const otherUser = getPartner();
             const orderedUsers = [currentUser, otherUser];
 
             // Границы текущей недели (Пн..Вс) в рамках текущего месяца
@@ -6510,23 +6581,24 @@ rowDiv.innerHTML = `
 window.addEventListener('resize', fitMobileCalendarCells);
 
         // Слушатель ветки календаря PnL в Firebase
-        function bindPnlCalendarFirebaseListener() {
-            if (!isFirebaseConnected || !dbInstance || !window.fbSDK) return;
-            const monthKey = getMonthKey(new Date());
-            const calRef = window.fbSDK.ref(dbInstance, `${DB_NODE_NAME}_pnl_cal/${monthKey}`);
-            window.fbSDK.onValue(calRef, (snapshot) => {
-                const remoteDays = snapshot.val();
-                if (remoteDays && typeof remoteDays === 'object') {
-                    const store = loadPnlCalendarStore();
-                    store.daysByUser = {
-                        Vladimir: remoteDays.Vladimir || {},
-                        Max: remoteDays.Max || {}
-                    };
-                    localStorage.setItem(PNL_CAL_STORAGE_KEY, JSON.stringify(store));
-                    renderPnlCalendars();
-                }
-            });
-        }
+        let pnlUnsubs = [];
+function bindPnlCalendarFirebaseListener() {
+    if (!isFirebaseConnected || !dbInstance || !window.fbSDK) return;
+    pnlUnsubs.forEach(fn => { try { fn(); } catch (e) {} });
+    pnlUnsubs = [];
+    const monthKey = getMonthKey(new Date());
+
+    getVisibleUsers().forEach(user => {
+        const r = window.fbSDK.ref(dbInstance, `${DB_NODE_NAME}_pnl_cal/${monthKey}/${user}`);
+        const unsub = window.fbSDK.onValue(r, (snapshot) => {
+            const store = loadPnlCalendarStore();
+            store.daysByUser[user] = snapshot.val() || {};
+            localStorage.setItem(PNL_CAL_STORAGE_KEY, JSON.stringify(store));
+            renderPnlCalendars();
+        });
+        pnlUnsubs.push(unsub);
+    });
+}
 
         const _origInitFirebaseForPnl = initFirebase;
         initFirebase = function(cfg) {
