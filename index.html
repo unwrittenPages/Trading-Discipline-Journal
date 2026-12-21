@@ -6864,18 +6864,15 @@ function placeCaretAtEnd(el) {
 }
 
 function applyCustomRulesMap(rulesMap) {
-    if (!rulesMap || typeof rulesMap !== 'object') return;
-    Object.keys(rulesMap).forEach(idx => {
-        const i = Number(idx);
-        if (rulesList[i] && rulesMap[idx]) {
-            if (typeof rulesMap[idx].title === 'string' && rulesMap[idx].title.trim()) {
-                rulesList[i].title = rulesMap[idx].title;
-            }
-            if (typeof rulesMap[idx].content === 'string') {
-                rulesList[i].content = rulesMap[idx].content;
-            }
-        }
-    });
+  if (!rulesMap || typeof rulesMap !== 'object') return;
+  Object.keys(rulesMap).map(Number).sort((x, y) => x - y).forEach(i => {
+    const saved = rulesMap[i];
+    if (!saved) return;
+    // Если этапа нет в коде (добавлен через редактор), создаём его
+    if (!rulesList[i]) rulesList[i] = { title: `Этап ${i}`, content: '' };
+    if (typeof saved.title === 'string' && saved.title.trim()) rulesList[i].title = saved.title;
+    if (typeof saved.content === 'string') rulesList[i].content = saved.content;
+  });
 }
 
 function loadCachedCustomRules() {
