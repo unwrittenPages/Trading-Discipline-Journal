@@ -6865,15 +6865,22 @@ function placeCaretAtEnd(el) {
 }
 
 function applyCustomRulesMap(rulesMap) {
-  if (!rulesMap || typeof rulesMap !== 'object') return;
-  Object.keys(rulesMap).map(Number).sort((x, y) => x - y).forEach(i => {
-    const saved = rulesMap[i];
-    if (!saved) return;
-    // Если этапа нет в коде (добавлен через редактор), создаём его
-    if (!rulesList[i]) rulesList[i] = { title: `Этап ${i}`, content: '' };
-    if (typeof saved.title === 'string' && saved.title.trim()) rulesList[i].title = saved.title;
-    if (typeof saved.content === 'string') rulesList[i].content = saved.content;
-  });
+    if (!rulesMap || typeof rulesMap !== 'object') return;
+    const entries = Object.keys(rulesMap).map(Number).sort((x, y) => x - y)
+        .filter(i => rulesMap[i]);
+
+    entries.forEach(i => {
+        const saved = rulesMap[i];
+        if (!rulesList[i]) rulesList[i] = { title: `Этап ${i}`, content: '' };
+        if (typeof saved.title === 'string' && saved.title.trim()) rulesList[i].title = saved.title;
+        if (typeof saved.content === 'string') rulesList[i].content = saved.content;
+    });
+
+    // Обрезаем удалённые этапы по самой свежей записи
+    const latest = entries.map(i => rulesMap[i])
+        .filter(r => r.total)
+        .sort((a, b) => b.updatedAt - a.updatedAt)[0];
+    if (latest && rulesList.length > latest.total) rulesList.length = latest.total;
 }
 
 function loadCachedCustomRules() {
@@ -6897,6 +6904,7 @@ function bindCodexRulesFirebase() {
 
         const modal = document.getElementById('rule-modal');
                 if (modal && !modal.classList.contains('hidden') && !isRuleEditing && !isRuleListEditing) {
+                        if (activeRuleIndex !== null && activeRuleIndex >= rulesList.length) activeRuleIndex = null;
             renderRulesModalList();
         }
     });
@@ -7005,7 +7013,7 @@ function renderEditableRulesList() {
     container.style.fontSize = `${ruleFontSizeLevel}px`;
 
         const rowsHtml = draftListRules.map((rule, idx) => `
-        <div class="rule-drag-row p-3.5 mx-2 sm:mx-3 rounded-xl bg-brand-dark/70 border border-amber-500/30 select-none cursor-grab"
+                <div class="rule-drag-row group p-3.5 mx-2 sm:mx-3 rounded-xl bg-brand-dark/70 border border-amber-500/30 select-none cursor-grab"
              data-idx="${idx}"
              onpointerdown="startRuleDrag(event)">
             <div class="flex items-center gap-2.5">
@@ -7018,6 +7026,10 @@ function renderEditableRulesList() {
                        oninput="updateDraftRuleTitle(${idx}, this.value)"
                        placeholder="Название этапа..."
                        class="flex-1 min-w-0 bg-brand-card border border-brand-border focus:border-amber-400 rounded-lg px-3 py-1.5 text-white text-xs sm:text-sm font-semibold outline-none transition">
+                       <button type="button" onclick="deleteRuleStepRow(${idx})" title="Удалить этап"
+                        class="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center text-gray-500 hover:text-rose-400 hover:bg-rose-500/15 transition [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:!opacity-100">
+                    <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
             </div>
         </div>
     `).join('');
@@ -7061,8 +7073,17 @@ function renderEditableRulesList() {
     `;
 }
 
+function deleteRuleStepRow(idx) {
+    if (draftListRules.length <= 1) return; // последний этап не удаляем
+    const container = document.getElementById('rule-modal-content-container');
+    const scroll = container.scrollTop;
+    draftListRules.splice(idx, 1);
+    renderEditableRulesList();
+    container.scrollTop = scroll;
+}
+        
         function startRuleDrag(event) {
-    if (event.button !== 0 || event.target.closest('input')) return;
+           if (event.button !== 0 || event.target.closest('input, button')) return;
     // На телефоне тянем только за значок слева, чтобы список нормально листался
     if (event.pointerType === 'touch' && !event.target.closest('.rule-drag-handle')) return;
     event.preventDefault();
@@ -7190,10 +7211,11 @@ async function saveRuleListInlineEdit() {
     sanitizedList.forEach(item => rulesList.push(item));
 
     const cachedMap = {};
-    rulesList.forEach((item, idx) => {
+        rulesList.forEach((item, idx) => {
         cachedMap[idx] = {
             title: item.title,
             content: item.content,
+            total: rulesList.length,
             updatedAt: Date.now()
         };
     });
@@ -7296,9 +7318,10 @@ async function saveRuleInlineEdit() {
     } catch (e) {
         cached = {};
     }
-    cached[idx] = {
+        cached[idx] = {
         title: rulesList[idx].title,
         content: cleanedHtml,
+        total: rulesList.length,
         updatedAt: Date.now()
     };
     localStorage.setItem('amd_custom_rules_v1', JSON.stringify(cached));
