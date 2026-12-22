@@ -3486,6 +3486,7 @@ function verifyUnlockPassword() {
     }
 
         if (unlockModalPurpose === 'edit_codex_rule') {
+        codexUnlocked = true;
         const targetMode = unlockTargetMode;
         closeUnlockModal();
         if (targetMode === 'list') {
@@ -6895,7 +6896,7 @@ function bindCodexRulesFirebase() {
         applyCustomRulesMap(remoteRules);
 
         const modal = document.getElementById('rule-modal');
-        if (modal && !modal.classList.contains('hidden') && !isRuleEditing) {
+                if (modal && !modal.classList.contains('hidden') && !isRuleEditing && !isRuleListEditing) {
             renderRulesModalList();
         }
     });
@@ -6939,8 +6940,16 @@ let unlockTargetMode = 'detail'; // 'list' | 'detail'
 let draftListRules = [];
 
 // Переопределяем/дополняем вход по карандашику
+let codexUnlocked = false; // сбрасывается только при перезагрузке страницы
+
 function enableRuleInlineEdit() {
     if (isRuleEditing || isRuleListEditing) return;
+
+    if (codexUnlocked) {
+        if (activeRuleIndex === null) startRuleListInlineEdit();
+        else startRuleInlineEdit();
+        return;
+    }
 
     unlockModalPurpose = 'edit_codex_rule';
     unlockTargetMode = (activeRuleIndex === null) ? 'list' : 'detail';
@@ -6995,15 +7004,20 @@ function renderEditableRulesList() {
     if (editBtn) editBtn.classList.add('hidden');
     container.style.fontSize = `${ruleFontSizeLevel}px`;
 
-    const rowsHtml = draftListRules.map((rule, idx) => `
-        <div class="p-3.5 mx-2 sm:mx-3 rounded-xl bg-brand-dark/70 border border-amber-500/30">
+        const rowsHtml = draftListRules.map((rule, idx) => `
+        <div class="rule-drag-row p-3.5 mx-2 sm:mx-3 rounded-xl bg-brand-dark/70 border border-amber-500/30 select-none cursor-grab"
+             data-idx="${idx}"
+             onpointerdown="startRuleDrag(event)">
             <div class="flex items-center gap-2.5">
-                <span class="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center font-bold text-[11px] border border-amber-500/30 shrink-0">${idx}</span>
+                <span class="rule-drag-handle flex items-center gap-2 py-1.5 pr-1 shrink-0" style="touch-action: none;" title="Зажми и перетащи">
+                    <i class="fa-solid fa-grip-vertical text-gray-500 text-sm"></i>
+                    <span class="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center font-bold text-[11px] border border-amber-500/30">${idx}</span>
+                </span>
                 <input type="text"
                        value="${escapeRuleAttr(rule.title)}"
                        oninput="updateDraftRuleTitle(${idx}, this.value)"
                        placeholder="Название этапа..."
-                       class="flex-1 bg-brand-card border border-brand-border focus:border-amber-400 rounded-lg px-3 py-1.5 text-white text-xs sm:text-sm font-semibold outline-none transition">
+                       class="flex-1 min-w-0 bg-brand-card border border-brand-border focus:border-amber-400 rounded-lg px-3 py-1.5 text-white text-xs sm:text-sm font-semibold outline-none transition">
             </div>
         </div>
     `).join('');
@@ -7045,6 +7059,72 @@ function renderEditableRulesList() {
             </div>
         </div>
     `;
+}
+
+        function startRuleDrag(event) {
+    if (event.button !== 0 || event.target.closest('input')) return;
+    // На телефоне тянем только за значок слева, чтобы список нормально листался
+    if (event.pointerType === 'touch' && !event.target.closest('.rule-drag-handle')) return;
+    event.preventDefault();
+
+    const row = event.currentTarget;
+    const list = row.parentElement;
+    const container = document.getElementById('rule-modal-content-container');
+    const pointerId = event.pointerId;
+    let pointerY = event.clientY;
+    let frame;
+
+    row.classList.add('ring-2', 'ring-amber-400', 'opacity-80');
+
+    const tick = () => {
+        // автопрокрутка у верхнего и нижнего края
+        const box = container.getBoundingClientRect();
+        if (pointerY < box.top + 60) container.scrollTop -= 8;
+        else if (pointerY > box.bottom - 60) container.scrollTop += 8;
+
+        const next = [...list.querySelectorAll('.rule-drag-row')]
+            .filter(el => el !== row)
+            .find(el => {
+                const r = el.getBoundingClientRect();
+                return pointerY < r.top + r.height / 2;
+            });
+
+        if (next) {
+            if (row.nextElementSibling !== next) list.insertBefore(row, next);
+        } else if (list.lastElementChild !== row) {
+            list.appendChild(row);
+        }
+        frame = requestAnimationFrame(tick);
+    };
+
+    const move = (e) => {
+        if (e.pointerId === pointerId) pointerY = e.clientY;
+    };
+
+    const end = (e) => {
+        if (e.pointerId !== pointerId) return;
+        cancelAnimationFrame(frame);
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', end);
+        window.removeEventListener('pointercancel', end);
+
+        // чтобы отпускание мыши за окном не закрыло кодекс
+        const block = (ev) => ev.stopPropagation();
+        window.addEventListener('click', block, true);
+        setTimeout(() => window.removeEventListener('click', block, true), 0);
+
+        if (!list.isConnected) return;
+        const scroll = container.scrollTop;
+        draftListRules = [...list.querySelectorAll('.rule-drag-row')]
+            .map(el => draftListRules[Number(el.dataset.idx)]);
+        renderEditableRulesList();
+        container.scrollTop = scroll;
+    };
+
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    frame = requestAnimationFrame(tick);
 }
 
 
