@@ -2799,33 +2799,7 @@ const DB_NODE_NAME = 'reports_vladimir';
                 const detailDiv = document.createElement('div');
                 detailDiv.className = "space-y-4 relative p-1";
 
-           function formatTextBlockWithBreaks(rawText) {
-    if (!rawText) return '';
-    return rawText
-        .replace(/\r\n/g, '\n')
-        .split(/\n|<br\s*\/?>/gi)
-        .map(line => line.trim())
-        .filter(line => line.length > 0)
-        .map(line => {
-            const normalizedLine = line.startsWith('* ') ? '• ' + line.slice(2) : line;
-            return `<p class="leading-relaxed text-gray-300 mb-2.5 last:mb-0">${formatMarkdownText(normalizedLine)}</p>`;
-        })
-        .join('');
-}
-
-const formattedContent = rule.content.includes('<table')
-    ? rule.content.replace(/(<table[\s\S]*?<\/table>)/i, (tableMatch) => `\n__TABLE_BLOCK__\n${tableMatch}\n__TABLE_BLOCK__\n`)
-        .split('__TABLE_BLOCK__')
-        .map(part => {
-            const trimmed = part.trim();
-            if (!trimmed) return '';
-            if (/^<table[\s\S]*<\/table>$/i.test(trimmed)) {
-                return formatMarkdownText(trimmed);
-            }
-            return formatTextBlockWithBreaks(trimmed);
-        })
-        .join('')
-    : formatTextBlockWithBreaks(rule.content);
+            const formattedContent = `<div class="rule-text leading-relaxed text-gray-300">${renderRuleContent(rule.content)}</div>`;
 
                 const prevBtnHtml = !isFirstStep ? `
                     <button type="button" onclick="goToAdjacentRule(-1)" title="Предыдущий этап" class="px-3.5 py-2.5 rounded-xl bg-brand-card hover:bg-gray-800 text-gray-200 hover:text-amber-400 border border-brand-border text-xs font-semibold transition flex items-center gap-1.5 shrink-0">
@@ -7235,7 +7209,143 @@ async function saveRuleListInlineEdit() {
     renderRulesModalList();
 }
 
+function renderRuleContent(content) {
+    return (content || '')
+        .replace(/\r\n/g, '\n')
+        .replace(/\u200B|&#8203;/g, '')
+        .split(/(<table[\s\S]*?<\/table>)/i)
+        .map(part => {
+            if (/^<table/i.test(part)) return formatMarkdownText(part);
+            return formatMarkdownText(part.replace(/<br\s*\/?>/gi, '\n').trim())
+                .replace(/^[ \t]*\* /gm, '• ')
+                .replace(/\n[ \t]*(\n[ \t]*)+/g, '\n<span class="rt-gap"></span>')
+                .replace(/\n/g, '<br>');
+        })
+        .join('');
+}
 
+(function initRuleToolbar() {
+    const style = document.createElement('style');
+    style.textContent = `
+        .rt-gap { display:block; height:.8em; }
+        .rt-h1 { font-size:1.6em; font-weight:800; color:#fff; }
+        .rt-h2 { font-size:1.35em; font-weight:800; color:#fff; }
+        .rt-h3 { font-size:1.15em; font-weight:700; color:#fbbf24; }
+        .rt-serif { font-family:Georgia, serif; }
+        .rt-mono { font-family:'JetBrains Mono', monospace; }
+        .rule-text b, .rule-text strong, #inline-rule-editor b { color:#fff; font-weight:700; }
+        #rt-bar { position:fixed; z-index:9999; display:none; gap:2px; padding:5px;
+            background:rgba(22,27,38,.97); border:1px solid rgba(245,158,11,.35);
+            border-radius:14px; box-shadow:0 12px 32px rgba(0,0,0,.55); backdrop-filter:blur(10px); }
+        #rt-bar button { min-width:32px; height:32px; border-radius:9px; color:#d1d5db;
+            font-size:13px; font-weight:700; transition:.15s; }
+        #rt-bar button:hover { background:rgba(245,158,11,.18); color:#fcd34d; }
+    `;
+    document.head.appendChild(style);
+
+    const bar = document.createElement('div');
+    bar.id = 'rt-bar';
+    bar.innerHTML = `
+        <button type="button" data-cmd="bold" title="Жирный"><b>Ж</b></button>
+        <button type="button" data-cmd="italic" title="Курсив"><i>К</i></button>
+        <button type="button" data-cmd="underline" title="Подчёркнутый"><u>Ч</u></button>
+        <button type="button" data-cmd="h1">H1</button>
+        <button type="button" data-cmd="h2">H2</button>
+        <button type="button" data-cmd="h3">H3</button>
+        <button type="button" data-cmd="font" title="Шрифт: с засечками / моно / обычный">Aa</button>
+        <button type="button" data-cmd="clear" title="Сбросить стили"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" data-cmd="copy" title="Копировать"><i class="fa-regular fa-copy"></i></button>
+    `;
+    document.body.appendChild(bar);
+
+    const getSelected = () => {
+        const editor = document.getElementById('inline-rule-editor');
+        const sel = window.getSelection();
+        if (!editor || !sel.rangeCount || sel.isCollapsed) return null;
+        const range = sel.getRangeAt(0);
+        return editor.contains(range.commonAncestorContainer) ? { editor, sel, range } : null;
+    };
+
+    const place = () => {
+        const s = getSelected();
+        if (!s) { bar.style.display = 'none'; return; }
+        const r = s.range.getBoundingClientRect();
+        bar.style.display = 'flex';
+        const w = bar.offsetWidth, h = bar.offsetHeight;
+        bar.style.left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 8)) + 'px';
+        // на телефоне ставим снизу, чтобы не перекрывать системное меню
+        const below = window.matchMedia('(pointer: coarse)').matches || r.top - h - 10 < 8;
+        bar.style.top = (below ? r.bottom + 10 : r.top - h - 10) + 'px';
+    };
+
+    const unwrap = el => el.replaceWith(...el.childNodes);
+
+    // Заголовки и шрифт: повторное нажатие убирает стиль
+    const applyClass = ({ editor, sel, range }, cls, group) => {
+        const query = group.map(c => '.' + c).join(',');
+        let node = range.commonAncestorContainer;
+        if (node.nodeType === 3) node = node.parentElement;
+        const current = node.closest(query);
+
+        if (current && editor.contains(current)) {
+            if (!cls || current.classList.contains(cls)) unwrap(current);
+            else current.className = cls;
+            return;
+        }
+        if (!cls) return;
+
+        const span = document.createElement('span');
+        span.className = cls;
+        span.appendChild(range.extractContents());
+        span.querySelectorAll(query).forEach(unwrap);
+        range.insertNode(span);
+        sel.removeAllRanges();
+        const next = document.createRange();
+        next.selectNodeContents(span);
+        sel.addRange(next);
+    };
+
+    bar.addEventListener('pointerdown', e => e.preventDefault()); // не теряем выделение
+    bar.addEventListener('mousedown', e => e.preventDefault());
+
+    bar.addEventListener('click', e => {
+        const btn = e.target.closest('button');
+        const s = getSelected();
+        if (!btn || !s) return;
+        const cmd = btn.dataset.cmd;
+
+        if (cmd === 'copy') {
+            navigator.clipboard.writeText(s.sel.toString().replace(/\u200B/g, ''))
+                .then(() => {
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i>';
+                    setTimeout(() => btn.innerHTML = '<i class="fa-regular fa-copy"></i>', 1000);
+                });
+            return;
+        }
+
+        if (['bold', 'italic', 'underline'].includes(cmd)) {
+            document.execCommand('styleWithCSS', false, false);
+            document.execCommand(cmd);
+        } else if (cmd === 'font') {
+            let node = s.range.commonAncestorContainer;
+            if (node.nodeType === 3) node = node.parentElement;
+            const cls = node.closest('.rt-serif') ? 'rt-mono' : node.closest('.rt-mono') ? null : 'rt-serif';
+            applyClass(s, cls, ['rt-serif', 'rt-mono']);
+        } else if (cmd === 'clear') {
+            const query = 'b, strong, i, em, u, font, span[class^="rt-"], [style]';
+            [...s.editor.querySelectorAll(query)]
+                .filter(el => !el.closest('table') && s.range.intersectsNode(el))
+                .forEach(unwrap);
+        } else {
+            applyClass(s, 'rt-' + cmd, ['rt-h1', 'rt-h2', 'rt-h3']);
+        }
+        place();
+    });
+
+    document.addEventListener('selectionchange', place);
+    document.addEventListener('scroll', place, true);
+    window.addEventListener('resize', place);
+})();
 
 function startRuleInlineEdit() {
     if (activeRuleIndex === null || isRuleEditing) return;
@@ -7501,28 +7611,21 @@ loadCachedCustomRules();
         // 1. Нормализация HTML при сохранении (убираем лишние пустые блоки и двойные <br>)
 function normalizeRuleHtml(rawHtml) {
     const temp = document.createElement('div');
-    temp.innerHTML = rawHtml;
+    temp.innerHTML = rawHtml.replace(/\u200B|&#8203;/g, '');
 
-    // Превращаем блочные элементы (div/p), созданные браузером, в перенос строки + содержимое
     temp.querySelectorAll('div, p').forEach(block => {
         const frag = document.createDocumentFragment();
-        if (block.previousSibling) {
-            frag.appendChild(document.createElement('br'));
-        }
-        while (block.firstChild) {
-            frag.appendChild(block.firstChild);
-        }
+        if (block.previousSibling) frag.appendChild(document.createElement('br'));
+        while (block.firstChild) frag.appendChild(block.firstChild);
         block.replaceWith(frag);
     });
 
-    // Сжимаем 2 и более подряд идущих <br> в один <br>
-    let html = temp.innerHTML
-        .replace(/(<br\s*\/?>\s*){2,}/gi, '<br>')
+    return temp.innerHTML
+        .replace(/(<br\s*\/?>\s*){3,}/gi, '<br><br>') // максимум одна пустая строка
         .replace(/^(<br\s*\/?>\s*)+|(<br\s*\/?>\s*)+$/gi, '')
         .trim();
-
-    return html;
 }
+        
         function showUnlockFieldError(message = 'Неверный пароль — попробуйте ещё раз') {
     const modal = document.getElementById('unlock-modal');
     const card = modal ? modal.querySelector('.glass-panel') : null;
