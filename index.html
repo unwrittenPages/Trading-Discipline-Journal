@@ -465,21 +465,39 @@
     animation: marqueeScroll 8s cubic-bezier(0.37, 0, 0.63, 1) infinite;
 }
 
-        /* Стили трекера недели и месяца */
-        .day-slot-card {
-            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        @media (hover: hover) {
-            .day-slot-card:hover {
-                transform: translateY(-2px);
-                border-color: rgba(243, 186, 47, 0.45);
-            }
-        }
-        .month-cell-tile {
-    transition: transform .25s cubic-bezier(.22, 1, .36, 1), border-color .25s, background-color .25s;
+         .day-slot-card,
+.month-cell-tile {
+    position: relative;
+    transition: transform .35s cubic-bezier(.22, 1, .36, 1), box-shadow .35s, border-color .35s;
 }
+/* тёплый свет, который идёт за курсором */
+.day-slot-card::after,
+.month-cell-tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .35s;
+    background: radial-gradient(160px circle at var(--gx, 50%) var(--gy, 50%), rgba(243, 186, 47, .13), transparent 70%);
+}
+.month-cell-tile .fa-up-right-from-square { transition: transform .3s, color .3s; }
+
 @media (hover: hover) {
-    .month-cell-tile:hover { transform: translateY(-3px); z-index: 10; }
+    .day-slot-card:hover,
+    .month-cell-tile:hover {
+        transform: translateY(-3px);
+        border-color: rgba(243, 186, 47, .5);
+        box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .7), 0 0 18px -8px rgba(243, 186, 47, .35);
+        z-index: 10;
+    }
+    .day-slot-card:hover::after,
+    .month-cell-tile:hover::after { opacity: 1; }
+    .month-cell-tile:hover .fa-up-right-from-square {
+        transform: translate(2px, -2px);
+        color: #fbbf24;
+    }
 }
         @keyframes shrinkToMonthCell {
             0% {
@@ -1367,6 +1385,32 @@ main {
 :is(.rule-text, #inline-rule-editor) li { margin: .3em 0; }
 :is(.rule-text, #inline-rule-editor) li::marker { color: #fbbf24; font-weight: 700; }
 #rt-bar { flex-wrap: wrap; max-width: calc(100vw - 16px); }
+
+        /* Не даём странице съезжать, когда пропадает полоса прокрутки */
+html { scrollbar-gutter: stable; }
+
+/* Мягкое размытие за всеми окнами */
+:is(#mw-cell-detail-modal, #rule-modal, #weekend-modal, #unlock-modal, #delete-modal,
+    #delete-reply-modal, #firebase-modal, #notice-modal, #mw-week-comment-modal,
+    #pnl-quick-entry-modal, #screenshot-warning-modal) {
+    background-color: rgba(8, 10, 15, .55) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    backdrop-filter: blur(14px) !important;
+}
+
+/* Просмотр скриншота: чуть темнее, чтобы график читался */
+#lightbox-modal {
+    background-color: rgba(5, 7, 10, .82) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    backdrop-filter: blur(18px) !important;
+}
+
+/* Окно PIN: сильное размытие, чтобы данные за ним не читались */
+#pin-modal {
+    background-color: rgba(8, 10, 15, .75) !important;
+    -webkit-backdrop-filter: blur(28px) !important;
+    backdrop-filter: blur(28px) !important;
+}
     </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -8094,6 +8138,14 @@ const outerH = rect.height + 48;
     }
 
     requestAnimationFrame(animate);
+});
+
+        document.addEventListener('pointermove', (e) => {
+    const cell = e.target.closest?.('.day-slot-card, .month-cell-tile');
+    if (!cell) return;
+    const r = cell.getBoundingClientRect();
+    cell.style.setProperty('--gx', `${e.clientX - r.left}px`);
+    cell.style.setProperty('--gy', `${e.clientY - r.top}px`);
 });
     </script>
     
