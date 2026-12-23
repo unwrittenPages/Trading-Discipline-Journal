@@ -1426,7 +1426,6 @@ body[style*="overflow"] { overflow: visible !important; }
     display: flex; flex-direction: column; padding: 8px 5px; border-radius: 999px;
     border: 1px solid transparent; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
     transition: background-color .3s, border-color .3s, opacity .3s; }
-#dial-nav.is-dragging { background: rgba(14, 16, 22, .92); border-color: rgba(231, 179, 75, .25); }
 #dial-nav.is-dragging { cursor: grabbing; }
 #dial-nav button { --k: 0; --s: .42; position: relative; display: flex; align-items: center; justify-content: flex-end;
     width: 26px; height: 34px; cursor: inherit; }
@@ -1441,7 +1440,6 @@ body[style*="overflow"] { overflow: visible !important; }
     transition: opacity .22s, transform .3s cubic-bezier(.22, 1, .36, 1), color .2s, border-color .2s; }
 #dial-nav button:focus-visible .dn-label { opacity: 1; transform: none; }
 @media (hover: hover) and (pointer: fine) {
-    #dial-nav:not(.is-used):hover { background: rgba(14, 16, 22, .92); border-color: rgba(231, 179, 75, .25); }
     #dial-nav:not(.is-used) button:hover .dn-label { opacity: 1; transform: none; }
 }
 #dial-nav.is-dragging .dn-label { opacity: 1; transition: opacity .22s, color .2s, border-color .2s;
@@ -8319,7 +8317,7 @@ const outerH = rect.height + 48;
 
     // Волна сразу для блока и его подсветки
     function breathe(el, { layer, halo }, duration, delay = 0) {
-                const grow = v => ({ scale: 1 + 0.0085 * v });
+                        const grow = v => ({ scale: 1 + 0.006 * v });
         wave(el, grow, { duration, delay });
         wave(layer, grow, { duration, delay });
         wave(halo, v => ({ opacity: v }), { duration, delay, fill: 'both' })
@@ -8341,7 +8339,7 @@ const outerH = rect.height + 48;
 
         targets.forEach(el => {
             const fx = makeLayer(el);
-            runner(fx, el, start, laps, run);
+            runner(fx, el, Math.random(), laps, run);
             breathe(el, fx, 900, delay);
         });
 
@@ -8350,7 +8348,7 @@ const outerH = rect.height + 48;
         if (getComputedStyle(title).display === 'inline') title.style.display = 'inline-block';
         title.style.width = 'fit-content';
         title.style.transformOrigin = 'left center';
-        wave(title, v => ({ scale: 1 + 0.028 * v }), { duration: 900, delay });
+               wave(title, v => ({ scale: 1 + 0.02 * v }), { duration: 1800, delay });
     }
 
     // Сама бегущая тень: несколько наложенных отрезков дают мягкие края без «головы»
