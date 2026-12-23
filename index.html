@@ -1461,11 +1461,8 @@ body[style*="overflow"] { overflow: visible !important; }
         
 /* Бегущая тень за секцией */
 @property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-.fx-ring { position: absolute; inset: -46px; padding: 46px; opacity: 0;
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor; mask-composite: exclude; }
-.fx-ring svg { position: absolute; left: 46px; top: 46px; overflow: visible; filter: blur(10px); }
-.fx-ring rect { fill: none; stroke: rgba(231, 179, 75, .07); stroke-width: 26px; }
+ .fx-ring { position: absolute; left: -80px; top: -80px; overflow: visible; opacity: 0; }
+.fx-ring rect { fill: none; stroke: rgba(231, 179, 75, .08); stroke-width: 26px; }
 
 /* Нет белых пятен при прокрутке */
 html { background-color: #05060a; color-scheme: dark; }
@@ -8363,25 +8360,30 @@ const outerH = rect.height + 48;
     }
 
      
-    // Сама бегущая тень: несколько наложенных отрезков дают мягкие края без «головы»
+        // Сама бегущая тень: несколько наложенных отрезков дают мягкие края без «головы»
     function runner({ layer, radius }, el, start, laps, run) {
         const NS = 'http://www.w3.org/2000/svg';
         const w = el.offsetWidth, h = el.offsetHeight;
-        const ring = document.createElement('div');
-        ring.className = 'fx-ring';
-        ring.style.borderRadius = `${radius + 46}px`;
-        const svg = document.createElementNS(NS, 'svg');
-        svg.setAttribute('width', w);
-        svg.setAttribute('height', h);
-        ring.appendChild(svg);
-        layer.appendChild(ring);
+        const space = 80; // запас вокруг блока, чтобы размытие нигде не обрезалось
+        const make = (name, attrs) => {
+            const node = document.createElementNS(NS, name);
+            Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+            return node;
+        };
+        const area = { x: -space, y: -space, width: w + space * 2, height: h + space * 2 };
+        const id = `fx-blur-${Math.random().toString(36).slice(2)}`;
+
+        const svg = make('svg', { class: 'fx-ring', width: area.width, height: area.height,
+            viewBox: `${area.x} ${area.y} ${area.width} ${area.height}` });
+        const filter = make('filter', { id, filterUnits: 'userSpaceOnUse', ...area });
+        filter.appendChild(make('feGaussianBlur', { stdDeviation: 15 }));
+        const group = make('g', { filter: `url(#${id})` });
+        svg.append(filter, group);
+        layer.appendChild(svg);
 
         for (let i = 1; i <= 6; i++) {
-            const rect = document.createElementNS(NS, 'rect');
-            rect.setAttribute('width', w);
-            rect.setAttribute('height', h);
-            rect.setAttribute('rx', Math.min(radius, h / 2));
-            svg.appendChild(rect);
+            const rect = make('rect', { width: w, height: h, rx: Math.min(radius, h / 2) });
+            group.appendChild(rect);
             const total = rect.getTotalLength();
             const length = total * 0.07 * i;
             rect.style.strokeDasharray = `${length}px ${total - length}px`;
@@ -8392,7 +8394,7 @@ const outerH = rect.height + 48;
         }
 
         // проявляется уже на ходу, поэтому место старта не видно
-        ring.animate(
+        svg.animate(
             [{ opacity: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }],
             { duration: run + 150, fill: 'both' });
     }
