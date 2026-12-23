@@ -1451,22 +1451,17 @@ body[style*="overflow"] { overflow: visible !important; }
     .dn-tick { width: 16px; }
 }
 
-/* Подсветка секции: золотая линия обводит блок и даёт мягкое сияние */
-@property --sweep { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-.focus-ring { position: absolute; z-index: 30; pointer-events: none; animation: ringGlow 1.8s ease forwards; }
-.focus-ring::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
-    background: conic-gradient(from -90deg, #e7b34b var(--sweep), transparent 0);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor; mask-composite: exclude;
-    animation: ringDraw .85s cubic-bezier(.4, 0, .2, 1) forwards; }
-@keyframes ringDraw { to { --sweep: 360deg; } }
-@keyframes ringGlow {
-    0% { opacity: 0; box-shadow: 0 0 0 0 rgba(231, 179, 75, 0); }
-    12% { opacity: 1; }
-    55% { box-shadow: 0 0 36px 2px rgba(231, 179, 75, .28), inset 0 0 30px rgba(231, 179, 75, .08); }
-    75% { opacity: 1; }
-    100% { opacity: 0; box-shadow: 0 0 0 0 rgba(231, 179, 75, 0); }
-}
+/* Подсветка секции */
+.focus-fx { position: absolute; z-index: 30; pointer-events: none; }
+.focus-fx svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.focus-fx rect { fill: none; stroke-linecap: round; }
+.fx-halo { filter: blur(18px); }
+.fx-halo rect { stroke: rgba(231, 179, 75, .55); stroke-width: 22; }
+.fx-glow { filter: blur(9px); }
+.fx-glow rect { stroke: rgba(231, 179, 75, .9); stroke-width: 8; }
+.fx-core { filter: blur(2px); }
+.fx-core rect { stroke: rgba(255, 224, 130, .85); stroke-width: 2.5; }
+.focus-fx.fx-pop { box-shadow: 0 0 46px 6px rgba(231, 179, 75, .32), inset 0 0 36px rgba(231, 179, 75, .12); }
     </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -8240,26 +8235,53 @@ const outerH = rect.height + 48;
 
 // Переход к секции с подсветкой
 (() => {
-    let timer = null;
-    const headerGap = () => (document.querySelector('header')?.offsetHeight || 0) + 16;
+    const NS = 'http://www.w3.org/2000/svg';
+    let waiting = 0;
 
-    function highlight(el) {
-        document.querySelectorAll('.focus-ring').forEach(n => n.remove());
+    // Слой поверх секции: двигается вместе со страницей
+    function makeLayer(el) {
+        document.querySelectorAll('.focus-fx').forEach(n => n.remove());
         const r = el.getBoundingClientRect();
-        const style = getComputedStyle(el);
-        const hasPanel = parseFloat(style.borderTopLeftRadius) > 0;
-        const pad = hasPanel ? 0 : 10; // у календаря и журнала нет своей рамки
-        const ring = document.createElement('div');
-        ring.className = 'focus-ring';
-        Object.assign(ring.style, {
+        const radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+        const pad = radius ? 0 : 10; // у календаря и журнала нет своей рамки
+        const box = { w: r.width + pad * 2, h: r.height + pad * 2, r: radius || 20 };
+        const layer = document.createElement('div');
+        layer.className = 'focus-fx';
+        Object.assign(layer.style, {
             top: `${r.top + window.scrollY - pad}px`,
             left: `${r.left + window.scrollX - pad}px`,
-            width: `${r.width + pad * 2}px`,
-            height: `${r.height + pad * 2}px`,
-            borderRadius: hasPanel ? style.borderTopLeftRadius : '20px'
+            width: `${box.w}px`,
+            height: `${box.h}px`,
+            borderRadius: `${box.r}px`
         });
-        document.body.appendChild(ring);
-        setTimeout(() => ring.remove(), 1900);
+        document.body.appendChild(layer);
+        return { layer, box };
+    }
+
+    // Нажатие: золотой огонёк оббегает секцию
+    function orbit(el) {
+        const { layer, box } = makeLayer(el);
+        // чем выше секция, тем быстрее
+        const duration = Math.max(850, Math.min(1500, 1500 - (box.h - 300) * 0.6));
+        const timing = { duration, easing: 'cubic-bezier(.65, 0, .3, 1)', fill: 'both' };
+
+        // [класс, длина хвоста из 1000]
+        [['fx-halo', 230], ['fx-glow', 170], ['fx-core', 90]].forEach(([cls, len]) => {
+            const svg = document.createElementNS(NS, 'svg');
+            svg.setAttribute('class', cls);
+            const rect = document.createElementNS(NS, 'rect');
+            const attrs = { x: 0, y: 0, width: box.w, height: box.h, rx: box.r, pathLength: 1000 };
+            Object.entries(attrs).forEach(([k, v]) => rect.setAttribute(k, v));
+            rect.style.strokeDasharray = `${len} ${1000 - len}`;
+            svg.appendChild(rect);
+            layer.appendChild(svg);
+            rect.animate([{ strokeDashoffset: len / 2 }, { strokeDashoffset: len / 2 - 1000 }], timing);
+        });
+
+        layer.animate(
+            [{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }],
+            { duration: duration + 150, fill: 'both' }
+        ).onfinish = () => layer.remove();
 
         const title = el.querySelector('#monthly-stats-title, h2, h3, .gold-title-glint, #step-indicator-text, [class*="tracking-widest"]');
         if (!title) return;
@@ -8267,31 +8289,46 @@ const outerH = rect.height + 48;
         title.style.width = 'fit-content';
         title.style.transformOrigin = 'left center';
         title.animate(
-            [{ scale: 1 }, { scale: 1.09, offset: 0.4 }, { scale: 1 }],
-            { duration: 900, easing: 'cubic-bezier(.22, 1, .36, 1)' }
+            [{ scale: 1 }, { scale: 1.045 }, { scale: 1 }],
+            { duration: 1700, easing: 'ease-in-out' }
         );
     }
 
-    window.focusSection = (el, { skipIfVisible = false } = {}) => {
+    // Отпустили после перетаскивания: один мягкий «вдох»
+    function pop(el) {
+        const { layer } = makeLayer(el);
+        layer.classList.add('fx-pop');
+        const timing = { duration: 650, easing: 'cubic-bezier(.3, 0, .3, 1)' };
+        const grow = [{ scale: 1 }, { scale: 1.018, offset: 0.4 }, { scale: 1 }];
+        el.animate(grow, timing);
+        layer.animate(grow, timing);
+        layer.animate(
+            [{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }],
+            { duration: 750, fill: 'both' }
+        ).onfinish = () => layer.remove();
+    }
+
+    window.focusSection = (el, { skipIfVisible = false, mode = 'orbit' } = {}) => {
         if (!el) return;
-        clearInterval(timer);
+        cancelAnimationFrame(waiting);
+        const gap = (document.querySelector('header')?.offsetHeight || 0) + 16;
         const r = el.getBoundingClientRect();
-        const visible = r.top >= headerGap() - 4 && r.bottom <= window.innerHeight;
-        if (!(skipIfVisible && visible)) {
-            const top = Math.max(0, r.top + window.scrollY - headerGap());
+        if (!(skipIfVisible && r.top >= gap - 4 && r.bottom <= window.innerHeight)) {
+            const top = Math.max(0, r.top + window.scrollY - gap);
             if (lenis) lenis.scrollTo(top, { duration: 0.8 });
             else window.scrollTo({ top, behavior: 'smooth' });
         }
-        // подсвечиваем, когда прокрутка остановилась
-        let last = window.scrollY, still = 0, ticks = 0;
-        timer = setInterval(() => {
-            still = Math.abs(window.scrollY - last) < 1 ? still + 1 : 0;
-            last = window.scrollY;
-            if (still >= 3 || ++ticks > 30) {
-                clearInterval(timer);
-                highlight(el);
+        // запускаем сразу, как только секция показалась на экране
+        const started = performance.now();
+        (function check() {
+            const b = el.getBoundingClientRect();
+            const seen = Math.min(b.bottom, window.innerHeight) - Math.max(b.top, gap);
+            if (seen >= Math.min(100, b.height) || performance.now() - started > 1000) {
+                mode === 'pop' ? pop(el) : orbit(el);
+            } else {
+                waiting = requestAnimationFrame(check);
             }
-        }, 60);
+        })();
     };
 })();
 
@@ -8318,7 +8355,7 @@ const outerH = rect.height + 48;
     const btns = [...nav.children];
     const state = btns.map(() => ({ k: 0, s: 0.42 }));
     let active = -1, dragging = false, pointerY = null, frame = 0, prevTime = 0;
-
+    let startIndex = -1, moved = false;
     // Один плавный цикл: деления догоняют курсор, без рывков
     function tick(time) {
         const ease = 1 - Math.exp(-Math.min(time - prevTime, 50) / 70);
@@ -8376,22 +8413,28 @@ const outerH = rect.height + 48;
         if (!dragging) return;
         dragging = false;
         nav.classList.remove('is-dragging');
-        window.focusSection(items[active][2]());
+        window.focusSection(items[active][2](), { mode: moved ? 'pop' : 'orbit' });
     }
 
     nav.addEventListener('pointerdown', e => {
-        e.preventDefault();
-        dragging = true;
-        nav.setPointerCapture(e.pointerId);
-        nav.classList.add('is-dragging');
-        active = -1;
-        scrub(e.clientY);
-    });
+    e.preventDefault();
+    dragging = true;
+    nav.setPointerCapture(e.pointerId);
+    nav.classList.add('is-dragging');
+    active = -1;
+    moved = false;
+    scrub(e.clientY);
+    startIndex = active;
+});
     nav.addEventListener('pointermove', e => {
-        if (dragging) return scrub(e.clientY);
-        pointerY = e.clientY;
-        animate();
-    });
+    if (dragging) {
+        scrub(e.clientY);
+        if (active !== startIndex) moved = true;
+        return;
+    }
+    pointerY = e.clientY;
+    animate();
+});
     nav.addEventListener('pointerup', release);
     nav.addEventListener('pointercancel', release);
     nav.addEventListener('pointerleave', () => { if (!dragging) { pointerY = null; animate(); } });
