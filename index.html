@@ -1458,10 +1458,6 @@ body[style*="overflow"] { overflow: visible !important; }
 .fx-halo { position: absolute; inset: 0; border-radius: inherit; opacity: 0;
     box-shadow: 0 0 36px -2px rgba(231, 179, 75, .26), inset 0 0 28px rgba(231, 179, 75, .06); }
 
-.icon-shine { position: absolute; inset: -4px; overflow: hidden; border-radius: 6px; pointer-events: none; }
-.icon-shine b { position: absolute; top: -20%; bottom: -20%; left: 0; width: 55%;
-    background: linear-gradient(115deg, transparent 20%, rgba(255, 232, 163, .08) 38%,
-        rgba(255, 244, 204, .42) 50%, rgba(255, 220, 130, .1) 62%, transparent 80%); }
         
 /* Бегущая тень за секцией */
 @property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
@@ -8363,28 +8359,10 @@ const outerH = rect.height + 48;
                 return { scale: 1 + 0.01 * Math.sin(Math.PI / 2 * phase) ** 2 };
             }),
             { duration: total, easing: 'linear' });
-        // косой блик по значку заголовка
-        const icon = title.querySelector('i') || title.parentElement.previousElementSibling?.querySelector('i');
-        if (icon) shine(icon);
+        
     }
 
-        // Косая сияющая линия, как на плашках
-    function shine(icon) {
-        icon.querySelector('.icon-shine')?.remove();
-        if (getComputedStyle(icon).display === 'inline') icon.style.display = 'inline-block';
-        icon.style.position = 'relative';
-
-        const box = document.createElement('span');
-        box.className = 'icon-shine';
-        const line = document.createElement('b');
-        box.appendChild(line);
-        icon.appendChild(box);
-
-        line.animate(
-            [{ transform: 'translateX(-180%) skewX(-18deg)' }, { transform: 'translateX(310%) skewX(-18deg)' }],
-            { duration: 1100, delay: 250, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'both' }
-        ).onfinish = () => box.remove();
-    }
+     
     // Сама бегущая тень: несколько наложенных отрезков дают мягкие края без «головы»
     function runner({ layer, radius }, el, start, laps, run) {
         const NS = 'http://www.w3.org/2000/svg';
