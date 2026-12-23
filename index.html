@@ -476,14 +476,11 @@
             }
         }
         .month-cell-tile {
-            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        @media (hover: hover) {
-            .month-cell-tile:hover {
-                transform: scale(1.06);
-                z-index: 10;
-            }
-        }
+    transition: transform .25s cubic-bezier(.22, 1, .36, 1), border-color .25s, background-color .25s;
+}
+@media (hover: hover) {
+    .month-cell-tile:hover { transform: translateY(-3px); z-index: 10; }
+}
         @keyframes shrinkToMonthCell {
             0% {
                 transform: scale(1) translateY(0);
@@ -1333,6 +1330,43 @@ main {
     font-weight: 700;
 }
 
+        /* Плавное появление и исчезновение окон */
+:is(#mw-cell-detail-modal, #rule-modal, #weekend-modal, #unlock-modal, #delete-modal,
+    #firebase-modal, #notice-modal, #lightbox-modal, #mw-week-comment-modal,
+    #pnl-quick-entry-modal, #screenshot-warning-modal) {
+    opacity: 1;
+    transition: opacity .28s ease, display .28s allow-discrete;
+}
+:is(#mw-cell-detail-modal, #rule-modal, #weekend-modal, #unlock-modal, #delete-modal,
+    #firebase-modal, #notice-modal, #lightbox-modal, #mw-week-comment-modal,
+    #pnl-quick-entry-modal, #screenshot-warning-modal).hidden { opacity: 0; pointer-events: none; }
+:is(#mw-cell-detail-modal, #rule-modal, #weekend-modal, #mw-week-comment-modal, #pnl-quick-entry-modal) > div:first-child {
+    transition: transform .32s cubic-bezier(.22, 1, .36, 1);
+}
+:is(#mw-cell-detail-modal, #rule-modal, #weekend-modal, #mw-week-comment-modal, #pnl-quick-entry-modal).hidden > div:first-child {
+    transform: translateY(14px) scale(.98);
+}
+@starting-style {
+    :is(#mw-cell-detail-modal, #rule-modal, #weekend-modal, #unlock-modal, #delete-modal,
+        #firebase-modal, #notice-modal, #lightbox-modal, #mw-week-comment-modal,
+        #pnl-quick-entry-modal, #screenshot-warning-modal):not(.hidden) { opacity: 0; }
+    :is(#mw-cell-detail-modal, #rule-modal, #weekend-modal, #mw-week-comment-modal, #pnl-quick-entry-modal):not(.hidden) > div:first-child {
+        transform: translateY(14px) scale(.98);
+    }
+}
+
+/* Мягкая смена экранов внутри Кодекса */
+#rule-modal-content-container > * { animation: codexIn .25s ease backwards; }
+@keyframes codexIn { from { opacity: 0; transform: translateY(6px); } }
+
+/* Текст и списки Кодекса */
+.rule-text, #inline-rule-editor { line-height: 1.75; }
+:is(.rule-text, #inline-rule-editor, .codex-pdf-body) :is(ul, ol) { margin: .6em 0; padding-left: 1.6em; }
+:is(.rule-text, #inline-rule-editor, .codex-pdf-body) ul { list-style: disc; }
+:is(.rule-text, #inline-rule-editor, .codex-pdf-body) ol { list-style: decimal; }
+:is(.rule-text, #inline-rule-editor) li { margin: .3em 0; }
+:is(.rule-text, #inline-rule-editor) li::marker { color: #fbbf24; font-weight: 700; }
+#rt-bar { flex-wrap: wrap; max-width: calc(100vw - 16px); }
     </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -2404,47 +2438,46 @@ main {
 
 
     <!-- Модалка детального просмотра ячейки месяца -->
-    <div id="mw-cell-detail-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden" onclick="closeMwCellModal()">
-        <div class="glass-panel max-w-lg w-full rounded-2xl p-6 border border-brand-border space-y-4 shadow-2xl" onclick="event.stopPropagation()">
-            <div class="flex items-center justify-between border-b border-brand-border/60 pb-3">
-                <div>
-                    <h3 id="mw-detail-title" class="font-bold text-white text-base">Детали дня</h3>
-                    <p id="mw-detail-meta" class="text-xs text-gray-400 mt-0.5"></p>
-                </div>
-                <button type="button" onclick="closeMwCellModal()" class="text-gray-400 hover:text-white p-1">
-                    <i class="fa-solid fa-xmark text-lg"></i>
+<div id="mw-cell-detail-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-6 hidden" onclick="closeMwCellModal()">
+    <div class="glass-panel max-w-3xl w-full max-h-[92vh] overflow-y-auto rounded-2xl p-6 border border-brand-border space-y-4 shadow-2xl" data-lenis-prevent onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between border-b border-brand-border/60 pb-3">
+            <div>
+                <h3 id="mw-detail-title" class="font-bold text-white text-lg">Детали дня</h3>
+                <p id="mw-detail-meta" class="text-xs text-gray-400 mt-0.5"></p>
+            </div>
+            <button type="button" onclick="closeMwCellModal()" class="text-gray-400 hover:text-white p-2">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <div id="mw-detail-badges" class="flex flex-wrap gap-2 text-xs"></div>
+
+        <div id="mw-detail-img-wrap" class="rounded-xl overflow-hidden border border-brand-border bg-black/50 p-1.5 hidden">
+            <img id="mw-detail-img" src="" onclick="openLightbox(this.src)" class="w-full max-h-[55vh] object-contain rounded-lg cursor-zoom-in">
+        </div>
+
+        <div class="p-4 rounded-xl bg-brand-dark/60 border border-brand-border/60 space-y-2">
+            <div class="flex items-center justify-between">
+                <div class="text-xs font-bold text-amber-400">Комментарий к сделке / дню</div>
+                <button type="button" id="mw-detail-edit-comment-btn" title="Редактировать комментарий" class="text-gray-400 hover:text-amber-400 transition p-1 rounded-lg hover:bg-white/5">
+                    <i class="fa-solid fa-pen text-xs"></i>
                 </button>
             </div>
-
-            <div id="mw-detail-badges" class="flex flex-wrap gap-2 text-xs"></div>
-
-            <div id="mw-detail-img-wrap" class="rounded-xl overflow-hidden border border-brand-border bg-black/50 p-1.5 hidden">
-                <img id="mw-detail-img" src="" onclick="openLightbox(this.src)" class="w-full max-h-64 object-contain rounded-lg cursor-zoom-in">
-            </div>
-<div class="p-3.5 rounded-xl bg-brand-dark/60 border border-brand-border/60 text-xs space-y-2">
-                <div class="flex items-center justify-between">
-                    <div class="text-[10px] uppercase font-bold text-amber-400 tracking-wider">Комментарий к сделке / дню</div>
-                    <button type="button" id="mw-detail-edit-comment-btn" title="Редактировать комментарий" class="text-gray-400 hover:text-amber-400 transition p-1 rounded-lg hover:bg-white/5">
-                        <i class="fa-solid fa-pen text-[11px]"></i>
-                    </button>
-                </div>
-
-                <!-- Режим просмотра -->
-                <p id="mw-detail-comment" class="text-gray-200 leading-relaxed whitespace-pre-wrap"></p>
-
-                <!-- Режим редактирования (скрыт по умолчанию) -->
-                <div id="mw-detail-comment-editor" class="hidden space-y-2 pt-1">
-                    <textarea id="mw-detail-comment-input" rows="3" placeholder="Напишите комментарий к сделке или дню..." class="w-full bg-brand-dark border border-brand-border rounded-xl p-2.5 text-white text-xs leading-relaxed focus:border-amber-400 outline-none resize-none"></textarea>
-                    <div class="flex justify-end gap-2">
-                        <button type="button" id="mw-detail-comment-cancel" class="px-3 py-1.5 rounded-lg bg-brand-card hover:bg-gray-800 text-gray-300 text-[11px] border border-brand-border transition">
-                            Отмена
-                        </button>
-                        <button type="button" id="mw-detail-comment-save" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-[11px] transition shadow-md">
-                            Сохранить
-                        </button>
-                    </div>
+            <p id="mw-detail-comment" class="text-sm text-gray-200 leading-relaxed whitespace-pre-wrap"></p>
+            <div id="mw-detail-comment-editor" class="hidden space-y-2 pt-1">
+                <textarea id="mw-detail-comment-input" rows="4" placeholder="Напишите комментарий к сделке или дню..." class="w-full bg-brand-dark border border-brand-border rounded-xl p-3 text-white text-sm leading-relaxed focus:border-amber-400 outline-none resize-none"></textarea>
+                <div class="flex justify-end gap-2">
+                    <button type="button" id="mw-detail-comment-cancel" class="px-3 py-1.5 rounded-lg bg-brand-card hover:bg-gray-800 text-gray-300 text-xs border border-brand-border transition">Отмена</button>
+                    <button type="button" id="mw-detail-comment-save" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition">Сохранить</button>
                 </div>
             </div>
+        </div>
+
+        <div class="flex justify-end">
+            <button type="button" id="mw-detail-clear-btn" class="text-xs text-rose-400 hover:text-rose-300 px-3 py-2 rounded-lg hover:bg-rose-500/10 transition">Очистить ячейку</button>
+        </div>
+    </div>
+</div>
 
     <!-- Плавающее полное название этапа только для мобильных экранов -->
     <div id="mobile-rule-title-popover" class="is-hidden" role="tooltip"></div>
@@ -5872,14 +5905,12 @@ function getOutcomeMeta(outcome, subOutcome) {
                 renderMonthlyWeeklyTracker();
             };
 
-            document.getElementById('mw-cell-detail-modal').classList.remove('hidden');
+            openModal('mw-cell-detail-modal');
         }
 
-        function closeMwCellModal() {
-            const modal = document.getElementById('mw-cell-detail-modal');
-            if (modal) modal.classList.add('hidden');
-        }
-
+       function closeMwCellModal() {
+    closeModal('mw-cell-detail-modal');
+}
         function renderMonthlyWeeklyTracker() {
             const weekGrid = document.getElementById('current-week-slots-grid');
             const monthContainer = document.getElementById('current-month-weeks-container');
@@ -7218,6 +7249,7 @@ function renderRuleContent(content) {
             if (/^<table/i.test(part)) return formatMarkdownText(part);
             return formatMarkdownText(part.replace(/<br\s*\/?>/gi, '\n').trim())
                 .replace(/^[ \t]*\* /gm, '• ')
+                .replace(/\n*(<\/?(?:ul|ol)>)\n*/g, '$1')
                 .replace(/\n[ \t]*(\n[ \t]*)+/g, '\n<span class="rt-gap"></span>')
                 .replace(/\n/g, '<br>');
         })
@@ -7249,6 +7281,8 @@ function renderRuleContent(content) {
         <button type="button" data-cmd="bold" title="Жирный"><b>Ж</b></button>
         <button type="button" data-cmd="italic" title="Курсив"><i>К</i></button>
         <button type="button" data-cmd="underline" title="Подчёркнутый"><u>Ч</u></button>
+        <button type="button" data-cmd="ul" title="Маркированный список"><i class="fa-solid fa-list-ul"></i></button>
+<button type="button" data-cmd="ol" title="Нумерованный список"><i class="fa-solid fa-list-ol"></i></button>
         <button type="button" data-cmd="h1">H1</button>
         <button type="button" data-cmd="h2">H2</button>
         <button type="button" data-cmd="h3">H3</button>
@@ -7323,7 +7357,16 @@ function renderRuleContent(content) {
             return;
         }
 
-        if (['bold', 'italic', 'underline'].includes(cmd)) {
+        if (cmd === 'ul' || cmd === 'ol') {
+    document.execCommand(cmd === 'ul' ? 'insertUnorderedList' : 'insertOrderedList');
+    // убираем старые ручные «•» и «*», чтобы точки не двоились
+    s.editor.querySelectorAll('li').forEach(li => {
+        const text = document.createTreeWalker(li, NodeFilter.SHOW_TEXT).nextNode();
+        if (text && /^[\s\u200B]*[•*]\s*/.test(text.data)) {
+            text.data = text.data.replace(/^[\s\u200B]*[•*]\s*/, '');
+        }
+    });
+} else if (['bold', 'italic', 'underline'].includes(cmd)) {
             document.execCommand('styleWithCSS', false, false);
             document.execCommand(cmd);
         } else if (cmd === 'font') {
@@ -7390,11 +7433,15 @@ function startRuleInlineEdit() {
     const editorEl = document.getElementById('inline-rule-editor');
     if (editorEl) {
         editorEl.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                document.execCommand('insertHTML', false, '<br>&#8203;');
-            }
-        });
+    if (e.key === 'Enter' && !e.shiftKey) {
+        const node = window.getSelection().anchorNode;
+        const el = node?.nodeType === 1 ? node : node?.parentElement;
+        if (el?.closest('li')) return; // в списке браузер сам создаёт новый пункт
+
+        e.preventDefault();
+        document.execCommand('insertHTML', false, '<br>&#8203;');
+    }
+});
 
         requestAnimationFrame(() => placeCaretAtEnd(editorEl));
     }
