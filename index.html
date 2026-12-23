@@ -15,6 +15,14 @@
         theme: {
             extend: {
                 colors: {
+                    amber: {
+    100: '#faeccb',
+    200: '#f5dfaa',
+    300: '#f0cd7c',
+    400: '#e7b34b', // основной золотой
+    500: '#dba43a',
+    600: '#bd8a2b'
+},
                     brand: {
                         dark: '#06070c',
                         card: '#0e1016',
@@ -72,7 +80,7 @@
             background-color: #0B0E14;
             color: #E2E8F0;
             font-family: 'Inter', sans-serif;
-            background-image: radial-gradient(circle at 50% 0%, rgba(243, 186, 47, 0.05) 0%, transparent 70%);
+            background-image: radial-gradient(circle at 50% 0%, rgba(231, 179, 75, 0.05) 0%, transparent 70%);
         }
 
         /* Блокировка второго слота бэктеста */
@@ -116,7 +124,7 @@
         /* Ховер работает только на десктопах с мышкой, на тач-устройствах отключен */
         @media (hover: hover) {
             .glass-card:hover {
-                border-color: rgba(243, 186, 47, 0.3);
+                border-color: rgba(231, 179, 75, 0.3);
                 transform: translateY(-2px);
             }
             .record-header:hover {
@@ -261,7 +269,7 @@
     .gold-hover-color:hover > *,
     .gold-halo-cursor:hover > * {
         color: #f8dfa0;
-        text-shadow: 0 0 14px rgba(243, 186, 47, 0.32);
+        text-shadow: 0 0 14px rgba(231, 179, 75, 0.32);
     }
 }
 
@@ -287,7 +295,7 @@
         filter 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     box-shadow:
         0 3px 12px -2px rgba(231, 179, 75, 0.25),
-        inset 0 0 20px rgba(243, 186, 47, 0.18);
+        inset 0 0 20px rgba(231, 179, 75, 0.18);
 }
 
 .gold-hover-color:active > *,
@@ -387,9 +395,9 @@
        СТИЛЬНЫЕ АНИМИРОВАННЫЕ ЧЕКБОКСЫ И ТАЙМЕР
        ========================================== */
     .custom-checkbox-wrap input[type="checkbox"]:checked + .custom-checkbox {
-        background-color: #F3BA2F;
-        border-color: #F3BA2F;
-        box-shadow: 0 0 12px rgba(243, 186, 47, 0.45);
+        background-color: #e7b34b;
+        border-color: #e7b34b;
+        box-shadow: 0 0 12px rgba(231, 179, 75, 0.45);
         transform: scale(1.1);
         padding-top: 1px;
     }
@@ -480,7 +488,7 @@
     pointer-events: none;
     opacity: 0;
     transition: opacity .35s;
-    background: radial-gradient(160px circle at var(--gx, 50%) var(--gy, 50%), rgba(243, 186, 47, .13), transparent 70%);
+    background: radial-gradient(160px circle at var(--gx, 50%) var(--gy, 50%), rgba(231, 179, 75, .13), transparent 70%);
 }
 .month-cell-tile .fa-up-right-from-square { transition: transform .3s, color .3s; }
 
@@ -488,15 +496,15 @@
     .day-slot-card:hover,
     .month-cell-tile:hover {
         transform: translateY(-3px);
-        border-color: rgba(243, 186, 47, .5);
-        box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .7), 0 0 18px -8px rgba(243, 186, 47, .35);
+        border-color: rgba(231, 179, 75, .5);
+        box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .7), 0 0 18px -8px rgba(231, 179, 75, .35);
         z-index: 10;
     }
     .day-slot-card:hover::after,
     .month-cell-tile:hover::after { opacity: 1; }
     .month-cell-tile:hover .fa-up-right-from-square {
         transform: translate(2px, -2px);
-        color: #fbbf24;
+        color: #e7b34b;
     }
 }
         @keyframes shrinkToMonthCell {
@@ -696,7 +704,7 @@ header.is-scrolled h1 {
     background: rgba(18, 22, 31, 0.97);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(243, 186, 47, 0.45);
+    border: 1px solid rgba(231, 179, 75, 0.45);
     box-shadow: 0 14px 34px rgba(0, 0, 0, 0.7);
     color: #ffffff;
     font-size: 0.8rem;
@@ -1031,7 +1039,7 @@ main {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  box-shadow: 0 0 8px rgba(245, 198, 92, 0.12);
+  box-shadow: 0 0 8px rgba(231, 179, 75, 0.12);
   animation: badge-glow-pulse 7.5s ease-in-out infinite;
 }
 
@@ -1089,10 +1097,10 @@ main {
 
 @keyframes badge-glow-pulse {
   0%, 76%, 100% {
-    box-shadow: 0 0 8px rgba(245, 198, 92, 0.12);
+    box-shadow: 0 0 8px rgba(231, 179, 75, 0.12);
   }
   86% {
-    box-shadow: 0 0 16px rgba(245, 198, 92, 0.28);
+    box-shadow: 0 0 16px rgba(231, 179, 75, 0.28);
   }
 }
 
@@ -1237,7 +1245,7 @@ main {
     position: relative;
     z-index: 1;
     color: #c9ad67;
-    text-shadow: 0 0 14px rgba(243, 186, 47, 0.32);
+    text-shadow: 0 0 14px rgba(231, 179, 75, 0.32);
 }
 
 .plus-gold-btn:active {
@@ -1383,11 +1391,9 @@ main {
 :is(.rule-text, #inline-rule-editor, .codex-pdf-body) ul { list-style: disc; }
 :is(.rule-text, #inline-rule-editor, .codex-pdf-body) ol { list-style: decimal; }
 :is(.rule-text, #inline-rule-editor) li { margin: .3em 0; }
-:is(.rule-text, #inline-rule-editor) li::marker { color: #fbbf24; font-weight: 700; }
+:is(.rule-text, #inline-rule-editor) li::marker { color: #e7b34b; font-weight: 700; }
 #rt-bar { flex-wrap: wrap; max-width: calc(100vw - 16px); }
 
-        /* Не даём странице съезжать, когда пропадает полоса прокрутки */
-html { scrollbar-gutter: stable; }
 
 /* Мягкое размытие за всеми окнами */
 :is(#mw-cell-detail-modal, #rule-modal, #weekend-modal, #unlock-modal, #delete-modal,
@@ -1411,6 +1417,42 @@ html { scrollbar-gutter: stable; }
     -webkit-backdrop-filter: blur(28px) !important;
     backdrop-filter: blur(28px) !important;
 }
+
+        /* Полоса прокрутки не пропадает при открытии окон */
+body[style*="overflow"] { overflow: visible !important; }
+
+/* Навигация-рулетка */
+        #dial-nav { position: fixed; right: 6px; top: 50%; transform: translateY(-50%); z-index: 45;
+    display: flex; flex-direction: column; padding: 8px 5px; border-radius: 999px;
+    border: 1px solid transparent; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
+    transition: background-color .3s, border-color .3s, opacity .3s, backdrop-filter .3s; }
+#dial-nav:hover, #dial-nav.is-dragging { background: rgba(14, 16, 22, .72); border-color: rgba(231, 179, 75, .25);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+#dial-nav.is-dragging { cursor: grabbing; }
+#dial-nav button { --k: 0; position: relative; display: flex; align-items: center; justify-content: flex-end;
+    width: 26px; height: 30px; cursor: inherit; }
+.dn-tick { display: block; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .25);
+    width: calc(10px + var(--k) * 14px);
+    transition: width .18s cubic-bezier(.22, 1, .36, 1), background-color .25s, box-shadow .25s; }
+#dial-nav button.is-active .dn-tick { width: calc(20px + var(--k) * 6px); background: #e7b34b;
+    box-shadow: 0 0 10px rgba(231, 179, 75, .7); }
+.dn-label { position: absolute; right: calc(100% + 14px); display: flex; align-items: center; gap: 8px;
+    white-space: nowrap; padding: 7px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; color: #d1d5db;
+    background: rgba(14, 16, 22, .9); border: 1px solid rgba(255, 255, 255, .08); pointer-events: none;
+    opacity: 0; transform: translateX(10px) scale(.94);
+    transition: opacity .22s, transform .3s cubic-bezier(.22, 1, .36, 1), color .2s, border-color .2s; }
+#dial-nav button:hover .dn-label, #dial-nav button:focus-visible .dn-label { opacity: 1; transform: none; }
+#dial-nav.is-dragging .dn-label { opacity: .55; transform: translateX(calc(var(--k) * -10px)); }
+#dial-nav.is-dragging .is-active .dn-label { opacity: 1; transform: translateX(-10px) scale(1.08);
+    color: #e7b34b; border-color: rgba(231, 179, 75, .5); }
+.modal-locked #dial-nav { opacity: 0; pointer-events: none; }
+@media (max-width: 640px) {
+    #dial-nav { right: 1px; padding: 8px 2px; }
+    #dial-nav button { width: 18px; }
+    .dn-tick { width: calc(7px + var(--k) * 9px); }
+    #dial-nav button.is-active .dn-tick { width: calc(14px + var(--k) * 4px); }
+}
+@media (prefers-reduced-motion: reduce) { #dial-nav, #dial-nav * { transition: none !important; } }
     </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -1498,7 +1540,7 @@ html { scrollbar-gutter: stable; }
         </div>
     </header>
 
-    <main class="max-w-5xl mx-auto px-4 mt-8 space-y-8">
+    <main class="max-w-5xl mx-auto px-4 mt-8 flex flex-col gap-8">
 
         <!-- Pre-trading Discipline Code Header Card -->
         <section class="glass-panel rounded-2xl p-6 border border-brand-border/80 shadow-2xl bg-[linear-gradient(0deg,#0a0e13_0%,#13171e_100%)]">
@@ -1525,113 +1567,9 @@ html { scrollbar-gutter: stable; }
 
             </div>
         </section>
-        
-<!-- WEEKLY DISCIPLINE STATS CARD -->
-<section class="glass-panel rounded-2xl p-5 sm:p-6 border border-brand-border/80 shadow-2xl space-y-5 bg-[linear-gradient(0deg,#0a0e13_0%,#13171e_100%)]">
-    <div class="flex items-start justify-between gap-3">
-        <div class="space-y-1">
-            <div class="text-[11px] uppercase font-mono-code tracking-[0.17em] label-mono mb-2 text-white/45">
-                ИНДЕКС ДИСЦИПЛИНЫ
-            </div>
-            <h2 id="monthly-stats-title" class="text-lg sm:text-xl font-bold text-white tracking-tight">
-                Склонность к системной торговле за эту неделю
-            </h2>
-            <p class="text-xs text-white/45">
-                5 торговых дней + 1 отметка за выходные (бэктесты и чек-лист). Всего 6 шагов к победе духа над хаосом.
-            </p>
-        </div>
 
-        <div class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-white/55 border-white/10 bg-white/[0.04]">
-            <i class="fa-solid fa-user-group"></i>
-            <span>2 участника</span>
-        </div>
-    </div>
 
-    <!-- Динамический контейнер карточек дисциплины -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4" id="monthly-stats-grid">
-        <!-- Карточки подставляются автоматически -->
-    </div>
-
-    <!-- Нижняя строка пояснений -->
-    <div class="pt-1 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-gray-400">
-        <span class="inline-flex items-center gap-2">
-            <svg class="w-4 h-4 shrink-0 shield-check-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <path d="M12 3l7 3.2v5.8c0 5-3 8.8-7 10.5-4-1.7-7-5.5-7-10.5V6.2L12 3z" />
-  <path d="M9 12.2l2 2 4-4.2" />
-</svg>
-            <span class="text-white/45">Ошибка откатывает шкалу на шаг назад.</span>
-        </span>
-        <span class="inline-flex items-center gap-2">
-          <svg class="w-4 h-4 shrink-0 flame-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <path d="M13.6 2.8C13.4 5.6 14.1 8 15.8 10.3C17.2 12.2 17.9 14.1 17.9 16.1C17.9 18.6 16.1 20.5 12 20.5C7.9 20.5 6.1 18.6 6.1 16C6.1 13 7.2 10.4 8.6 8.4C8.6 10 9.1 11.2 10 11.9C9.9 13.1 10.4 13.9 11.2 13.9C12.1 13.9 12.7 12.6 12.7 10.3C12.7 7.4 13.1 5 13.6 2.8Z" />
-</svg>
-            <span class="text-white/45">Пять шагов закрываются бэктестом.</span>
-        </span>
-    </div>
-</section>
-
-        <!-- MONTHLY & WEEKLY SYSTEM TRACKER SECTION -->
-        <section id="monthly-weekly-tracker-section" class="glass-panel rounded-2xl p-6 border border-brand-border/80 shadow-2xl space-y-6 bg-[linear-gradient(0deg,#0a0e13_0%,#12151c_100%)]">
-            <!-- Заголовок и счётчики месяца/недель -->
-           <div class="header-col-880 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border/40 pb-4">
-    <div>
-        <h3 class="font-bold text-white text-base sm:text-lg flow-root">
-            <i class="fa-solid fa-calendar-check gold-title-glint float-left mr-2 mt-1"></i>
-            <span>Системность: Текущая неделя и Месяц</span>
-        </h3>
-        <p id="mw-tracker-subtitle" class="text-xs text-gray-400 mt-0.5">Загрузка календарных данных...</p>
-    </div>
-    <div class="flex flex-wrap items-center gap-2 text-xs">
-        <span id="mw-month-badge"
-      <span id="mw-month-badge"
-      class="px-3.5 py-1.5 rounded-full gold-frame-glint gold-halo-cursor border text-[#f2c45a] font-medium tracking-tight">Месяц</span>
-        <span id="mw-weeks-elapsed-badge" class="px-3.5 py-1.5 rounded-full bg-[#181b22]/90 text-[#9aa2b1] border border-white/[0.08] font-medium tracking-tight">Недель прошло: 0</span>
-    </div>
-</div>
-
-            <!-- БЛОК 1: КРУПНЫЕ ЯЧЕЙКИ ТЕКУЩЕЙ НЕДЕЛИ (5 торговых дней) -->
-            <div class="space-y-3">
-               <div class="flex flex-col items-start gap-1">
-    <h4 class="text-xs font-bold uppercase tracking-wider gold-title-glint flex items-center space-x-1.5">
-        <i class="fa-solid fa-layer-group shrink-0"></i>
-        <span>Ячейки текущей недели (Пн-Пт)</span>
-    </h4>
-    <span class="text-[11px] text-gray-400">Заполни график, статус, исход и отправь в месяц</span>
-</div>
-
-                <div id="current-week-slots-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-                    <!-- Карточки 5 дней недели рендерятся через JS -->
-                </div>
-            </div>
-
-            <!-- БЛОК 2: СЕТКА МЕСЯЦА ПО НЕДЕЛЯМ (сбрасывается при смене месяца) -->
-            <div class="space-y-3 pt-4 border-t border-brand-border/50">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center space-x-1.5">
-                            <i class="fa-solid fa-table-cells"></i>
-                            <span id="mw-month-grid-title">Ячейки текущего месяца по неделям</span>
-                        </h4>
-                        <p class="text-[11px] text-gray-400 mt-1">
-                            Нажми на заполненную ячейку, чтобы открыть график и детали. В конце месяца сетка обнуляется автоматически.
-                        </p>
-                    </div>
-                    <!-- Легенда мини-иконок -->
-                    <div class="flex flex-wrap items-center gap-3 text-[11px] text-gray-400 bg-brand-dark/50 px-3 py-1.5 rounded-xl border border-brand-border/60">
-                        <span class="inline-flex items-center gap-1"><i class="fa-solid fa-image text-amber-400"></i> График</span>
-                        <span class="inline-flex items-center gap-1"><i class="fa-solid fa-arrow-trend-up text-emerald-400"></i> Тейк/Профит</span>
-                        <span class="inline-flex items-center gap-1"><i class="fa-solid fa-arrow-trend-down text-rose-400"></i> Стоп</span>
-                        <span class="inline-flex items-center gap-1"><i class="fa-solid fa-comment-dots text-blue-400"></i> Заметка</span>
-                    </div>
-                </div>
-
-                <div id="current-month-weeks-container" class="space-y-3">
-                    <!-- Строки недель текущего месяца рендерятся через JS -->
-                </div>
-            </div>
-        </section>
-
-        <!-- SESSION TIMER VIEW (Active during trading hours 09:00 - 12:00 unless unlocked) -->
+           <!-- SESSION TIMER VIEW (Active during trading hours 09:00 - 12:00 unless unlocked) -->
         <section id="session-timer-card" class="glass-panel rounded-2xl p-6 sm:p-8 border border-brand-border shadow-2xl relative overflow-hidden hidden bg-[linear-gradient(0deg,#0a0e13_0%,#13171e_100%)]">
             <div class="flex flex-col space-y-6">
                 <!-- Top Info Line -->
@@ -1866,6 +1804,113 @@ html { scrollbar-gutter: stable; }
                 </div>
             </div>
         </section>
+        
+<!-- WEEKLY DISCIPLINE STATS CARD -->
+<section class="glass-panel rounded-2xl p-5 sm:p-6 border border-brand-border/80 shadow-2xl space-y-5 bg-[linear-gradient(0deg,#0a0e13_0%,#13171e_100%)]">
+    <div class="flex items-start justify-between gap-3">
+        <div class="space-y-1">
+            <div class="text-[11px] uppercase font-mono-code tracking-[0.17em] label-mono mb-2 text-white/45">
+                ИНДЕКС ДИСЦИПЛИНЫ
+            </div>
+            <h2 id="monthly-stats-title" class="text-lg sm:text-xl font-bold text-white tracking-tight">
+                Склонность к системной торговле за эту неделю
+            </h2>
+            <p class="text-xs text-white/45">
+                5 торговых дней + 1 отметка за выходные (бэктесты и чек-лист). Всего 6 шагов к победе духа над хаосом.
+            </p>
+        </div>
+
+        <div class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-white/55 border-white/10 bg-white/[0.04]">
+            <i class="fa-solid fa-user-group"></i>
+            <span>2 участника</span>
+        </div>
+    </div>
+
+    <!-- Динамический контейнер карточек дисциплины -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4" id="monthly-stats-grid">
+        <!-- Карточки подставляются автоматически -->
+    </div>
+
+    <!-- Нижняя строка пояснений -->
+    <div class="pt-1 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-gray-400">
+        <span class="inline-flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0 shield-check-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M12 3l7 3.2v5.8c0 5-3 8.8-7 10.5-4-1.7-7-5.5-7-10.5V6.2L12 3z" />
+  <path d="M9 12.2l2 2 4-4.2" />
+</svg>
+            <span class="text-white/45">Ошибка откатывает шкалу на шаг назад.</span>
+        </span>
+        <span class="inline-flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0 flame-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M13.6 2.8C13.4 5.6 14.1 8 15.8 10.3C17.2 12.2 17.9 14.1 17.9 16.1C17.9 18.6 16.1 20.5 12 20.5C7.9 20.5 6.1 18.6 6.1 16C6.1 13 7.2 10.4 8.6 8.4C8.6 10 9.1 11.2 10 11.9C9.9 13.1 10.4 13.9 11.2 13.9C12.1 13.9 12.7 12.6 12.7 10.3C12.7 7.4 13.1 5 13.6 2.8Z" />
+</svg>
+            <span class="text-white/45">Пять шагов закрываются бэктестом.</span>
+        </span>
+    </div>
+</section>
+
+        <!-- MONTHLY & WEEKLY SYSTEM TRACKER SECTION -->
+        <section id="monthly-weekly-tracker-section" class="glass-panel rounded-2xl p-6 border border-brand-border/80 shadow-2xl space-y-6 bg-[linear-gradient(0deg,#0a0e13_0%,#12151c_100%)]">
+            <!-- Заголовок и счётчики месяца/недель -->
+           <div class="header-col-880 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border/40 pb-4">
+    <div>
+        <h3 class="font-bold text-white text-base sm:text-lg flow-root">
+            <i class="fa-solid fa-calendar-check gold-title-glint float-left mr-2 mt-1"></i>
+            <span>Системность: Текущая неделя и Месяц</span>
+        </h3>
+        <p id="mw-tracker-subtitle" class="text-xs text-gray-400 mt-0.5">Загрузка календарных данных...</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span id="mw-month-badge"
+      <span id="mw-month-badge"
+      class="px-3.5 py-1.5 rounded-full gold-frame-glint gold-halo-cursor border text-[#f2c45a] font-medium tracking-tight">Месяц</span>
+        <span id="mw-weeks-elapsed-badge" class="px-3.5 py-1.5 rounded-full bg-[#181b22]/90 text-[#9aa2b1] border border-white/[0.08] font-medium tracking-tight">Недель прошло: 0</span>
+    </div>
+</div>
+
+            <!-- БЛОК 1: КРУПНЫЕ ЯЧЕЙКИ ТЕКУЩЕЙ НЕДЕЛИ (5 торговых дней) -->
+            <div class="space-y-3">
+               <div class="flex flex-col items-start gap-1">
+    <h4 class="text-xs font-bold uppercase tracking-wider gold-title-glint flex items-center space-x-1.5">
+        <i class="fa-solid fa-layer-group shrink-0"></i>
+        <span>Ячейки текущей недели (Пн-Пт)</span>
+    </h4>
+    <span class="text-[11px] text-gray-400">Заполни график, статус, исход и отправь в месяц</span>
+</div>
+
+                <div id="current-week-slots-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+                    <!-- Карточки 5 дней недели рендерятся через JS -->
+                </div>
+            </div>
+
+            <!-- БЛОК 2: СЕТКА МЕСЯЦА ПО НЕДЕЛЯМ (сбрасывается при смене месяца) -->
+            <div class="space-y-3 pt-4 border-t border-brand-border/50">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center space-x-1.5">
+                            <i class="fa-solid fa-table-cells"></i>
+                            <span id="mw-month-grid-title">Ячейки текущего месяца по неделям</span>
+                        </h4>
+                        <p class="text-[11px] text-gray-400 mt-1">
+                            Нажми на заполненную ячейку, чтобы открыть график и детали. В конце месяца сетка обнуляется автоматически.
+                        </p>
+                    </div>
+                    <!-- Легенда мини-иконок -->
+                    <div class="flex flex-wrap items-center gap-3 text-[11px] text-gray-400 bg-brand-dark/50 px-3 py-1.5 rounded-xl border border-brand-border/60">
+                        <span class="inline-flex items-center gap-1"><i class="fa-solid fa-image text-amber-400"></i> График</span>
+                        <span class="inline-flex items-center gap-1"><i class="fa-solid fa-arrow-trend-up text-emerald-400"></i> Тейк/Профит</span>
+                        <span class="inline-flex items-center gap-1"><i class="fa-solid fa-arrow-trend-down text-rose-400"></i> Стоп</span>
+                        <span class="inline-flex items-center gap-1"><i class="fa-solid fa-comment-dots text-blue-400"></i> Заметка</span>
+                    </div>
+                </div>
+
+                <div id="current-month-weeks-container" class="space-y-3">
+                    <!-- Строки недель текущего месяца рендерятся через JS -->
+                </div>
+            </div>
+        </section>
+
+     
 
         <!-- MONTHLY PNL & DISCIPLINE CALENDARS (BEFORE SESSION FEED) -->
         <section id="pnl-calendars-section" class="space-y-4 text-mist-section">
@@ -7306,16 +7351,16 @@ function renderRuleContent(content) {
         .rt-gap { display:block; height:.8em; }
         .rt-h1 { font-size:1.6em; font-weight:800; color:#fff; }
         .rt-h2 { font-size:1.35em; font-weight:800; color:#fff; }
-        .rt-h3 { font-size:1.15em; font-weight:700; color:#fbbf24; }
+        .rt-h3 { font-size:1.15em; font-weight:700; color:#e7b34b; }
         .rt-serif { font-family:Georgia, serif; }
         .rt-mono { font-family:'JetBrains Mono', monospace; }
         .rule-text b, .rule-text strong, #inline-rule-editor b { color:#fff; font-weight:700; }
         #rt-bar { position:fixed; z-index:9999; display:none; gap:2px; padding:5px;
-            background:rgba(22,27,38,.97); border:1px solid rgba(245,158,11,.35);
+            background:rgba(22,27,38,.97); border:1px solid rgba(231, 179, 75,.35);
             border-radius:14px; box-shadow:0 12px 32px rgba(0,0,0,.55); backdrop-filter:blur(10px); }
         #rt-bar button { min-width:32px; height:32px; border-radius:9px; color:#d1d5db;
             font-size:13px; font-weight:700; transition:.15s; }
-        #rt-bar button:hover { background:rgba(245,158,11,.18); color:#fcd34d; }
+        #rt-bar button:hover { background:rgba(231, 179, 75,.18); color:#f0cd7c; }
     `;
     document.head.appendChild(style);
 
@@ -7457,7 +7502,7 @@ function startRuleInlineEdit() {
             <div id="inline-rule-editor"
                  contenteditable="true"
                  spellcheck="false"
-                 class="text-gray-200 outline-none rounded-2xl p-4 sm:p-5 bg-white/[0.03] border border-amber-500/40 focus:border-amber-400 shadow-[0_0_25px_rgba(245,158,11,0.08)] transition-all min-h-[220px] leading-relaxed"
+                 class="text-gray-200 outline-none rounded-2xl p-4 sm:p-5 bg-white/[0.03] border border-amber-500/40 focus:border-amber-400 shadow-[0_0_25px_rgba(231, 179, 75,0.08)] transition-all min-h-[220px] leading-relaxed"
                  style="font-size: ${ruleFontSizeLevel}px;">${editorReadyHtml}</div>
 
             <div class="flex items-center justify-end gap-2.5 pt-2">
@@ -8148,6 +8193,145 @@ const outerH = rect.height + 48;
     cell.style.setProperty('--gy', `${e.clientY - r.top}px`);
 });
     </script>
-    
+    <script>
+// Фон замирает под любым окном, полоса прокрутки остаётся
+(() => {
+    const IDS = ['unlock-modal', 'pin-modal', 'notice-modal', 'delete-modal', 'delete-reply-modal',
+        'lightbox-modal', 'rule-modal', 'screenshot-warning-modal', 'weekend-modal',
+        'mw-week-comment-modal', 'firebase-modal', 'pnl-quick-entry-modal', 'mw-cell-detail-modal'];
+    const modals = IDS.map(id => document.getElementById(id)).filter(Boolean);
+    let locked = false, savedY = 0, touchY = 0;
+
+    function sync() {
+        const open = modals.some(m => !m.classList.contains('hidden'));
+        if (open && !locked) savedY = window.scrollY;
+        locked = open;
+        document.documentElement.classList.toggle('modal-locked', open);
+        if (lenis) open ? lenis.stop() : lenis.start();
+    }
+    const observer = new MutationObserver(sync);
+    modals.forEach(m => observer.observe(m, { attributes: true, attributeFilter: ['class'] }));
+
+    // Есть ли внутри окна блок, который может прокрутиться в эту сторону
+    function canScroll(node, dy) {
+        for (; node && node !== document.body; node = node.parentElement) {
+            if (node.scrollHeight <= node.clientHeight) continue;
+            if (!/auto|scroll/.test(getComputedStyle(node).overflowY)) continue;
+            if (dy < 0 ? node.scrollTop > 0 : node.scrollTop + node.clientHeight < node.scrollHeight - 1) return true;
+        }
+        return false;
+    }
+    function guard(e, dy) {
+        e.stopPropagation();
+        if (!canScroll(e.target, dy) && e.cancelable) e.preventDefault();
+    }
+    const opts = { capture: true, passive: false };
+    window.addEventListener('wheel', e => { if (locked && !e.ctrlKey) guard(e, e.deltaY); }, opts);
+    window.addEventListener('touchstart', e => { touchY = e.touches[0].clientY; }, { capture: true, passive: true });
+    window.addEventListener('touchmove', e => {
+        if (!locked || e.touches.length > 1) return;
+        const y = e.touches[0].clientY;
+        guard(e, touchY - y);
+        touchY = y;
+    }, opts);
+    window.addEventListener('keydown', e => {
+        const keys = [' ', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'];
+        if (locked && e.target === document.body && keys.includes(e.key)) e.preventDefault();
+    }, true);
+    // Если тянут саму полосу прокрутки, возвращаем страницу на место
+    window.addEventListener('scroll', () => {
+        if (locked && Math.abs(window.scrollY - savedY) > 1) window.scrollTo({ top: savedY, behavior: 'instant' });
+    }, { passive: true });
+    sync();
+})();
+
+// Навигация-рулетка справа
+(() => {
+    const byId = id => document.getElementById(id);
+    const shown = el => el && !el.classList.contains('hidden');
+    const items = [
+        ['Сессия', 'fa-clock', () => ['session-timer-card', 'wizard-container', 'completed-day-card'].map(byId).find(shown)],
+        ['Кодекс', 'fa-list-check', () => document.querySelector('main button[onclick="toggleRuleModal()"]')?.closest('section')],
+        ['Дисциплина', 'fa-chart-simple', () => byId('monthly-stats-title')?.closest('section')],
+        ['Неделя и месяц', 'fa-calendar-check', () => byId('monthly-weekly-tracker-section')],
+        ['Календарь PnL', 'fa-calendar-days', () => byId('pnl-calendars-section')],
+        ['Журнал', 'fa-book', () => byId('reports-feed')?.closest('section')]
+    ];
+
+    const nav = document.createElement('nav');
+    nav.id = 'dial-nav';
+    nav.setAttribute('aria-label', 'Быстрый переход по разделам');
+    nav.innerHTML = items.map(([name, icon]) =>
+        `<button type="button" aria-label="${name}"><span class="dn-label"><i class="fa-solid ${icon}"></i>${name}</span><span class="dn-tick"></span></button>`
+    ).join('');
+    document.body.appendChild(nav);
+    const btns = [...nav.children];
+    let active = -1, dragging = false;
+
+    const offset = () => (document.querySelector('header')?.offsetHeight || 0) + 16;
+
+    function setActive(i) {
+        if (i === active) return;
+        active = i;
+        btns.forEach((b, n) => b.classList.toggle('is-active', n === i));
+    }
+    function go(i) {
+        const el = items[i][2]();
+        if (!el) return;
+        const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - offset());
+        if (lenis) lenis.scrollTo(top, { duration: 0.8 });
+        else window.scrollTo({ top, behavior: 'smooth' });
+    }
+    // «Волна»: деления рядом с пальцем вытягиваются
+    function wave(y) {
+        btns.forEach(b => {
+            const r = b.getBoundingClientRect();
+            const d = (y - (r.top + r.height / 2)) / 30;
+            b.style.setProperty('--k', y === null ? 0 : Math.exp(-d * d).toFixed(3));
+        });
+    }
+    function scrub(y) {
+        const r = nav.getBoundingClientRect();
+        const i = Math.max(0, Math.min(btns.length - 1, Math.floor((y - r.top - 8) / btns[0].offsetHeight)));
+        wave(y);
+        if (i !== active) {
+            setActive(i);
+            navigator.vibrate?.(8);
+            go(i);
+        }
+    }
+    const stop = () => { dragging = false; nav.classList.remove('is-dragging'); wave(null); };
+
+    nav.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        dragging = true;
+        nav.setPointerCapture(e.pointerId);
+        nav.classList.add('is-dragging');
+        active = -1;
+        scrub(e.clientY);
+    });
+    nav.addEventListener('pointermove', e => dragging ? scrub(e.clientY) : wave(e.clientY));
+    nav.addEventListener('pointerup', stop);
+    nav.addEventListener('pointercancel', stop);
+    nav.addEventListener('pointerleave', () => { if (!dragging) wave(null); });
+    nav.addEventListener('click', e => { // управление с клавиатуры
+        const i = btns.indexOf(e.target.closest('button'));
+        if (e.detail === 0 && i >= 0) { setActive(i); go(i); }
+    });
+
+    function spy() {
+        if (dragging) return;
+        let current = 0;
+        items.forEach(([, , find], i) => {
+            const el = find();
+            if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.4) current = i;
+        });
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = items.length - 1;
+        setActive(current);
+    }
+    window.addEventListener('scroll', spy, { passive: true });
+    spy();
+})();
+</script>
 </body>
 </html>
