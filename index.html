@@ -1392,6 +1392,7 @@ main {
 :is(.rule-text, #inline-rule-editor, .codex-pdf-body) ol { list-style: decimal; }
 :is(.rule-text, #inline-rule-editor) li { margin: .3em 0; }
 :is(.rule-text, #inline-rule-editor) li::marker { color: #e7b34b; font-weight: 700; }
+        :is(.rule-text, #inline-rule-editor, .codex-pdf-body) li.rt-plain { display: block; }
 #rt-bar { flex-wrap: wrap; max-width: calc(100vw - 16px); }
 
 
@@ -7490,15 +7491,27 @@ function renderRuleContent(content) {
             return;
         }
 
-        if (cmd === 'ul' || cmd === 'ol') {
-    document.execCommand(cmd === 'ul' ? 'insertUnorderedList' : 'insertOrderedList');
-    // убираем старые ручные «•» и «*», чтобы точки не двоились
-    s.editor.querySelectorAll('li').forEach(li => {
-        const text = document.createTreeWalker(li, NodeFilter.SHOW_TEXT).nextNode();
-        if (text && /^[\s\u200B]*[•*]\s*/.test(text.data)) {
-            text.data = text.data.replace(/^[\s\u200B]*[•*]\s*/, '');
-        }
-    });
+                if (cmd === 'ul' || cmd === 'ol') {
+            const picked = [...s.editor.querySelectorAll('li')].filter(li => {
+                // только сама строка пункта, без вложенного списка
+                const own = [...li.childNodes].filter(n => !['UL', 'OL'].includes(n.nodeName));
+                return own.some(n => s.range.intersectsNode(n));
+            });
+            if (picked.some(li => !li.classList.contains('rt-plain'))) {
+                // в выделении есть кружочки или номера: снимаем все
+                picked.forEach(li => li.classList.add('rt-plain'));
+            } else if (picked.length) {
+                picked.forEach(li => li.classList.remove('rt-plain'));
+            } else {
+                document.execCommand(cmd === 'ul' ? 'insertUnorderedList' : 'insertOrderedList');
+                // убираем старые ручные «•» и «*», чтобы точки не двоились
+                s.editor.querySelectorAll('li').forEach(li => {
+                    const text = document.createTreeWalker(li, NodeFilter.SHOW_TEXT).nextNode();
+                    if (text && /^[\s\u200B]*[•*]\s*/.test(text.data)) {
+                        text.data = text.data.replace(/^[\s\u200B]*[•*]\s*/, '');
+                    }
+                });
+            }
 } else if (['bold', 'italic', 'underline'].includes(cmd)) {
             document.execCommand('styleWithCSS', false, false);
             document.execCommand(cmd);
@@ -7522,6 +7535,108 @@ function renderRuleContent(content) {
     document.addEventListener('scroll', place, true);
     window.addEventListener('resize', place);
 })();
+
+        // Списки в редакторе Кодекса: кружочки только там, где вы их ставите
+function caretAtStart(li) {
+    const sel = window.getSelection();
+    if (!sel.isCollapsed) return false;
+    const range = document.createRange();
+    range.selectNodeContents(li);
+    range.setEnd(sel.anchorNode, sel.anchorOffset);
+    const before = range.cloneContents();
+    return !before.querySelector('br, li, img') && !before.textContent.replace(/\u200B/g, '');
+}
+
+function setCaret(node) {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    range.collapse(true);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+}
+
+// Убрать строку из всех уровней списка, к левому краю
+function moveOutOfList(li, editor) {
+    let top = li.parentElement;
+    let depth = 0;
+    for (let n = top; n && n !== editor; n = n.parentElement) {
+        if (n.matches('ul, ol')) top = n;
+        if (n.matches('li')) depth++;
+    }
+
+    // всё, что ниже этой строки, остаётся отдельным списком
+    const tail = document.createRange();
+    tail.setStartAfter(li);
+    tail.setEnd(top, top.childNodes.length);
+    const rest = top.cloneNode(false);
+    rest.appendChild(tail.extractContents());
+    for (let n = rest.firstElementChild; n && depth; n = n.firstElementChild) {
+        if (n.matches('li')) { n.classList.add('rt-plain'); depth--; }
+    }
+
+    const content = [...li.childNodes];
+    if (!content.length) content.push(document.createTextNode('\u200B'));
+
+    let parent = li.parentElement;
+    li.remove();
+    top.after(...content, ...(rest.querySelector('li') ? [rest] : []));
+    while (parent && parent !== editor && !parent.textContent.replace(/\u200B/g, '').trim()) {
+        const up = parent.parentElement;
+        parent.remove();
+        parent = up;
+    }
+
+    const first = content[0], last = content[content.length - 1];
+    const needsBreak = n => n && !['UL', 'OL', 'BR'].includes(n.nodeName);
+    if (needsBreak(first.previousSibling)) first.before(document.createElement('br'));
+    if (needsBreak(last.nextSibling)) last.after(document.createElement('br'));
+
+    const range = document.createRange();
+    range.setStartBefore(first);
+    range.collapse(true);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+}
+
+function codexKeys(e, editor) {
+    const node = window.getSelection().anchorNode;
+    const el = node?.nodeType === 1 ? node : node?.parentElement;
+    const li = el?.closest('li');
+    const inList = li && editor.contains(li);
+
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!inList) {
+            document.execCommand('insertHTML', false, '<br>&#8203;');
+            return;
+        }
+        // Enter: строка без кружочка. Shift + Enter: новый пункт с кружочком
+        let next;
+        if (li.textContent.replace(/\u200B/g, '').trim()) {
+            document.execCommand('insertParagraph');
+            const now = window.getSelection().anchorNode;
+            next = (now.nodeType === 1 ? now : now.parentElement).closest('li');
+        } else {
+            next = document.createElement('li');
+            next.textContent = '\u200B';
+            li.after(next);
+            setCaret(next);
+        }
+        next?.classList.toggle('rt-plain', !e.shiftKey);
+        return;
+    }
+
+    if (e.key === 'Backspace' && inList && caretAtStart(li)) {
+        if (e.ctrlKey || e.metaKey) {
+            e.preventDefault();
+            moveOutOfList(li, editor);
+        } else if (!li.classList.contains('rt-plain')) {
+            e.preventDefault();
+            li.classList.add('rt-plain'); // кружочек убран, отступ остался
+        }
+    }
+}
 
 function startRuleInlineEdit() {
     if (activeRuleIndex === null || isRuleEditing) return;
@@ -7565,16 +7680,7 @@ function startRuleInlineEdit() {
 
     const editorEl = document.getElementById('inline-rule-editor');
     if (editorEl) {
-        editorEl.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-        const node = window.getSelection().anchorNode;
-        const el = node?.nodeType === 1 ? node : node?.parentElement;
-        if (el?.closest('li')) return; // в списке браузер сам создаёт новый пункт
-
-        e.preventDefault();
-        document.execCommand('insertHTML', false, '<br>&#8203;');
-    }
-});
+                editorEl.addEventListener('keydown', e => codexKeys(e, editorEl));
 
         requestAnimationFrame(() => placeCaretAtEnd(editorEl));
     }
