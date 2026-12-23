@@ -1465,8 +1465,8 @@ body[style*="overflow"] { overflow: visible !important; }
 .fx-ring { position: absolute; inset: -46px; padding: 46px; opacity: 0;
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor; mask-composite: exclude; }
-.fx-ring i { position: absolute; inset: 24px; border-radius: inherit; filter: blur(18px);
-    background: conic-gradient(from var(--a), transparent 0deg, rgba(231, 179, 75, .26) 70deg, transparent 160deg); }
+.fx-ring svg { position: absolute; left: 46px; top: 46px; overflow: visible; filter: blur(10px); }
+.fx-ring rect { fill: none; stroke: rgba(231, 179, 75, .07); stroke-width: 26px; }
 
 /* Нет белых пятен при прокрутке */
 html { background-color: #05060a; color-scheme: dark; }
@@ -8326,27 +8326,22 @@ const outerH = rect.height + 48;
             .onfinish = () => layer.remove();
     }
 
-    // Нажатие: тень пробегает вокруг и перетекает в общее свечение
+        // Нажатие: тень пробегает по контуру и перетекает в общее свечение
     function orbit(section) {
-        const from = Math.random() * 360;     // случайное место старта
-        const laps = 1 + Math.random() * 0.6; // от 1 до 1,6 круга
-        const run = 420 + laps * 260;         // около 0,7–0,85 с
-        const delay = run - 220;              // свечение начинается до конца бега
+        const targets = screenTargets(section);
+        // Количество кругов зависит от размера: чем крупнее блок, тем меньше кругов
+        const height = Math.max(0, ...targets.map(el => el.offsetHeight));
+        const big = Math.min(1, Math.max(0, (height - 200) / 220));
+        const min = 1.1 - 0.3 * big;
+        const max = 1.4 - 0.4 * big;
+        const laps = min + Math.random() * (max - min);
+        const start = Math.random();  // любая точка контура, своя при каждом нажатии
+        const run = 420 + laps * 260;
+        const delay = run - 220;      // свечение начинается до конца бега
 
-                screenTargets(section).forEach(el => {
+        targets.forEach(el => {
             const fx = makeLayer(el);
-            const ring = document.createElement('div');
-            ring.className = 'fx-ring';
-            ring.style.borderRadius = `${fx.radius + 46}px`;
-            const shadow = document.createElement('i');
-            ring.appendChild(shadow);
-            fx.layer.appendChild(ring);
-
-            shadow.animate([{ '--a': `${from}deg` }, { '--a': `${from + laps * 360}deg` }],
-                { duration: run, easing: 'cubic-bezier(.35, .15, .25, 1)', fill: 'both' });
-            ring.animate(
-                [{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.65 }, { opacity: 0 }],
-                { duration: run + 150, fill: 'both' });
+            runner(fx, el, start, laps, run);
             breathe(el, fx, 900, delay);
         });
 
@@ -8355,9 +8350,42 @@ const outerH = rect.height + 48;
         if (getComputedStyle(title).display === 'inline') title.style.display = 'inline-block';
         title.style.width = 'fit-content';
         title.style.transformOrigin = 'left center';
-               wave(title, v => ({ scale: 1 + 0.028 * v }), { duration: 900, delay });
+        wave(title, v => ({ scale: 1 + 0.028 * v }), { duration: 900, delay });
     }
 
+    // Сама бегущая тень: несколько наложенных отрезков дают мягкие края без «головы»
+    function runner({ layer, radius }, el, start, laps, run) {
+        const NS = 'http://www.w3.org/2000/svg';
+        const w = el.offsetWidth, h = el.offsetHeight;
+        const ring = document.createElement('div');
+        ring.className = 'fx-ring';
+        ring.style.borderRadius = `${radius + 46}px`;
+        const svg = document.createElementNS(NS, 'svg');
+        svg.setAttribute('width', w);
+        svg.setAttribute('height', h);
+        ring.appendChild(svg);
+        layer.appendChild(ring);
+
+        for (let i = 1; i <= 6; i++) {
+            const rect = document.createElementNS(NS, 'rect');
+            rect.setAttribute('width', w);
+            rect.setAttribute('height', h);
+            rect.setAttribute('rx', Math.min(radius, h / 2));
+            svg.appendChild(rect);
+            const total = rect.getTotalLength();
+            const length = total * 0.07 * i;
+            rect.style.strokeDasharray = `${length}px ${total - length}px`;
+            rect.animate(
+                [{ strokeDashoffset: `${length / 2 - start * total}px` },
+                 { strokeDashoffset: `${length / 2 - (start + laps) * total}px` }],
+                { duration: run, easing: 'cubic-bezier(.3, .3, .5, 1)', fill: 'both' });
+        }
+
+        // проявляется уже на ходу, поэтому место старта не видно
+        ring.animate(
+            [{ opacity: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }],
+            { duration: run + 150, fill: 'both' });
+    }
     // Отпустили после перетаскивания: одна плавная волна
     function pop(section) {
                screenTargets(section).forEach(el => breathe(el, makeLayer(el), 1500));
