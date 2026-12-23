@@ -8360,7 +8360,7 @@ const outerH = rect.height + 48;
             Array.from({ length: 61 }, (_, i) => {
                 const t = total * i / 60;
                 const phase = t < peak ? t / peak : (total - t) / (total - peak);
-                return { scale: 1 + 0.02 * Math.sin(Math.PI / 2 * phase) ** 2 };
+                return { scale: 1 + 0.01 * Math.sin(Math.PI / 2 * phase) ** 2 };
             }),
             { duration: total, easing: 'linear' });
         // косой блик по значку заголовка
