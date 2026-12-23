@@ -1426,7 +1426,7 @@ body[style*="overflow"] { overflow: visible !important; }
     display: flex; flex-direction: column; padding: 8px 5px; border-radius: 999px;
     border: 1px solid transparent; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
     transition: background-color .3s, border-color .3s, opacity .3s; }
-#dial-nav:hover, #dial-nav.is-dragging { background: rgba(14, 16, 22, .92); border-color: rgba(231, 179, 75, .25); }
+#dial-nav.is-dragging { background: rgba(14, 16, 22, .92); border-color: rgba(231, 179, 75, .25); }
 #dial-nav.is-dragging { cursor: grabbing; }
 #dial-nav button { --k: 0; --s: .42; position: relative; display: flex; align-items: center; justify-content: flex-end;
     width: 26px; height: 34px; cursor: inherit; }
@@ -1439,7 +1439,11 @@ body[style*="overflow"] { overflow: visible !important; }
     background: #0e1016; border: 1px solid rgba(255, 255, 255, .08); pointer-events: none;
     opacity: 0; transform: translateX(10px); transform-origin: right center;
     transition: opacity .22s, transform .3s cubic-bezier(.22, 1, .36, 1), color .2s, border-color .2s; }
-#dial-nav button:hover .dn-label, #dial-nav button:focus-visible .dn-label { opacity: 1; transform: none; }
+#dial-nav button:focus-visible .dn-label { opacity: 1; transform: none; }
+@media (hover: hover) and (pointer: fine) {
+    #dial-nav:not(.is-used):hover { background: rgba(14, 16, 22, .92); border-color: rgba(231, 179, 75, .25); }
+    #dial-nav:not(.is-used) button:hover .dn-label { opacity: 1; transform: none; }
+}
 #dial-nav.is-dragging .dn-label { opacity: 1; transition: opacity .22s, color .2s, border-color .2s;
     transform: translateX(calc(var(--k) * -12px)) scale(calc(.94 + var(--k) * .14)); }
 #dial-nav.is-dragging .is-active .dn-label { color: #e7b34b; border-color: #e7b34b;
@@ -1453,15 +1457,16 @@ body[style*="overflow"] { overflow: visible !important; }
 
 /* Подсветка секции */
 .focus-fx { position: absolute; z-index: 30; pointer-events: none; }
-.focus-fx.fx-pop { box-shadow: 0 0 46px 6px rgba(231, 179, 75, .32), inset 0 0 36px rgba(231, 179, 75, .12); }
-    
-    /* Бегущая тень за секцией */
+.fx-halo { position: absolute; inset: 0; border-radius: inherit; opacity: 0;
+    box-shadow: 0 0 36px -2px rgba(231, 179, 75, .26), inset 0 0 28px rgba(231, 179, 75, .06); }
+
+/* Бегущая тень за секцией */
 @property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-.fx-ring { position: absolute; inset: -46px; padding: 46px;
+.fx-ring { position: absolute; inset: -46px; padding: 46px; opacity: 0;
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor; mask-composite: exclude; }
-.fx-ring i { position: absolute; inset: 20px; border-radius: inherit; filter: blur(16px);
-    background: conic-gradient(from var(--a), transparent 0deg, rgba(231, 179, 75, .5) 60deg, transparent 140deg); }
+.fx-ring i { position: absolute; inset: 24px; border-radius: inherit; filter: blur(18px);
+    background: conic-gradient(from var(--a), transparent 0deg, rgba(231, 179, 75, .26) 70deg, transparent 160deg); }
 
 /* Нет белых пятен при прокрутке */
 html { background-color: #05060a; color-scheme: dark; }
@@ -8267,72 +8272,84 @@ const outerH = rect.height + 48;
 
 // Переход к секции с подсветкой
 (() => {
-    const NS = 'http://www.w3.org/2000/svg';
     let waiting = 0;
 
-    // Слой поверх секции: двигается вместе со страницей
+    // Что подсвечивать: секцию с рамкой целиком, а без рамки её крупные блоки
+    window.glowTargets = el => {
+        const calendars = el.querySelector('#pnl-calendars-grid');
+        if (calendars && calendars.children.length) return [...calendars.children];
+        return [el.querySelector('#reports-feed') || el];
+    };
+
+    // Слой поверх блока: двигается вместе со страницей
     function makeLayer(el) {
-        document.querySelectorAll('.focus-fx').forEach(n => n.remove());
         const r = el.getBoundingClientRect();
-        const radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
-        const pad = radius ? 0 : 10; // у календаря и журнала нет своей рамки
-        const box = { w: r.width + pad * 2, h: r.height + pad * 2, r: radius || 20 };
+        const radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 16;
         const layer = document.createElement('div');
         layer.className = 'focus-fx';
         Object.assign(layer.style, {
-            top: `${r.top + window.scrollY - pad}px`,
-            left: `${r.left + window.scrollX - pad}px`,
-            width: `${box.w}px`,
-            height: `${box.h}px`,
-            borderRadius: `${box.r}px`
+            top: `${r.top + window.scrollY}px`,
+            left: `${r.left + window.scrollX}px`,
+            width: `${r.width}px`,
+            height: `${r.height}px`,
+            borderRadius: `${radius}px`
         });
+        const halo = document.createElement('div');
+        halo.className = 'fx-halo';
+        layer.appendChild(halo);
         document.body.appendChild(layer);
-        return { layer, box };
+        return { layer, halo, radius };
     }
 
-       // Нажатие: мягкая тень дважды пробегает за секцией
-    function orbit(el) {
-        const { layer, box } = makeLayer(el);
-        const duration = Math.max(850, Math.min(1200, 1200 - (box.h - 300) * 0.4));
+    // Плавная волна: мягко нарастает и так же мягко уходит
+    const wave = (node, frame, options) => node.animate(
+        Array.from({ length: 31 }, (_, i) => frame(Math.sin(Math.PI * i / 30) ** 2)),
+        { easing: 'linear', ...options });
 
-        const ring = document.createElement('div');
-        ring.className = 'fx-ring';
-        ring.style.borderRadius = `${box.r + 46}px`;
-        const shadow = document.createElement('i');
-        ring.appendChild(shadow);
-        layer.appendChild(ring);
+    // Волна сразу для блока и его подсветки
+    function breathe(el, { layer, halo }, duration, delay = 0) {
+        const grow = v => ({ scale: 1 + 0.014 * v });
+        wave(el, grow, { duration, delay });
+        wave(layer, grow, { duration, delay });
+        wave(halo, v => ({ opacity: v }), { duration, delay, fill: 'both' })
+            .onfinish = () => layer.remove();
+    }
 
-        // два круга: медленно, быстро, медленно
-        shadow.animate([{ '--a': '-70deg' }, { '--a': '650deg' }],
-            { duration, easing: 'cubic-bezier(.55, .05, .35, 1)', fill: 'both' });
-        layer.animate(
-            [{ opacity: 0.6 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }],
-            { duration: duration + 150, fill: 'both' }
-        ).onfinish = () => layer.remove();
+    // Нажатие: тень пробегает вокруг и перетекает в общее свечение
+    function orbit(section) {
+        const from = Math.random() * 360;     // случайное место старта
+        const laps = 1 + Math.random() * 0.6; // от 1 до 1,6 круга
+        const run = 420 + laps * 260;         // около 0,7–0,85 с
+        const delay = run - 220;              // свечение начинается до конца бега
 
-        const title = el.querySelector('#monthly-stats-title, h2, h3, .gold-title-glint, #step-indicator-text, [class*="tracking-widest"]');
+        window.glowTargets(section).forEach(el => {
+            const fx = makeLayer(el);
+            const ring = document.createElement('div');
+            ring.className = 'fx-ring';
+            ring.style.borderRadius = `${fx.radius + 46}px`;
+            const shadow = document.createElement('i');
+            ring.appendChild(shadow);
+            fx.layer.appendChild(ring);
+
+            shadow.animate([{ '--a': `${from}deg` }, { '--a': `${from + laps * 360}deg` }],
+                { duration: run, easing: 'cubic-bezier(.35, .15, .25, 1)', fill: 'both' });
+            ring.animate(
+                [{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.65 }, { opacity: 0 }],
+                { duration: run + 150, fill: 'both' });
+            breathe(el, fx, 900, delay);
+        });
+
+        const title = section.querySelector('#monthly-stats-title, h2, h3, .gold-title-glint, #step-indicator-text, [class*="tracking-widest"]');
         if (!title) return;
         if (getComputedStyle(title).display === 'inline') title.style.display = 'inline-block';
         title.style.width = 'fit-content';
         title.style.transformOrigin = 'left center';
-        title.animate(
-            [{ scale: 1 }, { scale: 1.045 }, { scale: 1 }],
-            { duration: 1700, easing: 'cubic-bezier(.3, .5, .4, 1)' }
-        );
+        wave(title, v => ({ scale: 1 + 0.04 * v }), { duration: 900, delay });
     }
 
-    // Отпустили после перетаскивания: один мягкий «вдох»
-    function pop(el) {
-        const { layer } = makeLayer(el);
-        layer.classList.add('fx-pop');
-        const timing = { duration: 1100, easing: 'cubic-bezier(.3, 0, .3, 1)' };
-        const grow = [{ scale: 1 }, { scale: 1.018, offset: 0.4 }, { scale: 1 }];
-        el.animate(grow, timing);
-        layer.animate(grow, timing);
-        layer.animate(
-            [{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }],
-            { duration: 1200, fill: 'both' }
-        ).onfinish = () => layer.remove();
+    // Отпустили после перетаскивания: одна плавная волна
+    function pop(section) {
+        window.glowTargets(section).forEach(el => breathe(el, makeLayer(el), 1500));
     }
 
     window.focusSection = (el, { skipIfVisible = false, mode = 'orbit' } = {}) => {
@@ -8351,6 +8368,7 @@ const outerH = rect.height + 48;
             const b = el.getBoundingClientRect();
             const seen = Math.min(b.bottom, window.innerHeight) - Math.max(b.top, gap);
             if (seen > 0 || performance.now() - started > 1000) {
+                document.querySelectorAll('.focus-fx').forEach(n => n.remove());
                 mode === 'pop' ? pop(el) : orbit(el);
             } else {
                 waiting = requestAnimationFrame(check);
@@ -8434,12 +8452,14 @@ const outerH = rect.height + 48;
             scrollToItem(i);
         }
     }
-    function release() {
+        function release() {
         pointerY = null;
         animate();
         if (!dragging) return;
         dragging = false;
         nav.classList.remove('is-dragging');
+        nav.classList.add('is-used'); // после нажатия название и фон гаснут
+        nav.querySelector(':focus')?.blur();
         window.focusSection(items[active][2](), { mode: moved ? 'pop' : 'orbit' });
     }
 
@@ -8464,7 +8484,13 @@ const outerH = rect.height + 48;
 });
     nav.addEventListener('pointerup', release);
     nav.addEventListener('pointercancel', release);
-    nav.addEventListener('pointerleave', () => { if (!dragging) { pointerY = null; animate(); } });
+        nav.addEventListener('lostpointercapture', release);
+    nav.addEventListener('pointerleave', () => {
+        if (dragging) return;
+        nav.classList.remove('is-used');
+        pointerY = null;
+        animate();
+    });
     nav.addEventListener('click', e => { // управление с клавиатуры
         const i = btns.indexOf(e.target.closest('button'));
         if (e.detail === 0 && i >= 0) { setActive(i); window.focusSection(items[i][2]()); }
@@ -8485,21 +8511,22 @@ const outerH = rect.height + 48;
     animate();
 })();
 
-        // Телефон: сияние у той секции, которая занимает больше всего экрана
+     // Телефон: сияние у той секции, которая занимает больше всего экрана
 (() => {
     const phone = window.matchMedia('(max-width: 640px)');
-    let section = null, glow = null, queued = false;
+    let targets = [], glows = [], queued = false;
 
     function place() {
-        if (!section || !glow) return;
-        const r = section.getBoundingClientRect();
-        const radius = getComputedStyle(section).borderTopLeftRadius;
-        Object.assign(glow.style, {
-            top: `${r.top + window.scrollY}px`,
-            left: `${r.left + window.scrollX}px`,
-            width: `${r.width}px`,
-            height: `${r.height}px`,
-            borderRadius: radius === '0px' ? '20px' : radius
+        targets.forEach((el, i) => {
+            const r = el.getBoundingClientRect();
+            const radius = getComputedStyle(el).borderTopLeftRadius;
+            Object.assign(glows[i].style, {
+                top: `${r.top + window.scrollY}px`,
+                left: `${r.left + window.scrollX}px`,
+                width: `${r.width}px`,
+                height: `${r.height}px`,
+                borderRadius: radius === '0px' ? '16px' : radius
+            });
         });
     }
     function update() {
@@ -8512,22 +8539,23 @@ const outerH = rect.height + 48;
                 if (seen > max) { max = seen; best = el; }
             });
         }
-        if (best === section) return place();
+        const next = best ? window.glowTargets(best) : [];
+        if (next.length === targets.length && next.every((el, i) => el === targets[i])) return place();
 
-        const old = glow;
-        if (old) {
+        glows.forEach(old => {
             old.classList.remove('on');
             setTimeout(() => old.remove(), 800);
-        }
-        section = best;
-        glow = null;
-        if (!best) return;
-        glow = document.createElement('div');
-        glow.className = 'm-glow';
-        document.body.appendChild(glow);
+        });
+        targets = next;
+        glows = next.map(() => {
+            const glow = document.createElement('div');
+            glow.className = 'm-glow';
+            document.body.appendChild(glow);
+            return glow;
+        });
         place();
-        const fresh = glow;
-        requestAnimationFrame(() => requestAnimationFrame(() => fresh.classList.add('on')));
+        const fresh = glows;
+        requestAnimationFrame(() => requestAnimationFrame(() => fresh.forEach(g => g.classList.add('on'))));
     }
     function schedule() {
         if (queued) return;
