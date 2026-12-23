@@ -1486,11 +1486,12 @@ html { background-color: #05060a; color-scheme: dark; }
     /* еле заметное сияние у всех секций */
     main > section.glass-panel { box-shadow: 0 0 22px -2px rgba(231, 179, 75, .08) !important; }
 
-    /* блуждающая тень у главной секции на экране */
-    .m-glow { position: absolute; z-index: 20; pointer-events: none; opacity: 0;
-        transition: opacity .7s ease; animation: wander 9s ease-in-out infinite; }
-    .m-glow.on { opacity: 1; }
-}
+    }
+
+/* блуждающая тень: телефон и компьютер */
+.m-glow { position: absolute; z-index: 20; pointer-events: none; opacity: 0;
+    transition: opacity .7s ease; animation: wander 9s ease-in-out infinite; }
+.m-glow.on { opacity: 1; }
 @keyframes wander {
     0%, 100% { box-shadow: -14px -10px 32px -8px rgba(231, 179, 75, .26); }
     23% { box-shadow: 15px -5px 30px -8px rgba(231, 179, 75, .2); }
@@ -8273,13 +8274,23 @@ const outerH = rect.height + 48;
 // Переход к секции с подсветкой
 (() => {
     let waiting = 0;
-
-    // Что подсвечивать: секцию с рамкой целиком, а без рамки её крупные блоки
+    // Что подсвечивать: секцию с рамкой целиком, а без рамки каждый её блок
     window.glowTargets = el => {
-        const calendars = el.querySelector('#pnl-calendars-grid');
-        if (calendars && calendars.children.length) return [...calendars.children];
-        return [el.querySelector('#reports-feed') || el];
+        const blocks = el.querySelector('#pnl-calendars-grid, #reports-feed');
+        return blocks && blocks.children.length ? [...blocks.children] : [el];
     };
+
+    // Для анимации берём только блоки, которые будут на экране после прокрутки
+    function screenTargets(section) {
+        const gap = (document.querySelector('header')?.offsetHeight || 0) + 16;
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const goal = Math.min(maxScroll, Math.max(0, section.getBoundingClientRect().top + window.scrollY - gap));
+        return window.glowTargets(section).filter(el => {
+            const r = el.getBoundingClientRect();
+            const top = r.top + window.scrollY - goal;
+            return top < window.innerHeight && top + r.height > 0;
+        });
+    }
 
     // Слой поверх блока: двигается вместе со страницей
     function makeLayer(el) {
@@ -8308,7 +8319,7 @@ const outerH = rect.height + 48;
 
     // Волна сразу для блока и его подсветки
     function breathe(el, { layer, halo }, duration, delay = 0) {
-        const grow = v => ({ scale: 1 + 0.014 * v });
+                const grow = v => ({ scale: 1 + 0.0085 * v });
         wave(el, grow, { duration, delay });
         wave(layer, grow, { duration, delay });
         wave(halo, v => ({ opacity: v }), { duration, delay, fill: 'both' })
@@ -8322,7 +8333,7 @@ const outerH = rect.height + 48;
         const run = 420 + laps * 260;         // около 0,7–0,85 с
         const delay = run - 220;              // свечение начинается до конца бега
 
-        window.glowTargets(section).forEach(el => {
+                screenTargets(section).forEach(el => {
             const fx = makeLayer(el);
             const ring = document.createElement('div');
             ring.className = 'fx-ring';
@@ -8344,12 +8355,12 @@ const outerH = rect.height + 48;
         if (getComputedStyle(title).display === 'inline') title.style.display = 'inline-block';
         title.style.width = 'fit-content';
         title.style.transformOrigin = 'left center';
-        wave(title, v => ({ scale: 1 + 0.04 * v }), { duration: 900, delay });
+               wave(title, v => ({ scale: 1 + 0.028 * v }), { duration: 900, delay });
     }
 
     // Отпустили после перетаскивания: одна плавная волна
     function pop(section) {
-        window.glowTargets(section).forEach(el => breathe(el, makeLayer(el), 1500));
+               screenTargets(section).forEach(el => breathe(el, makeLayer(el), 1500));
     }
 
     window.focusSection = (el, { skipIfVisible = false, mode = 'orbit' } = {}) => {
@@ -8511,51 +8522,83 @@ const outerH = rect.height + 48;
     animate();
 })();
 
-     // Телефон: сияние у той секции, которая занимает больше всего экрана
+    // Еле заметная блуждающая тень: телефон и компьютер
 (() => {
     const phone = window.matchMedia('(max-width: 640px)');
-    let targets = [], glows = [], queued = false;
+    const glows = new Map(); // блок -> его тень
+    let queued = false;
 
-    function place() {
-        targets.forEach((el, i) => {
-            const r = el.getBoundingClientRect();
-            const radius = getComputedStyle(el).borderTopLeftRadius;
-            Object.assign(glows[i].style, {
-                top: `${r.top + window.scrollY}px`,
-                left: `${r.left + window.scrollX}px`,
-                width: `${r.width}px`,
-                height: `${r.height}px`,
-                borderRadius: radius === '0px' ? '16px' : radius
-            });
+    // Что видно на экране под шапкой
+    function measure(el, top) {
+        const r = el.getBoundingClientRect();
+        const seen = r.height ? Math.max(0, Math.min(r.bottom, window.innerHeight) - Math.max(r.top, top)) : 0;
+        const full = r.height > 0 && r.top >= top - 4 && r.bottom <= window.innerHeight + 4;
+        return { el, seen, full };
+    }
+
+    // Все целиком видимые, а также самый крупный, если он занял больше половины экрана.
+    // Если целиком не помещается никто, то только самый крупный.
+    function pick(list, top) {
+        const items = list.map(el => measure(el, top)).filter(x => x.seen > 0);
+        if (!items.length) return [];
+        const lead = items.reduce((a, b) => (b.seen > a.seen ? b : a));
+        const full = items.filter(x => x.full);
+        if (!full.length) return [lead.el];
+        if (!lead.full && lead.seen > (window.innerHeight - top) / 2) full.push(lead);
+        return full.map(x => x.el);
+    }
+
+    function choose() {
+        const top = document.querySelector('header')?.offsetHeight || 0;
+        const sections = [...document.querySelectorAll('main > section')];
+        if (!phone.matches) return pick(sections.flatMap(window.glowTargets), top);
+
+        // на телефоне, как раньше, одна главная секция
+        let best = null, max = 0;
+        sections.forEach(el => {
+            const { seen } = measure(el, top);
+            if (seen > max) { max = seen; best = el; }
+        });
+        return best ? pick(window.glowTargets(best), top) : [];
+    }
+
+    function place(glow, el) {
+        const r = el.getBoundingClientRect();
+        const radius = getComputedStyle(el).borderTopLeftRadius;
+        Object.assign(glow.style, {
+            top: `${r.top + window.scrollY}px`,
+            left: `${r.left + window.scrollX}px`,
+            width: `${r.width}px`,
+            height: `${r.height}px`,
+            borderRadius: radius === '0px' ? '16px' : radius
         });
     }
+
     function update() {
         queued = false;
-        let best = null, max = 0;
-        if (phone.matches) {
-            document.querySelectorAll('main > section').forEach(el => {
-                const r = el.getBoundingClientRect();
-                const seen = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 64);
-                if (seen > max) { max = seen; best = el; }
-            });
-        }
-        const next = best ? window.glowTargets(best) : [];
-        if (next.length === targets.length && next.every((el, i) => el === targets[i])) return place();
+        const next = new Set(choose());
 
-        glows.forEach(old => {
-            old.classList.remove('on');
-            setTimeout(() => old.remove(), 800);
+        // лишние тени плавно гаснут
+        glows.forEach((glow, el) => {
+            if (next.has(el)) return;
+            glows.delete(el);
+            glow.classList.remove('on');
+            setTimeout(() => glow.remove(), 800);
         });
-        targets = next;
-        glows = next.map(() => {
-            const glow = document.createElement('div');
-            glow.className = 'm-glow';
-            document.body.appendChild(glow);
-            return glow;
+        // новые плавно появляются
+        next.forEach(el => {
+            let glow = glows.get(el);
+            const isNew = !glow;
+            if (isNew) {
+                glow = document.createElement('div');
+                glow.className = 'm-glow';
+                glow.style.animationDelay = `-${Math.random() * 9}s`; // у каждой свой ритм
+                document.body.appendChild(glow);
+                glows.set(el, glow);
+            }
+            place(glow, el);
+            if (isNew) requestAnimationFrame(() => requestAnimationFrame(() => glow.classList.add('on')));
         });
-        place();
-        const fresh = glows;
-        requestAnimationFrame(() => requestAnimationFrame(() => fresh.forEach(g => g.classList.add('on'))));
     }
     function schedule() {
         if (queued) return;
