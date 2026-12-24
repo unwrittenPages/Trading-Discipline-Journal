@@ -9747,7 +9747,7 @@ if (lastPointer === 'mouse') return;
 
                 // После последнего вопроса тень ждёт конца бегущей тени и ещё 0,5 с
         clearTimeout(guide.timer);
-        if (target?.classList.contains('wq') && next && !next.classList.contains('wq')) guide.at = Date.now() + 1800;
+        if (target?.classList.contains('wq') && next && !next.classList.contains('wq')) guide.at = Date.now() + 2000;
         const wait = Math.max(0, (guide.at || 0) - Date.now());
 
         document.querySelectorAll('.wk-glow').forEach(el => el !== next && el.classList.remove('wk-glow'));
