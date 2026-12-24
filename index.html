@@ -1521,6 +1521,52 @@ html { background-color: #05060a; color-scheme: dark; }
     from { opacity: .15; }
     to { opacity: 1; }
 }
+
+        /* Телефон: модалка целиком на экране, скроллбар скрыт */
+@media (max-width: 640px) {
+    :is(#mw-cell-detail-modal, #rule-modal, #weekend-modal, #unlock-modal, #delete-modal, #delete-reply-modal,
+        #firebase-modal, #notice-modal, #mw-week-comment-modal, #pnl-quick-entry-modal, #screenshot-warning-modal) > div:first-child {
+        max-height: calc(100vh - 7rem) !important;   /* запас для старых браузеров */
+        max-height: calc(100dvh - 2rem) !important;  /* учитывает панели браузера */
+        margin-top: 0 !important;
+    }
+    /* Кодекс (#rule-modal) сюда не входит: там всё остаётся как было */
+    :is(#mw-cell-detail-modal, #weekend-modal, #unlock-modal, #delete-modal, #delete-reply-modal,
+        #firebase-modal, #notice-modal, #mw-week-comment-modal, #pnl-quick-entry-modal, #screenshot-warning-modal) > div:first-child {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+    }
+    :is(#mw-cell-detail-modal, #weekend-modal, #unlock-modal, #delete-modal, #delete-reply-modal,
+        #firebase-modal, #notice-modal, #mw-week-comment-modal, #pnl-quick-entry-modal, #screenshot-warning-modal) > div:first-child::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+/* Иконки и крестик: сверху, а не по центру */
+#weekend-modal > .glass-panel > div:first-child,
+#weekend-modal > .glass-panel > div:first-child > div,
+#weekend-modal div:has(> h4),
+#weekend-modal h4 { align-items: flex-start; }
+#weekend-modal div:has(> h4) { gap: .5rem; }
+#weekend-modal h4 > i { margin-top: 2px; }
+
+/* Заголовок практики и плашка */
+#weekend-modal .bt-head { display: flex; align-items: flex-start; gap: .5rem; }
+#weekend-modal .bt-head > i { font-size: .75rem; margin-top: 5px; }
+#weekend-modal .bt-head-row { flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+#weekend-status-pill {
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    padding: 5px 10px; border-radius: 999px; line-height: 1.2;
+    background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1);
+    animation: none;
+}
+#weekend-status-pill::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: currentColor; box-shadow: 0 0 8px currentColor;
+    animation: btDot 1.6s ease-in-out infinite;
+}
+@keyframes btDot { 50% { opacity: .25; } }
     </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -2288,12 +2334,12 @@ html { background-color: #05060a; color-scheme: dark; }
 
           <!-- 3. Секция Бэктестинга (С последовательной анимацией и блокировкой 2-го слота) -->
             <div class="p-4 rounded-xl bg-brand-dark/60 border border-brand-border space-y-4">
-                <div class="flex items-center justify-between">
-    <h4 class="text-xs font-bold text-white flex items-center space-x-2">
-        <i class="fa-solid fa-desktop text-amber-400"></i>
-        <span>Практика Бэктестов (FX Replay — Цель: 2 месяца)</span>
-    </h4>
-    <span id="weekend-status-pill" class="text-[10px] text-amber-400 font-semibold bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 animate-pulse">Бектесты тебя ждут</span>
+               <div class="bt-head">
+    <i class="fa-solid fa-desktop text-amber-400"></i>
+    <div class="bt-head-row">
+        <h4 class="text-xs font-bold text-white">Практика бэктестов</h4>
+        <span id="weekend-status-pill" class="text-[10px] text-amber-400 font-semibold">Бэктесты тебя ждут</span>
+    </div>
 </div>
 
                 <p class="text-xs text-gray-300 leading-relaxed">
@@ -4919,7 +4965,7 @@ function closeWeekendModal() {
             const pillEl = document.getElementById('weekend-status-pill');
             if (pillEl) {
                 if (totalPhotos === 0) {
-                    pillEl.innerText = "Бектесты тебя ждут";
+                    pillEl.innerText = "Бэктесты тебя ждут";
                     pillEl.className = "text-[10px] text-amber-400 font-semibold bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 animate-pulse";
                 } else if (totalPhotos === 1) {
                     pillEl.innerText = "Неплохо было бы еще один";
@@ -9186,7 +9232,7 @@ const outerH = rect.height + 48;
             const picked = answers[q];
             const done = picked !== undefined;
             const order = options.map((_, i) => (i + s.week + q + 1 + options.length) % options.length);
-            html += `<div class="wq ${waits(q + 1) ? 'wait' : ''}" style="--t:6s">
+            html += `<div class="wq ${waits(q + 1) ? 'wait' : ''}" style="--t:20s">
                 <p class="text-white font-semibold mb-2">${text}</p>
                 <div class="flex flex-wrap gap-2">${order.map(i => `<button type="button" data-q="${q}" data-i="${i}" ${done ? 'disabled' : ''}
                     class="wq-opt ${done && i === 0 && picked === 0 ? 'ok' : ''} ${done && i === picked && picked !== 0 ? 'bad' : ''}">${options[i]}</button>`).join('')}</div>
