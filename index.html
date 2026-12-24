@@ -2260,7 +2260,7 @@ html { background-color: #05060a; color-scheme: dark; }
                     </div>
                     <div>
                         <h3 class="font-bold text-white text-base">Проводим выходные с пользой</h3>
-                        <p class="text-[11px] text-gray-400">Подготовка разума, проработка ошибок и бэктесты (FX Replay)</p>
+                        <p class="text-[11px] text-gray-400">Подготовка разума, проработка ошибок и бэктесты</p>
                     </div>
                 </div>
                 <button onclick="closeWeekendModal()" class="text-gray-400 hover:text-white p-1">
@@ -2276,6 +2276,29 @@ html { background-color: #05060a; color-scheme: dark; }
                 </div>
                 <p id="personal-error-text" class="text-xs text-gray-200 leading-relaxed font-medium"></p>
             </div>
+
+        <!-- Прогресс за эти выходные -->
+<div id="wk-progress">
+    <div id="wk-bar-view" class="p-3 rounded-xl bg-brand-dark/40 border border-brand-border/60 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-gray-300 font-medium">Прогресс за выходные:</span>
+            <button type="button" id="weekend-session-status" class="text-amber-400 font-bold underline underline-offset-4"></button>
+        </div>
+        <div class="relative w-full bg-brand-dark h-6 rounded-full overflow-hidden border border-brand-border">
+            <div id="weekend-session-bar" class="bg-gradient-to-r from-amber-500 to-emerald-400 h-full w-0 transition-all duration-500"></div>
+            <span id="wk-percent" class="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-white" style="text-shadow:0 1px 3px #000">0%</span>
+        </div>
+    </div>
+
+    <div id="wk-done" class="hidden">
+        <i class="fa-solid fa-trophy"></i>
+        <div>
+            <strong>Выходные прошли с пользой!</strong>
+            <p>Вопросы пройдены, 2 месяца бэктеста сохранены. Слава Богу, теперь ты готов и вооружен к вызовам в понедельник! Проведенный анализ — это твоя важнейшая опора, которая поможет действовать уверенно и без лишних эмоций.</p>
+        </div>
+        <b id="wk-done-percent"></b>
+    </div>
+</div>
 
           <!-- 2. Чек-лист микронапоминаний с последовательным таймером чтения -->
                 <div class="space-y-3 text-xs" id="weekend-checklist-container">
@@ -2375,16 +2398,7 @@ html { background-color: #05060a; color-scheme: dark; }
                 </div>
             </div>
 
-            <!-- Прогресс за эти выходные -->
-            <div class="p-3 rounded-xl bg-brand-dark/40 border border-brand-border/60 space-y-2">
-                <div class="flex items-center justify-between text-xs">
-                    <span class="text-gray-300 font-medium">Прогресс за эти выходные:</span>
-                    <span id="weekend-session-status" class="text-amber-400 font-bold">Загрузите бэктесты</span>
-                </div>
-                <div class="w-full bg-brand-dark h-2 rounded-full overflow-hidden border border-brand-border">
-                    <div id="weekend-session-bar" class="bg-gradient-to-r from-amber-500 to-emerald-400 h-full w-0 transition-all duration-500"></div>
-                </div>
-            </div>
+           
 
             <!-- Статистика за текущие выходные -->
             <div class="p-4 rounded-xl bg-brand-dark/80 border border-brand-border space-y-3">
@@ -2888,11 +2902,11 @@ const DB_NODE_NAME = 'reports_vladimir';
                                 <td class="p-2">5m (Поиск и фиксация модели)</td>
                             </tr>
                             <tr>
-                                <td class="p-2 font-semibold text-white">Минутный</td>
-                                <td class="p-2">5m (Точная разметка целей)</td>
-                                <td class="p-2">-</td>
-                                <td class="p-2">1m (Модель)</td>
-                            </tr>
+    <td class="p-2 font-semibold text-white">Минутный</td>
+    <td class="p-2">1H (Определение общего направления)</td>
+    <td class="p-2">5m (Разметка целей)</td>
+    <td class="p-2">1m (Поиск и фиксация модели)</td>
+</tr>
                         </tbody>
                     </table>
                 </div>\n` +
@@ -9103,6 +9117,40 @@ const outerH = rect.height + 48;
 .wq-opt.bad{border-color:#ef4360;background:rgba(239,67,96,.14);color:#fda4af}
 @media (max-width:320px){.completed-head{flex-direction:column;text-align:center}}
 @keyframes wqLine{from{transform:scaleX(0)}}
+        .wk-glow { animation: wkGlow 4.5s ease-in-out infinite alternate !important; }
+@keyframes wkGlow {
+    from { box-shadow: -14px -10px 32px -8px rgba(231,179,75,.32), 14px 12px 34px -8px rgba(231,179,75,.05); }
+    to   { box-shadow: -14px -10px 32px -8px rgba(231,179,75,.05), 14px 12px 34px -8px rgba(231,179,75,.32); }
+}
+#wk-done:not(.hidden) {
+    display: flex; align-items: flex-start; gap: .75rem; padding: 1rem; border-radius: 1rem;
+    border: 1px solid rgba(66,215,165,.45);
+    background: linear-gradient(120deg, rgba(231,179,75,.18), rgba(66,215,165,.16));
+    box-shadow: 0 0 30px -8px rgba(66,215,165,.45);
+}
+#wk-done > i { color: #e7b34b; font-size: 1.25rem; margin-top: 2px; }
+#wk-done > div { flex: 1; }
+#wk-done strong { display: block; color: #fff; font-size: .875rem; }
+#wk-done p { color: #cbd5e1; font-size: .75rem; margin-top: .25rem; line-height: 1.6; }
+#wk-done > b { color: #6ee7b7; font-size: 1.125rem; }
+ .wq.wq-trick { border-color: rgba(239,67,96,.55); background: linear-gradient(135deg, rgba(239,67,96,.12), rgba(6,7,12,.55) 60%); }
+.wq-tag { display: inline-flex; align-items: center; gap: 6px; margin-bottom: .5rem; font-size: 10px; font-weight: 700; color: #fda4af; }
+.wq.wq-hold { display: none; }
+.wq.wq-trick.wk-glow { animation-name: wkGlowRed !important; }
+.wq.wq-rise { animation: wqRise .9s cubic-bezier(.22,1,.36,1) both !important; }
+.wq.wq-rise.wk-glow { animation: wqRise .9s cubic-bezier(.22,1,.36,1) both, wkGlowRed 4.5s ease-in-out .9s infinite alternate !important; }
+@keyframes wkGlowRed {
+    from { box-shadow: -14px -10px 32px -8px rgba(239,67,96,.38), 14px 12px 34px -8px rgba(239,67,96,.06); }
+    to   { box-shadow: -14px -10px 32px -8px rgba(239,67,96,.06), 14px 12px 34px -8px rgba(239,67,96,.38); }
+}
+@keyframes wqRise {
+    0%   { opacity: 0; transform: translateY(46px) scale(.94); border-color: transparent; }
+    45%  { opacity: 1; transform: translateY(-5px); }
+    58%  { transform: translate(-4px, 2px); }
+    70%  { transform: translate(3px, -1px); }
+    82%  { transform: translate(-2px, 0); }
+    100% { transform: none; }
+}       
 </style>
 <script>
 (function initWeekendQuiz() {
@@ -9175,6 +9223,33 @@ const outerH = rect.height + 48;
     ];
     EXTRA.forEach((list, i) => WEEKS[i].push(...list));
 
+        // Шестой вопрос недели: с подвохом (первый вариант — верный)
+        // По два вопроса с подвохом на неделю (первый вариант — верный)
+    const TRICK = [
+        [['Сессия названа «9:00–12:00», а манипуляция прошла в 12:10. Работаем?', ['Да: окно открыто до 12:15', 'Да: свингу окно не нужно', 'Да: Лондон ещё активен'], 6],
+         ['За экстремумом 4 свечи: все с тенями, телом закрылись две. Что это?', ['Свип: тел всего две', 'Слом: свечей уже четыре', 'Слом: уровень пробит 4 раза'], 2]],
+        [['Ордер лимитный и ещё не сработал. На что ставим два алерта?', ['На вход и тейк', 'На стоп и тейк', 'На вход и стоп'], 9],
+         ['Переснятие было в 09:40, модель закрылась в 10:05. Перезаходим?', ['Да: важно время модели', 'Да: но с половиной риска', 'Нет: снятие было до 10:00'], 10]],
+        [['Лой левой свечи равен лою центральной, третья зелёная. Пул М5 валиден?', ['Нет: левый лой должен быть выше', 'Нет: третья должна закрыться выше левой', 'Нет: центру нужна длинная тень'], 5],
+         ['Центр пула — пин-бар, но лой третьей свечи ниже центра. Пул валиден?', ['Нет: третий лой не выше', 'Нет: третья не зелёная', 'Нет: нужна четвёртая свеча'], 5]],
+        [['До модели один шаг, цена убегает. Можно выставить лимитку заранее?', ['Нет: модель не сформирована', 'Нет: нужен откуп половины', 'Нет: лимитки лишь для перезахода'], 8],
+         ['Утром по «Герцогу» стоп. Можно ли перезаход по «Юрию»?', ['Нет: актив дня уже выбран', 'Нет: «Юрий» лишь до 10:00', 'Нет: после стопа день закрыт'], 4]],
+        [['Ждали поглощения одиночной 5m свечи, но появилась вторая. Первая теперь…', ['Не важна для модели', 'Важна до её инверсии', 'Важна как уровень стопа'], 7],
+         ['В 09:30 Лондон снял максимум Азии. На каком ТФ сопровождаем модель?', ['5m: выход за Азию', '1m: это открытие Европы', '15m: там ведётся структура'], 6]],
+        [['Имбаланса, толкавшего цену к ликвидности, нет. Может ли модель сложиться?', ['Да: треть и поглощение', 'Да: треть и свип тенью', 'Да: поглощение без трети'], 7],
+         ['Тейк на дальнем максимуме, в зоне стопа есть суб-структура. Где б/у?', ['На суб-структуре у стопа', 'На точной котировке входа', 'На суб-структуре у тейка'], 9]],
+        [['Тейк обычный, не исторический. Пройдено полпути. Что со стопом?', ['Остаётся на месте', 'Уходит в точку входа', 'Уходит к суб-структуре'], 9],
+         ['Лимитка не сработала, цена ушла, но до цели не дошла. Что дальше?', ['Ждём ретест лимиткой', 'Догоняем по рынку', 'Двигаем лимитку к цене'], 8]],
+        [['У какого сетапа 1H — старший таймфрейм, а 5m — средний?', ['У минутного', 'У 5-минутного', 'У свингового'], 5],
+         ['Стоп уже в +2%. Куда дальше ведём позицию?', ['К следующей структурной цели', 'К отметке ровно 1:3 от входа', 'К закрытию сессии Нью-Йорка'], 9]],
+        [['Первый вход дал минус. Увеличить цель перезахода, чтобы отбить стоп?', ['Нет: цель под 1:2', 'Нет: цель та же в пунктах', 'Нет: максимум под 1:3'], 10],
+         ['5-минутная модель сложилась на открытии Нью-Йорка. Берём?', ['Нет: вне окна до 12:15', 'Нет: там только минутки', 'Нет: нужны три Азии'], 6]],
+        [['Тейк ставится без отклонений. Кому всё же разрешены 1–2 пункта?', ['Одному из двух братьев', 'Обоим при дальней цели', 'Тому, чей стоп короче'], 8],
+         ['Утром сделка по «Герцогу», вечером свинг по «Юрию». Сколько сделок ещё можно?', ['Ни одной', 'Одну: свинг не в счёт', 'Одну: только перезаход'], 5]]
+    ];
+    TRICK.forEach((list, i) => list.forEach(q => WEEKS[i].push([...q, true])));
+    TRICK.forEach((q, i) => WEEKS[i].push([...q, true]));
+
     const monday = (() => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; });
     const weekNo = () => Math.round((monday() - new Date(2026, 11, 21, 12)) / 6048e5);
     const read = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
@@ -9206,6 +9281,147 @@ const outerH = rect.height + 48;
         renderReportsFeed();
     }
 
+        let hold = null; // вопрос, который ждёт своего появления
+    const wqBlock = i => document.querySelectorAll('#weekend-checklist-container .wq')[i];
+
+    // Бегущая тень по контуру: зелёная или красная
+    function wqRunner(index, ok) {
+        const el = wqBlock(index);
+        if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const w = el.offsetWidth, h = el.offsetHeight, s = 48, res = .5;
+        const rgb = ok ? '66,215,165' : '239,67,96';
+
+        const canvas = document.createElement('canvas');
+        canvas.width = (w + s * 2) * res;
+        canvas.height = (h + s * 2) * res;
+        canvas.style.cssText = `position:fixed;z-index:70;pointer-events:none;width:${w + s * 2}px;height:${h + s * 2}px`;
+        document.body.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(res, res);
+        ctx.translate(s, s);
+
+        const dot = document.createElement('canvas');
+        dot.width = dot.height = 64;
+        const d = dot.getContext('2d');
+        const soft = d.createRadialGradient(32, 32, 0, 32, 32, 32);
+        soft.addColorStop(0, `rgba(${rgb},1)`);
+        soft.addColorStop(.5, `rgba(${rgb},.4)`);
+        soft.addColorStop(1, `rgba(${rgb},0)`);
+        d.fillStyle = soft;
+        d.fillRect(0, 0, 64, 64);
+
+        const around = 2 * (w + h);
+        const point = p => {
+            p = ((p % around) + around) % around;
+            if (p < w) return [p, 0];
+            if (p < w + h) return [w, p - w];
+            if (p < 2 * w + h) return [w - (p - w - h), h];
+            return [0, h - (p - 2 * w - h)];
+        };
+
+        const laps = 1.1 + Math.random() * .3; // каждый раз по-разному
+        const run = 420 + laps * 260;
+        const from = Math.random();
+        const began = performance.now();
+
+        canvas.animate(
+            [{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 1, offset: .65 }, { opacity: 0 }],
+            { duration: run + 500, fill: 'both' }).onfinish = () => canvas.remove();
+
+        (function draw(now) {
+            const r = wqBlock(index)?.getBoundingClientRect();
+            if (r) { canvas.style.left = `${r.left - s}px`; canvas.style.top = `${r.top - s}px`; }
+            const t = Math.min(1, Math.max(0, (now - began) / run));
+            const head = (from + laps * t * t * (3 - 2 * t)) * around;
+            ctx.clearRect(-s, -s, w + s * 2, h + s * 2);
+            for (let i = 0; i < 40; i++) {
+                const [x, y] = point(head - i / 40 * around * .35);
+                ctx.globalAlpha = (1 - i / 40) * .55;
+                ctx.drawImage(dot, x - 34, y - 34, 68, 68);
+            }
+            ctx.globalAlpha = 1;
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath();
+            ctx.roundRect(0, 0, w, h, 14);
+            ctx.fill();
+            ctx.globalCompositeOperation = 'source-over';
+            if (canvas.isConnected) requestAnimationFrame(draw);
+        })(began);
+    }
+
+    // Треск: короткий синтезированный звук, без файлов
+    function wqCrack(delay) {
+        const Audio = window.AudioContext || window.webkitAudioContext;
+        if (!Audio) return;
+        const ac = new Audio();
+        const buf = ac.createBuffer(1, ac.sampleRate * .55, ac.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+            const fade = (1 - i / data.length) ** 2;
+            data[i] = (Math.random() * 2 - 1) * (Math.random() < .004 ? 1 : .07) * fade;
+        }
+        const src = ac.createBufferSource();
+        const gain = ac.createGain();
+        gain.gain.value = .35;
+        src.buffer = buf;
+        src.connect(gain).connect(ac.destination);
+        src.onended = () => ac.close();
+        src.start(ac.currentTime + delay);
+    }
+
+    function wqRise(index) {
+        hold = null;
+        const el = wqBlock(index);
+        if (!el) return;
+        el.classList.remove('wq-hold');
+        el.classList.add('wq-rise');
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+        // Строка рассыпается в пыль слева направо
+    function wqDust(index) {
+        const block = document.querySelectorAll('#weekend-checklist-container .wq')[index];
+        if (!block || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const w = block.clientWidth, h = 46, k = window.devicePixelRatio || 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = w * k;
+        canvas.height = h * k;
+        canvas.style.cssText = `position:absolute;left:0;bottom:0;width:${w}px;height:${h}px;pointer-events:none`;
+        block.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(k, k);
+
+        const mix = (a, b, t) => Math.round(a + (b - a) * t);
+        const parts = Array.from({ length: Math.round(w * 1.4) }, () => {
+            const x = Math.random() * w, t = x / w;
+            return {
+                x, y: h - 2 + Math.random() * 1.2,
+                dx: -6 + Math.random() * 30, dy: 6 + Math.random() * 34,
+                size: .8 + Math.random() * 1.2,
+                delay: t * 650 + Math.random() * 150,
+                life: 600 + Math.random() * 600,
+                color: `rgb(${mix(66, 231, t)},${mix(215, 179, t)},${mix(165, 75, t)})`
+            };
+        });
+
+        const start = performance.now();
+        (function draw(now) {
+            const time = now - start;
+            ctx.clearRect(0, 0, w, h);
+            parts.forEach(p => {
+                const q = Math.min(1, Math.max(0, (time - p.delay) / p.life));
+                if (q === 1) return;
+                const move = 1 - (1 - q) ** 2;
+                ctx.globalAlpha = 1 - q;
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x + p.dx * move, p.y - p.dy * move, p.size, p.size);
+            });
+            if (time < 2100 && canvas.isConnected) requestAnimationFrame(draw);
+            else canvas.remove();
+        })(start);
+    }
+
     function render(fresh) {
         const box = document.getElementById('weekend-checklist-container');
         if (!box) return;
@@ -9220,26 +9436,25 @@ const outerH = rect.height + 48;
         const waits = i => fresh && i === newest && i > 0 && answers[i - 1] === undefined;
 
         let html = `
-            <div class="flex justify-between text-[11px] text-gray-400"><span>Неделя ${n + 1} · польза выходных</span><span class="text-amber-300 font-bold">${score}%</span></div>
-            <div class="h-1.5 rounded-full bg-white/5 overflow-hidden"><div class="h-full transition-all duration-700" style="width:${score}%;background:linear-gradient(90deg,#42d7a5,#e7b34b)"></div></div>
             ${hidden(1, s.truth)}${questions.map((_, q) => hidden(q + 2, answers[q] === 0)).join('')}
             <div class="wq"><button type="button" data-truth ${s.truth ? 'disabled' : ''} class="flex items-start gap-3 text-left">
                 <span class="w-5 h-5 shrink-0 rounded-md border border-amber-500/40 flex items-center justify-center text-amber-300">${s.truth ? '<i class="fa-solid fa-check"></i>' : ''}</span>
-                <span class="text-gray-200">${truth}</span></button>${s.truth ? '<div class="wq-line"></div>' : ''}</div>`;
+                <span class="text-gray-200">${truth}</span></button></div>`;
 
-        questions.forEach(([text, options, stage], q) => {
+        questions.forEach(([text, options, stage, trick], q) => {
             if (!s.truth || (q > 0 && answers[q - 1] === undefined)) return;
             const picked = answers[q];
             const done = picked !== undefined;
             const order = options.map((_, i) => (i + s.week + q + 1 + options.length) % options.length);
-            html += `<div class="wq ${waits(q + 1) ? 'wait' : ''}" style="--t:20s">
-                <p class="text-white font-semibold mb-2">${text}</p>
+           html += `<div class="wq ${trick ? 'wq-trick' : ''} ${!trick && waits(q + 1) ? 'wait' : ''} ${hold === q + 1 ? 'wq-hold' : ''}" style="--t:15s">
+    ${trick ? '<span class="wq-tag"><i class="fa-solid fa-eye"></i> Вопрос с подвохом</span>' : ''}
+    <p class="text-white font-semibold mb-2">${text}</p>
                 <div class="flex flex-wrap gap-2">${order.map(i => `<button type="button" data-q="${q}" data-i="${i}" ${done ? 'disabled' : ''}
                     class="wq-opt ${done && i === 0 && picked === 0 ? 'ok' : ''} ${done && i === picked && picked !== 0 ? 'bad' : ''}">${options[i]}</button>`).join('')}</div>
                 ${!done ? '' : picked === 0
                     ? '<p class="mt-2 text-emerald-400">Верно. Польза выходных растёт.</p>'
                     : `<p class="mt-2 text-rose-300">Неверно. <button type="button" data-stage="${stage}" class="underline underline-offset-4">Загляните в этап ${stage}</button> — это очень полезно.</p>`}
-                <div class="wq-line"></div></div>`;
+                ${done || trick ? '' : '<div class="wq-line"></div>'}</div>`;
         });
         box.innerHTML = html;
 
@@ -9250,12 +9465,19 @@ const outerH = rect.height + 48;
             const b = e.target.closest('button');
             if (!b) return;
             const now = state();
-            if (b.dataset.truth !== undefined) { now.truth = true; commit(now); }
+            if (b.dataset.truth !== undefined) { now.truth = true; commit(now); wqDust(0); }
             else if (b.dataset.q !== undefined && now.a?.[b.dataset.q] === undefined) {
-                now.a = now.a || [];
-                now.a[b.dataset.q] = Number(b.dataset.i);
-                commit(now);
-            } else if (b.dataset.stage) {
+    const q = Number(b.dataset.q), choice = Number(b.dataset.i);
+    const trick = questions[q][3], nextTrick = questions[q + 1]?.[3];
+    const delay = trick ? 1500 : 900;
+    if (nextTrick) { hold = q + 2; wqCrack(delay / 1000); }
+    now.a = now.a || [];
+    now.a[q] = choice;
+    commit(now);
+    if (trick) wqRunner(q + 1, choice === 0);
+    else wqDust(q + 1);
+    if (nextTrick) setTimeout(() => wqRise(q + 2), delay);
+} else if (b.dataset.stage) {
                 closeWeekendModal();
                 toggleRuleModal();
                 activeRuleIndex = Number(b.dataset.stage);
@@ -9304,6 +9526,61 @@ const outerH = rect.height + 48;
         ], { duration: 1100, easing: 'cubic-bezier(.22,1,.36,1)' });
         busy = false;
     };
+})();
+</script>
+    <script>
+(function initWeekendGuide() {
+    const byId = id => document.getElementById(id);
+    let target = null;
+
+    function guide() {
+        const box = byId('weekend-checklist-container');
+        const status = byId('weekend-session-status');
+        if (!box || !status) return;
+
+        // Бэктесты считаем за всю неделю: и субботние, и воскресные
+        const monday = new Date();
+        monday.setHours(0, 0, 0, 0);
+        monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
+        const saved = JSON.parse(localStorage.getItem('local_backtest_reports') || '[]')
+            .filter(i => i.author === currentUser && i.id >= monday.getTime()).length;
+        const pending = (backtestImage1 ? 1 : 0) + (backtestImage2 ? 1 : 0);
+
+        const checks = [...box.querySelectorAll('input[id^="chk-"]')];
+        const correct = checks.filter(i => i.checked).length;
+        const percent = Math.round(correct / (checks.length || 1) * 70) + Math.min(2, saved + pending) * 15;
+        byId('weekend-session-bar').style.width = `${percent}%`;
+        byId('wk-percent').innerText = `${percent}%`;
+        byId('weekend-usefulness-score').innerText = `${percent}%`;
+
+        const truth = box.querySelector('[data-truth]:not(:disabled)');
+        const question = box.querySelector('[data-q]:not(:disabled)');
+        const slots = byId('backtest-section-slots').parentElement;
+        let text = '', next = null;
+
+        if (truth) { text = 'Отметь главное правило'; next = truth.closest('.wq'); }
+        else if (question) { text = 'Пройди вопросы'; next = question.closest('.wq'); }
+        else if (pending) { text = 'Сохрани результат'; next = document.querySelector('[onclick="saveWeekendActivity()"]'); }
+        else if (saved < 2) { text = saved ? 'Загрузи 2-й месяц' : 'Загрузи бэктесты'; next = slots; }
+
+        document.querySelectorAll('.wk-glow').forEach(el => el !== next && el.classList.remove('wk-glow'));
+        next?.classList.add('wk-glow');
+        target = next;
+
+        status.innerText = text ? `${text} ↓` : '';
+        byId('wk-bar-view').classList.toggle('hidden', !next);
+        byId('wk-done').classList.toggle('hidden', !!next);
+        byId('wk-done-percent').innerText = `${percent}%`;
+    }
+
+    const base = updateWeekendProgress;
+    updateWeekendProgress = function () {
+        base();
+        guide();
+    };
+
+    byId('weekend-session-status').addEventListener('click', () =>
+        target?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
 })();
 </script>
 </body>
