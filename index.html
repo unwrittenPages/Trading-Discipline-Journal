@@ -9742,8 +9742,22 @@ if (lastPointer === 'mouse') return;
         else if (pending) { text = 'Сохрани результат'; next = document.querySelector('[onclick="saveWeekendActivity()"]'); }
         else if (saved < 2) { text = saved ? 'Загрузи 2-й месяц' : 'Загрузи бэктесты'; next = slots; }
 
+                // После последнего вопроса тень ждёт конца бегущей тени и ещё 0,5 с
+        clearTimeout(guide.timer);
+        if (target?.classList.contains('wq') && next && !next.classList.contains('wq')) guide.at = Date.now() + 1800;
+        const wait = Math.max(0, (guide.at || 0) - Date.now());
+
         document.querySelectorAll('.wk-glow').forEach(el => el !== next && el.classList.remove('wk-glow'));
-        next?.classList.add('wk-glow');
+        if (next && !next.classList.contains('wk-glow')) {
+            const light = () => {
+                next.classList.add('wk-glow');
+                if (wait) next.animate(
+                    [{ boxShadow: '-14px -10px 32px -8px transparent, 14px 12px 34px -8px transparent', offset: 0 }],
+                    { duration: 900, easing: 'ease-in-out' });
+            };
+            if (wait) guide.timer = setTimeout(light, wait);
+            else light();
+        }
         target = next;
 
         status.innerText = text ? `${text} ↓` : '';
