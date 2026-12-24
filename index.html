@@ -8995,7 +8995,7 @@ const outerH = rect.height + 48;
                     <p>Рынок сегодня подождёт. Бэктест — основа трейдинга: здесь без спешки и риска тренируется глаз, проверяется система и растёт доверие к ней. А потом — отдых с близкими и благодарность Богу.</p>
                     <div class="flex flex-wrap items-center gap-3">
                         <button type="button" onclick="openWeekendModal()" class="text-xs px-4 py-2 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition">
-                            <i class="fa-solid fa-seedling mr-1.5"></i>Открыть бэктесты
+                            <i class="fa-solid fa-seedling mr-1.5"></i>Проводим выходные с пользой
                         </button>
                         <button type="button" onclick="cancelDayOff('${isoOf(now)}')" class="text-[11px] text-gray-500 hover:text-gray-300 underline underline-offset-4">Отменить выходной</button>
                     </div>
@@ -9040,6 +9040,184 @@ const outerH = rect.height + 48;
             closeMwCellModal();
             cancelDayOff(iso);
         };
+    };
+})();
+</script>
+    <style>
+.wq{border:1px solid rgba(255,255,255,.08);background:rgba(6,7,12,.55);border-radius:.9rem;padding:.85rem;position:relative;overflow:hidden;animation:wqIn .45s ease both}
+.wq-line{position:absolute;left:0;bottom:0;height:2px;width:100%;background:linear-gradient(90deg,#42d7a5,#e7b34b);transform-origin:left}
+.wq.wait .wq-line{animation:wqLine var(--t) linear forwards}
+.wq.wait button{opacity:.45;pointer-events:none}
+.wq-opt{font-size:11px;padding:.4rem .75rem;border-radius:999px;border:1px solid rgba(231,179,75,.3);color:#e2e8f0;transition:.2s;text-align:left}
+.wq-opt:not(:disabled):hover{background:rgba(231,179,75,.15);transform:translateY(-1px)}
+.wq-opt.ok{border-color:#42d7a5;background:rgba(66,215,165,.15);color:#6ee7b7}
+.wq-opt.bad{border-color:#ef4360;background:rgba(239,67,96,.14);color:#fda4af}
+@keyframes wqIn{from{opacity:0;transform:translateY(10px)}}
+@keyframes wqLine{from{transform:scaleX(0)}}
+</style>
+<script>
+(function initWeekendQuiz() {
+    // Неделя: [важная истина, вопрос, вопрос]. Вопрос: [текст, варианты (первый верный), этап]
+    const WEEKS = [
+    ['Дисциплина и полная капитуляция перед системой — залог сохранности капитала.',
+     ['Где строго ведётся анализ рыночной структуры?', ['15m', '5m', '1H'], 2],
+     ['Сколько свечей должны закрыться телом за экстремумом для истинного слома?', ['3–4', '1–2', 'Хватит тени'], 2]],
+    ['Вход в рынок — только с холодной и чистой головой.',
+     ['Цена пробила уровень тенью и вернулась. Это…', ['Свип, слом не ставим', 'BoS', 'CHoCH'], 2],
+     ['На каком ТФ определяется контекст и моментум дня?', ['5m', '15m', '1D'], 2]],
+    ['Цена возможного стоп-лосса принята заранее, ещё до входа.',
+     ['Три Азии подряд идут в одну сторону. Что делаем?', ['Работаем только туда', 'Ищем разворот', 'Не торгуем'], 2],
+     ['Какая ликвидность служит магнитной целью?', ['Оставленная нетронутой', 'Уже снятая', 'Любая ближайшая'], 2]],
+    ['Один взял актив в работу — второй для тебя сегодня не существует.',
+     ['Что решает, какой актив взят в отработку?', ['Время манипуляции', 'Красота картинки', 'Размер стопа'], 4],
+     ['Через 5 минут на втором активе «сделка века». Твои действия?', ['Не вхожу', 'Вхожу половиной риска', 'Вхожу, если 1:3'], 4]],
+    ['Вне окна 09:00–12:15 манипуляции не рассматриваются.',
+     ['Франкфурт снял максимум Азии. Какой это сетап?', ['5-минутный', 'Минутный', 'Свинговый'], 6],
+     ['Цена сняла структурный экстремум до манипуляции. Что с сетапом?', ['Аннулирован', 'Усиливается', 'Ждём ретест'], 6]],
+    ['Сначала модель, потом ордер. Без модели входа нет.',
+     ['Какую часть манипуляции должен сразу перекрыть откуп?', ['Минимум 1/3', 'Минимум 1/4', 'Ровно половину'], 7],
+     ['Какого набора для активации модели НЕ достаточно?', ['Инверсия без трети', 'Треть и инверсия', 'Треть и поглощение'], 7]],
+    ['Риск на сделку — строго 1% от депозита.',
+     ['Ближний уровень даёт всего 1:1.7. Как входить?', ['Лимиткой по лучшей цене', 'По рынку', 'По рынку с целью 1:1.7'], 8],
+     ['Цена дошла до цели без ретеста. Что с лимиткой?', ['Удаляется', 'Остаётся до вечера', 'Двигается за ценой'], 8]],
+    ['После входа терминал полностью закрывается.',
+     ['Куда переносится стоп после закрытия 5m телом за целью?', ['В плюс +2%', 'В безубыток', 'Остаётся на месте'], 9],
+     ['По какой свече оценивается пробитие цели у 1m сетапа?', ['5m', '1m', '15m'], 9]],
+    ['Максимум две сделки в сутки для всех сетапов суммарно.',
+     ['С какого времени разрешена точка входа при перезаходе?', ['С 10:00', 'С 09:30', 'С 11:00'], 10],
+     ['Что обязательно для перезахода?', ['Повторное переснятие 5m пула', 'Просто откат', 'Желание отыграться'], 10]],
+    ['День закрыт только тогда, когда сделка записана в журнал.',
+     ['Сколько скриншотов прикрепляется к сделке?', ['Два: вход и выход', 'Один: вход', 'Один: итог'], 11],
+     ['Риск/прибыль по свинговой сделке?', ['1:2', '1:3', '1:1.5'], 5]]
+    ];
+
+    const monday = (() => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; });
+    const weekNo = () => Math.round((monday() - new Date(2026, 11, 21, 12)) / 6048e5);
+    const read = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+    const quizKey = () => `weekend_quiz_${currentUser}`;
+    const state = () => { const s = read(quizKey()); return s.week === weekNo() ? s : { week: weekNo(), truth: false, a: [] }; };
+    const remote = () => window.fbSDK.ref(dbInstance, `${DB_NODE_NAME}_mw/quiz/${currentUser}/${weekNo()}`);
+    let bound = '';
+
+    // Прошлые отметки стираются с новой неделей
+    function dropOld() {
+        ALL_USERS.forEach(u => {
+            const k = `weekend_checklist_${u}`;
+            if (localStorage.getItem(k) && read(k).week !== weekNo()) localStorage.removeItem(k);
+        });
+    }
+
+    function save(s) {
+        localStorage.setItem(quizKey(), JSON.stringify(s));
+        localStorage.setItem(`weekend_checklist_${currentUser}`, JSON.stringify({
+            week: s.week, chk_1: s.truth, chk_2: s.a[0] !== undefined, chk_3: s.a[1] !== undefined
+        }));
+    }
+
+    function commit(s) {
+        save(s);
+        if (isFirebaseConnected && dbInstance) window.fbSDK.set(remote(), s).catch(console.error);
+        render(true);
+        updateWeekendProgress();
+        renderReportsFeed();
+    }
+
+    function render(fresh) {
+        const box = document.getElementById('weekend-checklist-container');
+        if (!box) return;
+        const s = state();
+        const n = ((s.week % WEEKS.length) + WEEKS.length) % WEEKS.length;
+        const [truth, ...questions] = WEEKS[n];
+        const answers = s.a || [];
+        const score = (s.truth ? 34 : 0) + answers.filter(x => x === 0).length * 33;
+        const hidden = (i, on) => `<input type="checkbox" class="hidden" id="chk-${i}" ${on ? 'checked' : ''}>`;
+        const newest = !s.truth ? 0 : Math.min(answers.length + 1, 2);
+        const waits = i => fresh && i === newest && i > 0 && answers[i - 1] === undefined;
+
+        let html = `
+            <div class="flex justify-between text-[11px] text-gray-400"><span>Неделя ${n + 1} · польза выходных</span><span class="text-amber-300 font-bold">${score}%</span></div>
+            <div class="h-1.5 rounded-full bg-white/5 overflow-hidden"><div class="h-full transition-all duration-700" style="width:${score}%;background:linear-gradient(90deg,#42d7a5,#e7b34b)"></div></div>
+            ${hidden(1, s.truth)}${hidden(2, answers.length > 0)}${hidden(3, answers.length > 1)}
+            <div class="wq"><button type="button" data-truth ${s.truth ? 'disabled' : ''} class="flex items-start gap-3 text-left">
+                <span class="w-5 h-5 shrink-0 rounded-md border border-amber-500/40 flex items-center justify-center text-amber-300">${s.truth ? '<i class="fa-solid fa-check"></i>' : ''}</span>
+                <span class="text-gray-200">${truth}</span></button>${s.truth ? '<div class="wq-line"></div>' : ''}</div>`;
+
+        questions.forEach(([text, options, stage], q) => {
+            if (!s.truth || (q === 1 && answers[0] === undefined)) return;
+            const picked = answers[q];
+            const done = picked !== undefined;
+            const order = options.map((_, i) => (i + s.week + q + 1 + options.length) % options.length);
+            html += `<div class="wq ${waits(q + 1) ? 'wait' : ''}" style="--t:6s">
+                <p class="text-white font-semibold mb-2">${text}</p>
+                <div class="flex flex-wrap gap-2">${order.map(i => `<button type="button" data-q="${q}" data-i="${i}" ${done ? 'disabled' : ''}
+                    class="wq-opt ${done && i === 0 && picked === 0 ? 'ok' : ''} ${done && i === picked && picked !== 0 ? 'bad' : ''}">${options[i]}</button>`).join('')}</div>
+                ${!done ? '' : picked === 0
+                    ? '<p class="mt-2 text-emerald-400">Верно. Польза выходных растёт.</p>'
+                    : `<p class="mt-2 text-rose-300">Неверно. <button type="button" data-stage="${stage}" class="underline underline-offset-4">Загляните в этап ${stage}</button> — это очень полезно.</p>`}
+                <div class="wq-line"></div></div>`;
+        });
+        box.innerHTML = html;
+
+        box.querySelectorAll('.wq.wait').forEach(el =>
+            el.querySelector('.wq-line').addEventListener('animationend', () => el.classList.remove('wait')));
+
+        box.onclick = e => {
+            const b = e.target.closest('button');
+            if (!b) return;
+            const now = state();
+            if (b.dataset.truth !== undefined) { now.truth = true; commit(now); }
+            else if (b.dataset.q !== undefined && now.a?.[b.dataset.q] === undefined) {
+                now.a = now.a || [];
+                now.a[b.dataset.q] = Number(b.dataset.i);
+                commit(now);
+            } else if (b.dataset.stage) {
+                closeWeekendModal();
+                toggleRuleModal();
+                activeRuleIndex = Number(b.dataset.stage);
+                renderRulesModalList();
+            }
+        };
+    }
+
+    // Вызывается при каждом открытии окна выходных
+    loadSavedChecklistState = function () {
+        dropOld();
+        render(false);
+        const key = `${currentUser}_${weekNo()}`;
+        if (bound !== key && isFirebaseConnected && dbInstance) {
+            bound = key;
+            window.fbSDK.onValue(remote(), snap => {
+                const s = snap.val();
+                if (!s || key !== `${currentUser}_${weekNo()}`) return;
+                save({ ...s, a: s.a || [] });
+                render(false);
+                updateWeekendProgress();
+            });
+        }
+    };
+    dropOld();
+
+    // Плавная смена секции после «Дня покоя»
+    const mark = window.markDayOff;
+    let busy = false;
+    window.markDayOff = async function () {
+        if (busy) return;
+        busy = true;
+        const from = ['session-timer-card', 'wizard-container']
+            .map(id => document.getElementById(id))
+            .find(el => el && !el.classList.contains('hidden'));
+        const out = from?.animate(
+            [{ opacity: 1, transform: 'scale(1)', filter: 'blur(0)' }, { opacity: 0, transform: 'scale(.96)', filter: 'blur(8px)' }],
+            { duration: 380, easing: 'ease-in', fill: 'forwards' });
+        if (out) await out.finished;
+        mark();
+        out?.cancel();
+        document.getElementById('completed-day-card')?.animate([
+            { opacity: 0, transform: 'translateY(18px) scale(.97)', boxShadow: '0 0 0 rgba(231,179,75,0)' },
+            { opacity: 1, transform: 'none', boxShadow: '0 0 55px rgba(231,179,75,.35)', offset: .6 },
+            { opacity: 1, transform: 'none', boxShadow: '0 0 0 rgba(231,179,75,0)' }
+        ], { duration: 1100, easing: 'cubic-bezier(.22,1,.36,1)' });
+        busy = false;
     };
 })();
 </script>
