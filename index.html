@@ -9157,8 +9157,7 @@ if (lastPointer === 'mouse') return;
  .wq.wq-trick { border-color: rgba(239,67,96,.55); background: linear-gradient(135deg, rgba(239,67,96,.12), rgba(6,7,12,.55) 60%); }
 .wq-tag { display: inline-flex; align-items: center; gap: 6px; margin-bottom: .5rem; font-size: 10px; font-weight: 700; color: #fda4af; }
 .wq.wq-hold { display: none; }
-.wq.wq-trick.wk-glow { animation-name: wkGlowRed !important; }
-        @keyframes wkGlowRed {
+@keyframes wkGlowRed {
     from { box-shadow: -14px -10px 32px -8px rgba(239,67,96,.32), 14px 12px 34px -8px rgba(239,67,96,.05); }
     to   { box-shadow: -14px -10px 32px -8px rgba(239,67,96,.05), 14px 12px 34px -8px rgba(239,67,96,.32); }
 }
@@ -9514,7 +9513,7 @@ if (lastPointer === 'mouse') return;
         const T = 4000, box = el.parentElement;
         const h = el.offsetHeight;
         const { paddingTop, paddingBottom, marginTop } = getComputedStyle(el);
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        wqScroll(el);
         el.style.pointerEvents = 'none';
         el.style.transformOrigin = 'top center';
 
@@ -9550,6 +9549,27 @@ if (lastPointer === 'mouse') return;
             const env = Math.sin(Math.PI * Math.min(1, i / 60)) * 2.6;
             return { translate: `${(Math.random() - .5) * env}px ${(Math.random() - .5) * env * 1.6}px` };
         }), { duration: T });
+    }
+
+        // Медленная мягкая прокрутка: блок встаёт по центру окна
+    function wqScroll(el, done) {
+        const panel = el.closest('.overflow-y-auto');
+        if (!panel) return done?.();
+        const p = panel.getBoundingClientRect(), r = el.getBoundingClientRect();
+        const from = panel.scrollTop;
+        const to = Math.max(0, Math.min(panel.scrollHeight - panel.clientHeight,
+            from + r.top - p.top - (panel.clientHeight - r.height) / 2));
+        const time = 1400, began = performance.now();
+        panel.style.scrollBehavior = 'auto';
+
+        (function step(now) {
+            const t = Math.min(1, Math.max(0, (now - began) / time));
+            const k = t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+            panel.scrollTop = from + (to - from) * k;
+            if (t < 1) return requestAnimationFrame(step);
+            panel.style.scrollBehavior = '';
+            done?.();
+        })(began);
     }
 
     // Линия под отвеченным вопросом просто плавно гаснет
@@ -9624,10 +9644,17 @@ if (lastPointer === 'mouse') return;
     commit(now);
     wqRunner(q + 1, choice === 0);
     if (!trick) wqDust(q + 1, choice === 0, part);
-        // После тени вокруг вопроса плавно переходим к следующему
+            // Линия следующего вопроса ждёт, пока он не встанет на место
+    const nextLine = nextTrick ? null : wqBlock(q + 2)?.querySelector('.wq-line');
+    if (nextLine) nextLine.style.animationPlayState = 'paused';
+
+    // После тени вокруг вопроса плавно переходим к следующему
     setTimeout(() => {
-        if (nextTrick) wqRise(q + 2);
-        else wqBlock(q + 2)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (nextTrick) return wqRise(q + 2);
+        const next = wqBlock(q + 2);
+        if (next) wqScroll(next, () => {
+            if (nextLine) nextLine.style.animationPlayState = 'running';
+        });
     }, delay);
 } else if (b.dataset.stage) {
                 closeWeekendModal();
