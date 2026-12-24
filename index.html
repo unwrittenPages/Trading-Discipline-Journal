@@ -9141,9 +9141,17 @@ if (lastPointer === 'mouse') return;
 @media (max-width:320px){.completed-head{flex-direction:column;text-align:center}}
 @keyframes wqLine{from{transform:scaleX(0)}}
         .wk-glow { animation: wkGlow 4.5s ease-in-out infinite alternate !important; }
-@keyframes wkGlow {
-    from { box-shadow: -14px -10px 32px -8px rgba(231,179,75,.32), 14px 12px 34px -8px rgba(231,179,75,.05); }
-    to   { box-shadow: -14px -10px 32px -8px rgba(231,179,75,.05), 14px 12px 34px -8px rgba(231,179,75,.32); }
+@keyframes wkGlowRed {
+    from { box-shadow: -14px -10px 32px -8px rgba(239,67,96,.32), 14px 12px 34px -8px rgba(239,67,96,.05); }
+    to   { box-shadow: -14px -10px 32px -8px rgba(239,67,96,.05), 14px 12px 34px -8px rgba(239,67,96,.32); }
+}
+        .wk-glow.wk-glow-soft {
+    animation: wkGlowIn .9s ease-in-out both,
+               wkGlow 4.5s ease-in-out .9s infinite alternate !important;
+}
+@keyframes wkGlowIn {
+    from { box-shadow: -14px -10px 32px -8px rgba(231,179,75,0), 14px 12px 34px -8px rgba(231,179,75,0); }
+    to   { box-shadow: -14px -10px 32px -8px rgba(231,179,75,.32), 14px 12px 34px -8px rgba(231,179,75,.05); }
 }
 #wk-done:not(.hidden) {
     display: flex; align-items: flex-start; gap: .75rem; padding: 1rem; border-radius: 1rem;
