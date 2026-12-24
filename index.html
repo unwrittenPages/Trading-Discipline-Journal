@@ -9110,7 +9110,7 @@ const outerH = rect.height + 48;
 .wq{border:1px solid rgba(255,255,255,.08);background:rgba(6,7,12,.55);border-radius:.9rem;padding:.85rem;position:relative;overflow:hidden}
 .wq-line{position:absolute;left:0;bottom:0;height:2px;width:100%;background:linear-gradient(90deg,#42d7a5,#e7b34b);transform-origin:left}
 .wq.wait .wq-line{animation:wqLine var(--t) linear forwards}
-.wq.wait button{opacity:.45;pointer-events:none}
+
 .wq-opt{font-size:11px;padding:.4rem .75rem;border-radius:999px;border:1px solid rgba(231,179,75,.3);color:#e2e8f0;transition:background-color .2s,border-color .2s,color .2s;text-align:left}
 .wq-opt:not(:disabled):hover{background:rgba(231,179,75,.15)}
 .wq-opt.ok{border-color:#42d7a5;background:rgba(66,215,165,.15);color:#6ee7b7}
@@ -9242,8 +9242,21 @@ const outerH = rect.height + 48;
         [['Тейк ставится без отклонений. Кому всё же разрешены 1–2 пункта?', ['Одному из двух братьев', 'Обоим при дальней цели', 'Тому, чей стоп короче'], 8],
          ['Утром сделка по «Герцогу», вечером свинг по «Юрию». Сколько сделок ещё можно?', ['Ни одной', 'Одну: свинг не в счёт', 'Одну: только перезаход'], 5]]
     ];
-    TRICK.forEach((list, i) => list.forEach(q => WEEKS[i].push([...q, true])));
-    TRICK.forEach((q, i) => WEEKS[i].push([...q, true]));
+      // Четвёртый вариант для каждого вопроса с подвохом
+    const FOURTH = [
+        ['Да: но только для минутки', 'Свип: свечей всего четыре'],
+        ['На тейк и точку б/у', 'Да: снятие было до 10:00'],
+        ['Нет: третья должна быть доджи', 'Нет: пин-бар не может быть центром'],
+        ['Нет: ждём закрытия на 15m', 'Нет: перезаход только свингом'],
+        ['Не важна лишь для 5m сетапа', '1m: до Нью-Йорка всё внутри Азии'],
+        ['Нет: без FVG это лишь свип', 'На хвосте свечи снятия'],
+        ['Уходит на половину риска', 'Удаляем лимитку и сетап'],
+        ['У минутного и 5-минутного', 'К ближайшему 1m экстремуму'],
+        ['Нет: цель строго под 1:1.5', 'Да: лимит сделок не исчерпан'],
+        ['Тому, кто вошёл вторым по времени', 'Одну: перезаход по «Юрию»']
+    ];
+    TRICK.forEach((list, i) => list.forEach(([text, options, stage], j) =>
+        WEEKS[i].push([text, [...options, FOURTH[i][j]], stage, true])));
 
     const monday = (() => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; });
     const weekNo = () => Math.round((monday() - new Date(2026, 11, 21, 12)) / 6048e5);
@@ -9463,36 +9476,43 @@ const outerH = rect.height + 48;
             return { translate: `${(Math.random() - .5) * env}px ${(Math.random() - .5) * env * 1.6}px` };
         }), { duration: T });
 
-        // Трещины
+               // Чёрные трещины в глубину, только в пределах этого вопроса
+        const w = el.offsetWidth;
         const k = Math.min(2, window.devicePixelRatio || 1);
         const canvas = document.createElement('canvas');
-        canvas.width = W * k;
-        canvas.height = H * k;
-        canvas.style.cssText = `position:fixed;z-index:70;pointer-events:none;width:${W}px;height:${H}px`;
+        canvas.width = w * k;
+        canvas.height = h * k;
+        canvas.style.cssText = `position:fixed;z-index:70;pointer-events:none;width:${w}px;height:${h}px`;
         document.body.appendChild(canvas);
         const ctx = canvas.getContext('2d');
         ctx.scale(k, k);
         ctx.lineCap = ctx.lineJoin = 'round';
 
         const rand = (a, b) => a + Math.random() * (b - a);
-        const cracks = [-1, 1].map(dir => ({
-            start: 0, dur: .35, width: 2.2,
-            pts: Array.from({ length: 15 }, (_, i) => [W / 2 + dir * i / 14 * (W / 2 - 4), H / 2 + (i ? rand(-9, 9) : 0)])
-        }));
-        cracks.slice().forEach(main => {
-            for (let n = 2; n < 14; n += 2) {
-                let [x, y] = main.pts[n];
-                const angle = (Math.random() < .5 ? -1 : 1) * Math.PI / 2 + rand(-.7, .7);
-                const pts = [[x, y]];
-                for (let s = 0; s < 5; s++) {
-                    const a = angle + rand(-.6, .6), step = rand(8, 18);
-                    pts.push([x += Math.cos(a) * step, y += Math.sin(a) * step]);
-                }
-                cracks.push({ start: n / 14 * .35, dur: .25, width: 1, pts });
+        const walk = (x, y, angle, count, step) => {
+            const pts = [[x, y]];
+            for (let i = 0; i < count; i++) {
+                const a = angle + rand(-.8, .8), len = rand(step * .5, step * 1.5);
+                pts.push([x += Math.cos(a) * len, y += Math.sin(a) * len]);
             }
-        });
-        const embers = Array.from({ length: 70 }, () => ({
-            x: rand(8, W - 8), rise: rand(30, 100), drift: rand(-14, 14), start: rand(.12, .6), size: rand(.8, 2.4)
+            return pts;
+        };
+
+        // Каждый раз новые очаги: в разных местах и в разное время
+        const cracks = [];
+        const spots = 9;
+        for (let n = 0; n < spots; n++) {
+            const x = (n + rand(.1, .9)) / spots * w, y = rand(h * .15, h * .85);
+            const start = rand(.18, .6), angle = rand(0, Math.PI * 2);
+            [angle, angle + Math.PI + rand(-.6, .6)].forEach(a => {
+                const pts = walk(x, y, a, 6, 13);
+                cracks.push({ start, dur: rand(.1, .2), width: rand(1.6, 3), pts });
+                const [bx, by] = pts[3];
+                cracks.push({ start: start + .07, dur: .1, width: 1, pts: walk(bx, by, a + rand(.9, 1.6), 3, 9) });
+            });
+        }
+        const embers = Array.from({ length: 45 }, () => ({
+            x: rand(8, w - 8), y: rand(h * .3, h), rise: rand(20, 70), start: rand(.2, .65), size: rand(.8, 2)
         }));
 
         const trace = (pts, part) => {
@@ -9509,58 +9529,64 @@ const outerH = rect.height + 48;
         const began = performance.now();
         (function draw(now) {
             const t = Math.min(1, (now - began) / T);
-            const r = el.getBoundingClientRect();
             if (t >= 1 || !el.offsetWidth) return canvas.remove();
-            canvas.style.left = `${r.left - 12}px`;
-            canvas.style.top = `${r.top + r.height / 2 - H / 2}px`;
-            ctx.clearRect(0, 0, W, H);
+            const r = el.getBoundingClientRect();
+            canvas.style.left = `${r.left}px`;
+            canvas.style.top = `${r.top}px`;
+            ctx.clearRect(0, 0, w, h);
 
-            const fade = t < .65 ? 1 : 1 - (t - .65) / .35;
-            const open = Math.sin(Math.PI * Math.min(1, t / .8));
+            const fade = t < .7 ? 1 : 1 - (t - .7) / .3;
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, w, Math.min(h, r.height));
+            ctx.clip();
 
-            // жар из глубины
-            const haze = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W / 2);
-            haze.addColorStop(0, `rgba(239,67,96,${.4 * open})`);
-            haze.addColorStop(1, 'rgba(239,67,96,0)');
-            ctx.fillStyle = haze;
-            ctx.fillRect(0, H / 2 - 80, W, 160);
-
-            cracks.forEach(c => {
+            // Слои от зарева к чёрной пустоте: так получается глубина
+            const layers = [
+                { extra: 9, color: '70, 0, 12', alpha: .55, blur: 22, shift: 0 },
+                { extra: 4, color: '239, 67, 96', alpha: .8, blur: 10, shift: -1 },
+                { extra: 2, color: '130, 8, 30', alpha: 1, blur: 4, shift: 0 },
+                { extra: 0, color: '0, 0, 0', alpha: 1, blur: 0, shift: 1 }
+            ];
+            layers.forEach(l => cracks.forEach(c => {
                 const part = Math.min(1, (t - c.start) / c.dur);
                 if (part <= 0) return;
-                const wide = c.width * (1 + 3 * open);
+                const open = 1 + 1.4 * Math.min(1, (t - c.start) * 3);
+                ctx.save();
+                ctx.translate(0, l.shift);
                 trace(c.pts, part);
-                ctx.shadowBlur = 0;
-                ctx.strokeStyle = `rgba(0,0,0,${.85 * fade})`;
-                ctx.lineWidth = wide + 3;
+                ctx.strokeStyle = `rgba(${l.color}, ${l.alpha * fade})`;
+                ctx.shadowColor = `rgba(${l.color}, ${fade})`;
+                ctx.shadowBlur = l.blur;
+                ctx.lineWidth = c.width * open + l.extra;
                 ctx.stroke();
-                ctx.shadowColor = '#ef4360';
-                ctx.shadowBlur = 16;
-                ctx.strokeStyle = `rgba(239,67,96,${fade})`;
-                ctx.lineWidth = wide;
-                ctx.stroke();
-                ctx.strokeStyle = `rgba(255,214,170,${fade})`;
-                ctx.lineWidth = wide * .3;
-                ctx.stroke();
-            });
+                ctx.restore();
+            }));
 
+            ctx.shadowColor = '#ef4360';
             ctx.shadowBlur = 8;
             embers.forEach(p => {
-                const q = (t - p.start) / .4;
+                const q = (t - p.start) / .35;
                 if (q <= 0 || q >= 1) return;
-                ctx.fillStyle = `rgba(255,150,110,${1 - q})`;
-                ctx.fillRect(p.x + p.drift * q, H / 2 - p.rise * q, p.size, p.size);
+                ctx.fillStyle = `rgba(239, 67, 96, ${1 - q})`;
+                ctx.fillRect(p.x, p.y - p.rise * q, p.size, p.size);
             });
+            ctx.restore();
             requestAnimationFrame(draw);
         })(began);
     }
 
-        // Строка рассыпается в пыль слева направо
-    function wqDust(index) {
+          // Линия окрашивается в цвет ответа и рассыпается в пыль слева направо
+    function wqDust(index, ok, part = 1) {
         const block = document.querySelectorAll('#weekend-checklist-container .wq')[index];
         if (!block || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
         const w = block.clientWidth, h = 46, k = window.devicePixelRatio || 1;
+        const length = w * Math.min(1, Math.max(.04, part));
+        const answered = ok !== undefined;
+        const tint = ok ? '66,215,165' : '239,67,96';
+        const hold = answered ? 320 : 0; // время на смену цвета
+
         const canvas = document.createElement('canvas');
         canvas.width = w * k;
         canvas.height = h * k;
@@ -9569,32 +9595,48 @@ const outerH = rect.height + 48;
         const ctx = canvas.getContext('2d');
         ctx.scale(k, k);
 
+        const base = ctx.createLinearGradient(0, 0, length, 0);
+        base.addColorStop(0, '#42d7a5');
+        base.addColorStop(1, '#e7b34b');
+
         const mix = (a, b, t) => Math.round(a + (b - a) * t);
-        const parts = Array.from({ length: Math.round(w * 1.4) }, () => {
-            const x = Math.random() * w, t = x / w;
+        const parts = Array.from({ length: Math.round(length * 1.4) }, () => {
+            const x = Math.random() * length, t = x / length;
             return {
                 x, y: h - 2 + Math.random() * 1.2,
                 dx: -6 + Math.random() * 30, dy: 6 + Math.random() * 34,
                 size: .8 + Math.random() * 1.2,
-                delay: t * 650 + Math.random() * 150,
+                delay: hold + t * 650 + Math.random() * 150,
                 life: 600 + Math.random() * 600,
-                color: `rgb(${mix(66, 231, t)},${mix(215, 179, t)},${mix(165, 75, t)})`
+                color: answered ? `rgb(${tint})` : `rgb(${mix(66, 231, t)},${mix(215, 179, t)},${mix(165, 75, t)})`
             };
         });
 
         const start = performance.now();
         (function draw(now) {
-            const time = now - start;
+            const time = Math.max(0, now - start);
             ctx.clearRect(0, 0, w, h);
+
+            // Ещё не распавшаяся часть линии
+            const cut = length * Math.min(1, Math.max(0, (time - hold) / 650));
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = base;
+            ctx.fillRect(cut, h - 2, length - cut, 2);
+            if (answered) {
+                ctx.globalAlpha = Math.min(1, time / hold);
+                ctx.fillStyle = `rgb(${tint})`;
+                ctx.fillRect(cut, h - 2, length - cut, 2);
+            }
+
             parts.forEach(p => {
                 const q = Math.min(1, Math.max(0, (time - p.delay) / p.life));
-                if (q === 1) return;
+                if (q === 0 || q === 1) return;
                 const move = 1 - (1 - q) ** 2;
                 ctx.globalAlpha = 1 - q;
                 ctx.fillStyle = p.color;
                 ctx.fillRect(p.x + p.dx * move, p.y - p.dy * move, p.size, p.size);
             });
-            if (time < 2100 && canvas.isConnected) requestAnimationFrame(draw);
+            if (time < 2100 + hold && canvas.isConnected) requestAnimationFrame(draw);
             else canvas.remove();
         })(start);
     }
@@ -9643,16 +9685,22 @@ const outerH = rect.height + 48;
             if (!b) return;
             const now = state();
             if (b.dataset.truth !== undefined) { now.truth = true; commit(now); wqDust(0); }
-            else if (b.dataset.q !== undefined && now.a?.[b.dataset.q] === undefined) {
+           else if (b.dataset.q !== undefined && now.a?.[b.dataset.q] === undefined) {
     const q = Number(b.dataset.q), choice = Number(b.dataset.i);
     const trick = questions[q][3], nextTrick = questions[q + 1]?.[3];
-    const delay = trick ? 1500 : 900;
+    const delay = 1500;
+
+    // Сколько линия успела пробежать к моменту ответа
+    const block = wqBlock(q + 1);
+    const line = block?.querySelector('.wq-line');
+    const part = line ? line.getBoundingClientRect().width / block.getBoundingClientRect().width : 1;
+
     if (nextTrick) { hold = q + 2; wqCrack(delay / 1000); }
     now.a = now.a || [];
     now.a[q] = choice;
     commit(now);
-    if (trick) wqRunner(q + 1, choice === 0);
-    else wqDust(q + 1);
+    wqRunner(q + 1, choice === 0);
+    if (!trick) wqDust(q + 1, choice === 0, part);
     if (nextTrick) setTimeout(() => wqRise(q + 2), delay);
 } else if (b.dataset.stage) {
                 closeWeekendModal();
