@@ -1668,6 +1668,11 @@ html { background-color: #05060a; color-scheme: dark; }
         <span>Досрочный ввод отчёта</span>
     </button>
 
+                        <button type="button" id="btn-dayoff" onclick="markDayOff()" title="Отметить сегодня как выходной" class="hidden text-[11px] px-3 py-1.5 rounded-lg border border-slate-400/25 bg-slate-400/5 hover:bg-slate-400/15 hover:border-slate-300/50 text-slate-300 items-center gap-1.5 transition">
+    <i class="fa-solid fa-mug-hot"></i>
+    <span>День покоя</span>
+</button>
+
     <!-- Кнопка ПС -->
     <button id="btn-yesterday-report" onclick="openYesterdayReportForm()" class="hidden text-[11px] bg-brand-card hover:bg-gray-800 text-amber-400 hover:text-amber-300 w-[30px] h-[30px] rounded-lg border border-amber-500/30 font-bold items-center justify-center transition" title="Ввести отчёт за вчерашний день (доступно до 09:00)">
         ПС
@@ -1737,9 +1742,20 @@ html { background-color: #05060a; color-scheme: dark; }
                         <div class="text-xs text-gray-400 mt-1">Основная + разрешённый перезаход</div>
                     </button>
                 </div>
+                <div class="flex items-center gap-3 pt-1">
+    <span class="h-px flex-1 bg-white/10"></span>
+    <button type="button" onclick="markDayOff()" class="text-xs px-4 py-2 rounded-full border border-slate-400/25 bg-slate-400/5 hover:bg-slate-400/15 text-slate-300 flex items-center gap-2 transition">
+        <i class="fa-solid fa-mug-hot"></i>
+        <span>Сегодня выходной, торгов не было</span>
+    </button>
+    <span class="h-px flex-1 bg-white/10"></span>
+</div>
             </div>
 
+            
+
             <!-- STEP 2: Codex Compliance -->
+            
             <div id="step-2" class="step-transition hidden space-y-6">
                 <div>
                     <h3 class="text-lg sm:text-xl font-bold text-white">Соблюдение торгового кодекса</h3>
@@ -4289,7 +4305,9 @@ ALL_USERS.forEach(u => { stats[u] = { reports: [], hasWeekend: false }; });
             runningSteps++;
         }
 
-        const filledSteps = Math.max(0, Math.min(6, runningSteps));
+        const offCount = Math.min(countDayOffs(name, weekStart, processedDays), 6 - runningSteps);
+runningSteps += offCount;
+const filledSteps = Math.max(0, Math.min(6, runningSteps));
         const percent = Math.round((filledSteps / 6) * 100);
 
         const avatarFrameClass = isPrimary ? 'gold-avatar-glint' : 'blue-avatar-glint';
@@ -4338,7 +4356,8 @@ const avatarLetterClass = isPrimary ? 'gold-avatar-letter' : 'blue-avatar-letter
 
         const segmentsHtml = Array.from({ length: 6 }, (_, segIdx) => {
             const fillPercent = segIdx < filledSteps ? 100 : 0;
-            const segGradient = isPrimary
+            const isOffStep = segIdx >= filledSteps - offCount && segIdx < filledSteps;
+const segGradient = isOffStep ? '#64748b' : isPrimary
                 ? 'linear-gradient(90deg, #42d7a5 0%, #e7b34b 100%)'
                 : 'linear-gradient(90deg, #42d7a5 0%, #6e97f7 100%)';
 
@@ -5933,6 +5952,9 @@ window.fbSDK.onValue(userBranchRef, (snapshot) => {
         }
 
     function getStatusMeta(status) {
+        if (status === 'dayoff') {
+    return { text: 'Выходной день', short: 'Выходной', cls: 'bg-slate-500/10 text-slate-400 border-slate-500/30', tileBorder: 'border-slate-500/30 bg-slate-500/5' };
+}
             if (status === 'full') {
                 return {
                     text: 'Полностью системно',
@@ -5957,6 +5979,9 @@ window.fbSDK.onValue(userBranchRef, (snapshot) => {
             };
         }
 function getOutcomeMeta(outcome, subOutcome) {
+    if (outcome === 'dayoff') {
+    return { label: 'Сделок не было', icon: 'fa-solid fa-mug-hot', color: 'text-slate-400' };
+}
     if (outcome === 'take') {
         return { label: 'Тейк', icon: 'fa-solid fa-arrow-trend-up', color: 'text-emerald-400' };
     }
@@ -6116,7 +6141,26 @@ function getOutcomeMeta(outcome, subOutcome) {
                             : 'bg-brand-dark/70 border-brand-border/80'
                 }`;
 
-                if (savedEntry) {
+               if (savedEntry && savedEntry.systemStatus === 'dayoff') {
+    card.className = 'day-slot-card rounded-xl p-3.5 border flex flex-col justify-between space-y-3 bg-slate-500/5 border-slate-500/30';
+    card.innerHTML = `
+        <div class="space-y-2">
+            <div class="flex items-center justify-between gap-1.5">
+                <span class="text-xs font-bold text-slate-300 whitespace-nowrap">${dayLabel}</span>
+                <span class="text-[10px] leading-none px-2 py-1 rounded-md border font-semibold whitespace-nowrap bg-slate-500/10 text-slate-400 border-slate-500/30">Выходной</span>
+            </div>
+            <div class="h-24 rounded-lg border border-dashed border-slate-500/30 bg-slate-500/5 flex flex-col items-center justify-center gap-1.5">
+                <i class="fa-solid fa-mug-hot text-slate-400 text-lg"></i>
+                <span class="text-[11px] text-slate-300 font-medium">Праздничный день</span>
+            </div>
+            <div class="text-[11px] text-slate-500">Сделки: не было</div>
+            <p class="text-[11px] text-slate-400 italic line-clamp-2">${(savedEntry.comment || '').replace(/</g, '&lt;')}</p>
+        </div>
+        <button type="button" onclick="openMwCellModal('${isoDate}', '${dayLabel}')" class="w-full text-[11px] bg-slate-500/10 hover:bg-slate-500/20 text-slate-300 border border-slate-500/30 py-2 rounded-lg transition">
+            <i class="fa-solid fa-check mr-1"></i> Отмечено в месяце
+        </button>
+    `;
+} else if (savedEntry) {
                     const st = getStatusMeta(savedEntry.systemStatus);
                     const oc = getOutcomeMeta(savedEntry.outcome, savedEntry.subOutcome);
                     card.innerHTML = `
@@ -6712,6 +6756,16 @@ return store;
                     const weekday = new Date(year, month, dayNum).getDay();
                     const isWeekday = (weekday >= 1 && weekday <= 5);
                     const canQuickEdit = isActiveUserCard && isWeekday;
+
+                    if (!entry && window.isDayOff?.(userName, new Date(year, month, dayNum))) {
+    return `
+        <div title="${paddedDay} число · Выходной, торгов не было"
+             class="pnl-day-box flex-col gap-0.5 border border-dashed border-slate-400/40 bg-slate-500/10 text-slate-400">
+            <i class="fa-solid fa-mug-hot text-[11px]"></i>
+            <span class="text-[8px] leading-none">${paddedDay}</span>
+        </div>
+    `;
+}
 
                     if (!entry) {
                         const isTodayBox = (dayNum === now.getDate());
@@ -8827,6 +8881,166 @@ const outerH = rect.height + 48;
     window.addEventListener('resize', schedule);
     new ResizeObserver(schedule).observe(document.querySelector('main'));
     schedule();
+})();
+</script>
+
+    <script>
+(function initDayOff() {
+    const KEY = 'local_dayoffs_v1';
+    let bound = false;
+
+    const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+    const isOff = (user, date) => Boolean(load()[user]?.[isoOf(date)]);
+    const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return d; };
+
+    function setFlag(user, iso, value) {
+        const all = load();
+        all[user] = all[user] || {};
+        if (value) all[user][iso] = true; else delete all[user][iso];
+        localStorage.setItem(KEY, JSON.stringify(all));
+        if (isFirebaseConnected && dbInstance) {
+            window.fbSDK.set(window.fbSDK.ref(dbInstance, `${DB_NODE_NAME}_mw/dayoffs/${user}/${iso}`), value || null)
+                .catch(err => console.error('Dayoff sync error:', err));
+        }
+    }
+
+    function bindRemote() {
+        if (bound || !isFirebaseConnected || !dbInstance) return;
+        bound = true;
+        window.fbSDK.onValue(window.fbSDK.ref(dbInstance, `${DB_NODE_NAME}_mw/dayoffs`), snap => {
+            localStorage.setItem(KEY, JSON.stringify(snap.val() || {}));
+            renderReportsFeed();
+            initSessionTimer();
+        });
+    }
+
+    // Один клик: флаг дня + ячейка недели и месяца. Журнал не трогаем.
+    window.markDayOff = function () {
+        window.isDayOff = isOff;
+        const date = isYesterdayModeActive ? yesterday() : new Date();
+        if (date.getDay() === 0 || date.getDay() === 6) return;
+        const iso = isoOf(date);
+
+        setFlag(currentUser, iso, true);
+
+        if (date.getMonth() === new Date().getMonth()) {
+            const store = loadMwStore();
+            if (!store.entriesByUser[currentUser][iso]) {
+                store.entriesByUser[currentUser][iso] = {
+                    isoDate: iso, author: currentUser,
+                    systemStatus: 'dayoff', outcome: 'dayoff', subOutcome: null,
+                    comment: 'Праздничный день: торгов не было, время отдано бэктестам и покою.',
+                    image: null, savedAt: Date.now()
+                };
+                saveMwStore(store);
+            }
+        }
+
+        isYesterdayModeActive = false;
+        reportData.customSessionTimestamp = null;
+        renderReportsFeed();
+        initSessionTimer();
+    };
+
+    window.cancelDayOff = function (iso) {
+        setFlag(currentUser, iso, false);
+        const store = loadMwStore();
+        if (store.entriesByUser[currentUser][iso]?.systemStatus === 'dayoff') {
+            delete store.entriesByUser[currentUser][iso];
+            saveMwStore(store);
+        }
+        renderReportsFeed();
+        initSessionTimer();
+    };
+
+    // Выходные дни текущей недели для индекса дисциплины
+    window.countDayOffs = function (user, weekStart, processedDays) {
+        let count = 0;
+        for (let i = 0; i < 5; i++) {
+            const d = new Date(weekStart);
+            d.setDate(d.getDate() + i);
+            if (isOff(user, d) && !processedDays.has(d.toDateString())) count++;
+        }
+        return count;
+    };
+
+    function showDayOffCard() {
+        const now = new Date();
+        const byId = id => document.getElementById(id);
+        const card = byId('completed-day-card');
+        if (!card) return;
+
+        byId('session-timer-card')?.classList.add('hidden');
+        byId('wizard-container')?.classList.add('hidden');
+        card.classList.remove('hidden');
+
+        card.querySelector('h3').innerText = 'Сегодня выходной';
+        card.querySelector('h3').parentElement.previousElementSibling.innerHTML = '<i class="fa-solid fa-mug-hot"></i>';
+        byId('completed-author-info').innerText = `День покоя отмечен (${currentUser})`;
+
+        const badges = byId('completed-badge-container');
+        const key = `dayoff_${currentUser}`;
+        if (badges.dataset.badgeType !== key) {
+            badges.innerHTML = '<span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-500/10 text-slate-300 border border-slate-500/30 whitespace-nowrap">Торгов нет</span>';
+            badges.dataset.badgeType = key;
+        }
+
+        const thought = byId('completed-spiritual-thought');
+        if (thought.dataset.dayoff !== key || !thought.querySelector('.dayoff-text')) {
+            thought.dataset.dayoff = key;
+            thought.innerHTML = `
+                <div class="dayoff-text space-y-3">
+                    <p class="font-semibold text-slate-200">Проводим время с пользой</p>
+                    <p>Рынок сегодня подождёт. Бэктест — основа трейдинга: здесь без спешки и риска тренируется глаз, проверяется система и растёт доверие к ней. А потом — отдых с близкими и благодарность Богу.</p>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button type="button" onclick="openWeekendModal()" class="text-xs px-4 py-2 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition">
+                            <i class="fa-solid fa-seedling mr-1.5"></i>Открыть бэктесты
+                        </button>
+                        <button type="button" onclick="cancelDayOff('${isoOf(now)}')" class="text-[11px] text-gray-500 hover:text-gray-300 underline underline-offset-4">Отменить выходной</button>
+                    </div>
+                </div>`;
+        }
+        thought.classList.remove('hidden');
+
+        const next = now.getDay() === 5 ? 'в понедельник' : 'завтра';
+        byId('next-session-countdown-text').innerText = `Следующее торговое окно откроется ${next} в 09:00`;
+    }
+
+    const prevTimer = initSessionTimer;
+    initSessionTimer = function () {
+        bindRemote();
+        const icon = document.querySelector('#completed-day-card h3')?.parentElement.previousElementSibling;
+        const today = new Date();
+        const offToday = isOff(currentUser, today);
+        if (icon && !offToday) icon.innerHTML = '<i class="fa-solid fa-check-double"></i>';
+
+        prevTimer();
+        if (isYesterdayModeActive) return;
+
+        const weekday = today.getDay() >= 1 && today.getDay() <= 5;
+        const btn = document.getElementById('btn-dayoff');
+        btn?.classList.toggle('hidden', !weekday);
+        btn?.classList.toggle('flex', weekday);
+
+        if (isOff(currentUser, yesterday())) {
+            const late = document.getElementById('btn-yesterday-report');
+            late?.classList.add('hidden');
+            late?.classList.remove('flex');
+        }
+        if (offToday) showDayOffCard();
+    };
+
+    // «Очистить» в ячейке месяца снимает и сам выходной
+    const prevOpenCell = openMwCellModal;
+    openMwCellModal = function (iso, title) {
+        prevOpenCell(iso, title);
+        if (loadMwStore().entriesByUser[currentUser]?.[iso]?.systemStatus !== 'dayoff') return;
+        document.getElementById('mw-detail-clear-btn').onclick = () => {
+            closeMwCellModal();
+            cancelDayOff(iso);
+        };
+    };
 })();
 </script>
 </body>
