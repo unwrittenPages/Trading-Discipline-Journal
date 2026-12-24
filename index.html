@@ -5051,7 +5051,7 @@ function closeWeekendModal() {
                 const weekendSaved = backtests.filter(item => item.date === todayStr && item.author === currentUser);
                 
                 if (weekendSaved.length === 0) {
-                    alert('Пожалуйста, загрузите хотя бы один скриншот бэктеста FX Replay.');
+                    wkNotice('Нужен бэктест', 'Загрузи хотя бы один скриншот из FX Replay, и результат можно будет сохранить.');
                     return;
                 }
             }
@@ -8681,7 +8681,7 @@ const outerH = rect.height + 48;
         const r = el.getBoundingClientRect();
         if (!(skipIfVisible && r.top >= gap - 4 && r.bottom <= window.innerHeight)) {
             const top = Math.max(0, r.top + window.scrollY - gap);
-            if (lenis) lenis.scrollTo(top, { duration: 0.55 });
+            if (lenis) lenis.scrollTo(top, { duration: 1.1, lock: true, easing: t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2 });
             else window.scrollTo({ top, behavior: 'smooth' });
         }
         // запускаем сразу, как только секция показалась на экране
@@ -8691,7 +8691,7 @@ const outerH = rect.height + 48;
             const seen = Math.min(b.bottom, window.innerHeight) - Math.max(b.top, gap);
             if (seen > 0 || performance.now() - started > 1000) {
                 document.querySelectorAll('.focus-fx').forEach(n => n.remove());
-                mode === 'pop' ? pop(el) : orbit(el);
+                orbit(el);
             } else {
                 waiting = requestAnimationFrame(check);
             }
@@ -8724,6 +8724,7 @@ const outerH = rect.height + 48;
     let active = -1, dragging = false, pointerY = null, frame = 0, prevTime = 0;
     let startIndex = -1, moved = false;
     // Один плавный цикл: деления догоняют курсор, без рывков
+    let pos = 0; // дробное положение между разделами
     function tick(time) {
         const ease = 1 - Math.exp(-Math.min(time - prevTime, 50) / 70);
         prevTime = time;
@@ -8733,7 +8734,9 @@ const outerH = rect.height + 48;
         btns.forEach((b, i) => {
             const d = pointerY === null ? Infinity : (pointerY - (navTop + h * i + h / 2)) / 34;
             const k = Math.exp(-d * d);
-            const s = i === active ? 0.82 + k * 0.18 : 0.42 + k * 0.45;
+            const near = Math.max(0, 1 - Math.abs(i - pos));
+            const s = pointerY === null ? 0.42 + near * 0.5
+                : i === active ? 0.82 + k * 0.18 : 0.42 + k * 0.45;
             const st = state[i];
             st.k += (k - st.k) * ease;
             st.s += (s - st.s) * ease;
@@ -8795,7 +8798,6 @@ const outerH = rect.height + 48;
         if (i !== active) {
             setActive(i);
                         clickFeedback();
-            scrollToItem(i);
         }
     }
         function release() {
@@ -8811,6 +8813,7 @@ const outerH = rect.height + 48;
 
     nav.addEventListener('pointerdown', e => {
     e.preventDefault();
+        lenis?.scrollTo(window.scrollY, { immediate: true });
     dragging = true;
     nav.setPointerCapture(e.pointerId);
     nav.classList.add('is-dragging');
@@ -8842,15 +8845,22 @@ const outerH = rect.height + 48;
         if (e.detail === 0 && i >= 0) { setActive(i); window.focusSection(items[i][2]()); }
     });
 
-    function spy() {
+        function spy() {
         if (dragging) return;
+        const line = window.innerHeight * 0.4, zone = window.innerHeight * 0.35;
+        const tops = items.map(([, , find]) => find()?.getBoundingClientRect().top ?? Infinity);
         let current = 0;
-        items.forEach(([, , find], i) => {
-            const el = find();
-            if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.4) current = i;
-        });
-        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = items.length - 1;
-        setActive(current);
+        tops.forEach((top, i) => { if (top <= line) current = i; });
+
+        // ближе к концу секции: текущая полоска уменьшается, следующая растёт
+        let p = current;
+        if (current < items.length - 1) p += Math.min(1, Math.max(0, 1 - (tops[current + 1] - line) / zone));
+        const rest = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+        if (rest < zone) p += (items.length - 1 - p) * (1 - Math.max(0, rest) / zone);
+
+        pos = p;
+        setActive(Math.round(p));
+        animate();
     }
     window.addEventListener('scroll', spy, { passive: true });
     spy();
@@ -9145,7 +9155,48 @@ const outerH = rect.height + 48;
     70%  { transform: translate(3px, -1px); }
     82%  { transform: translate(-2px, 0); }
     100% { transform: none; }
-}       
+}   
+
+        /* Иконки по центру первой строки */
+#weekend-modal h4 { line-height: 1rem; }
+#weekend-modal h4 > i { height: 1rem; margin: 0; display: inline-flex; align-items: center; }
+#weekend-modal .bt-head > i { height: 28px; margin: 0; display: flex; align-items: center; }
+#weekend-modal .bt-head h4 { line-height: 28px; }
+
+/* Плашка с равными отступами */
+#weekend-status-pill {
+    box-sizing: border-box;
+    height: 28px;
+    padding: 0 12px !important;
+    gap: 8px;
+    line-height: 1;
+}
+
+        /* Затемнение выходит за края экрана, полоса сверху пропадает */
+:is(#wk-notice, #weekend-modal, #rule-modal, #notice-modal, #unlock-modal, #delete-modal,
+    #firebase-modal, #mw-week-comment-modal, #mw-cell-detail-modal, #pnl-quick-entry-modal, #screenshot-warning-modal) {
+    margin: 0 !important;
+    box-shadow: 0 0 0 100vmax rgba(0,0,0,.85);
+}
+.wk-notice-card {
+    width: 100%; max-width: 320px; padding: 1.5rem; text-align: center; border-radius: 1.25rem;
+    background: #0e1016; border: 1px solid rgba(231,179,75,.3);
+    box-shadow: 0 0 40px -8px rgba(231,179,75,.3);
+}
+.wk-notice-icon {
+    width: 48px; height: 48px; margin: 0 auto 1rem; border-radius: 50%; font-size: 1.15rem;
+    display: flex; align-items: center; justify-content: center;
+    color: #e7b34b; background: rgba(231,179,75,.14); border: 1px solid rgba(231,179,75,.3);
+}
+.wk-notice-card h3 { color: #fff; font-weight: 700; font-size: 1rem; }
+.wk-notice-card p { color: #cbd5e1; font-size: .8rem; line-height: 1.6; margin: .5rem 0 1.25rem; }
+.wk-notice-card button {
+    width: 100%; padding: .75rem; border-radius: .75rem; font-weight: 700; font-size: .8rem;
+    background: #e7b34b; color: #000;
+}
+
+/* Названия разделов плавно выделяются под пальцем */
+#dial-nav.is-dragging .dn-label { opacity: calc(.45 + var(--k) * .55); }
 </style>
 <script>
 (function initWeekendQuiz() {
@@ -9476,105 +9527,7 @@ const outerH = rect.height + 48;
             return { translate: `${(Math.random() - .5) * env}px ${(Math.random() - .5) * env * 1.6}px` };
         }), { duration: T });
 
-               // Чёрные трещины в глубину, только в пределах этого вопроса
-        const w = el.offsetWidth;
-        const k = Math.min(2, window.devicePixelRatio || 1);
-        const canvas = document.createElement('canvas');
-        canvas.width = w * k;
-        canvas.height = h * k;
-        canvas.style.cssText = `position:fixed;z-index:70;pointer-events:none;width:${w}px;height:${h}px`;
-        document.body.appendChild(canvas);
-        const ctx = canvas.getContext('2d');
-        ctx.scale(k, k);
-        ctx.lineCap = ctx.lineJoin = 'round';
-
-        const rand = (a, b) => a + Math.random() * (b - a);
-        const walk = (x, y, angle, count, step) => {
-            const pts = [[x, y]];
-            for (let i = 0; i < count; i++) {
-                const a = angle + rand(-.8, .8), len = rand(step * .5, step * 1.5);
-                pts.push([x += Math.cos(a) * len, y += Math.sin(a) * len]);
-            }
-            return pts;
-        };
-
-        // Каждый раз новые очаги: в разных местах и в разное время
-        const cracks = [];
-        const spots = 9;
-        for (let n = 0; n < spots; n++) {
-            const x = (n + rand(.1, .9)) / spots * w, y = rand(h * .15, h * .85);
-            const start = rand(.18, .6), angle = rand(0, Math.PI * 2);
-            [angle, angle + Math.PI + rand(-.6, .6)].forEach(a => {
-                const pts = walk(x, y, a, 6, 13);
-                cracks.push({ start, dur: rand(.1, .2), width: rand(1.6, 3), pts });
-                const [bx, by] = pts[3];
-                cracks.push({ start: start + .07, dur: .1, width: 1, pts: walk(bx, by, a + rand(.9, 1.6), 3, 9) });
-            });
-        }
-        const embers = Array.from({ length: 45 }, () => ({
-            x: rand(8, w - 8), y: rand(h * .3, h), rise: rand(20, 70), start: rand(.2, .65), size: rand(.8, 2)
-        }));
-
-        const trace = (pts, part) => {
-            const n = part * (pts.length - 1);
-            ctx.beginPath();
-            ctx.moveTo(...pts[0]);
-            for (let i = 1; i <= Math.ceil(n); i++) {
-                const f = Math.min(1, n - i + 1);
-                const [ax, ay] = pts[i - 1], [bx, by] = pts[i];
-                ctx.lineTo(ax + (bx - ax) * f, ay + (by - ay) * f);
-            }
-        };
-
-        const began = performance.now();
-        (function draw(now) {
-            const t = Math.min(1, (now - began) / T);
-            if (t >= 1 || !el.offsetWidth) return canvas.remove();
-            const r = el.getBoundingClientRect();
-            canvas.style.left = `${r.left}px`;
-            canvas.style.top = `${r.top}px`;
-            ctx.clearRect(0, 0, w, h);
-
-            const fade = t < .7 ? 1 : 1 - (t - .7) / .3;
-            ctx.save();
-            ctx.beginPath();
-            ctx.rect(0, 0, w, Math.min(h, r.height));
-            ctx.clip();
-
-            // Слои от зарева к чёрной пустоте: так получается глубина
-            const layers = [
-                { extra: 9, color: '70, 0, 12', alpha: .55, blur: 22, shift: 0 },
-                { extra: 4, color: '239, 67, 96', alpha: .8, blur: 10, shift: -1 },
-                { extra: 2, color: '130, 8, 30', alpha: 1, blur: 4, shift: 0 },
-                { extra: 0, color: '0, 0, 0', alpha: 1, blur: 0, shift: 1 }
-            ];
-            layers.forEach(l => cracks.forEach(c => {
-                const part = Math.min(1, (t - c.start) / c.dur);
-                if (part <= 0) return;
-                const open = 1 + 1.4 * Math.min(1, (t - c.start) * 3);
-                ctx.save();
-                ctx.translate(0, l.shift);
-                trace(c.pts, part);
-                ctx.strokeStyle = `rgba(${l.color}, ${l.alpha * fade})`;
-                ctx.shadowColor = `rgba(${l.color}, ${fade})`;
-                ctx.shadowBlur = l.blur;
-                ctx.lineWidth = c.width * open + l.extra;
-                ctx.stroke();
-                ctx.restore();
-            }));
-
-            ctx.shadowColor = '#ef4360';
-            ctx.shadowBlur = 8;
-            embers.forEach(p => {
-                const q = (t - p.start) / .35;
-                if (q <= 0 || q >= 1) return;
-                ctx.fillStyle = `rgba(239, 67, 96, ${1 - q})`;
-                ctx.fillRect(p.x, p.y - p.rise * q, p.size, p.size);
-            });
-            ctx.restore();
-            requestAnimationFrame(draw);
-        })(began);
-    }
+              wqDust
 
           // Линия окрашивается в цвет ответа и рассыпается в пыль слева направо
     function wqDust(index, ok, part = 1) {
@@ -9807,6 +9760,34 @@ const outerH = rect.height + 48;
     byId('weekend-session-status').addEventListener('click', () =>
         target?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
 })();
+</script>
+
+    <script>
+window.wkNotice = function (title, text) {
+    document.getElementById('wk-notice')?.remove();
+    const box = document.createElement('div');
+    box.id = 'wk-notice';
+    box.className = 'fixed inset-0 bg-black/85 backdrop-blur-md z-[90] flex items-center justify-center p-4';
+    box.innerHTML = `
+        <div class="wk-notice-card">
+            <div class="wk-notice-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+            <h3></h3>
+            <p></p>
+            <button type="button">Понятно</button>
+        </div>`;
+    box.querySelector('h3').textContent = title;
+    box.querySelector('p').textContent = text;
+    box.onclick = e => {
+        if (e.target !== box && !e.target.closest('button')) return;
+        box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' })
+            .onfinish = () => box.remove();
+    };
+    document.body.appendChild(box);
+    box.animate([{ opacity: 0 }, { opacity: 1 }], 250);
+    box.firstElementChild.animate(
+        [{ transform: 'translateY(24px) scale(.94)' }, { transform: 'none' }],
+        { duration: 450, easing: 'cubic-bezier(.22,1,.36,1)' });
+};
 </script>
 </body>
 </html>
