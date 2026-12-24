@@ -9499,7 +9499,7 @@ if (lastPointer === 'mouse') return;
         noise.onended = () => ac.close();
     }
 
-    // Земля разверзается, и из разлома поднимается вопрос
+       // Земля разверзается, и из разлома поднимается вопрос
     function wqRise(index) {
         hold = null;
         const el = wqBlock(index);
@@ -9508,18 +9508,27 @@ if (lastPointer === 'mouse') return;
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
         const T = 4000, box = el.parentElement;
-        const h = el.offsetHeight, W = el.offsetWidth + 24, H = h + 200;
-        const pad = getComputedStyle(el).paddingTop;
+        const h = el.offsetHeight;
+        const { paddingTop, paddingBottom, marginTop } = getComputedStyle(el);
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         el.style.pointerEvents = 'none';
+        el.style.transformOrigin = 'top center';
 
-        // Блок раздвигает пространство
+        // Блок плавно выкатывается из глубины одним движением
         el.animate([
-            { height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0, offset: 0 },
-            { height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0, offset: .2 },
-            { height: `${h}px`, paddingTop: pad, paddingBottom: pad, opacity: 1, boxShadow: '0 0 60px rgba(239,67,96,.55)', offset: .75 },
-            { height: `${h}px`, paddingTop: pad, paddingBottom: pad, opacity: 1, boxShadow: '0 0 20px rgba(239,67,96,.2)', offset: 1 }
-        ], { duration: T, easing: 'ease-in-out' }).onfinish = () => el.style.pointerEvents = '';
+            { height: '0px', paddingTop: '0px', paddingBottom: '0px', marginTop: '0px',
+              opacity: 0, transform: 'scale(.85)', filter: 'brightness(.3)' },
+            { height: `${h}px`, paddingTop, paddingBottom, marginTop,
+              opacity: 1, transform: 'scale(1)', filter: 'brightness(1)' }
+        ], { duration: 3000, easing: 'cubic-bezier(.4,0,.2,1)' })
+            .onfinish = () => el.style.pointerEvents = '';
+
+        // Красное свечение, как было
+        el.animate([
+            { boxShadow: '0 0 0 rgba(239,67,96,0)' },
+            { boxShadow: '0 0 60px rgba(239,67,96,.55)', offset: .75 },
+            { boxShadow: '0 0 20px rgba(239,67,96,.2)' }
+        ], { duration: T, easing: 'ease-in-out' });
 
         // Содержимое всплывает из глубины
         [...el.children].forEach((child, i) => child.animate([
@@ -9537,72 +9546,18 @@ if (lastPointer === 'mouse') return;
             const env = Math.sin(Math.PI * Math.min(1, i / 60)) * 2.6;
             return { translate: `${(Math.random() - .5) * env}px ${(Math.random() - .5) * env * 1.6}px` };
         }), { duration: T });
+    }
 
-          }
-
-          // Линия окрашивается в цвет ответа и рассыпается в пыль слева направо
+    // Линия под отвеченным вопросом просто плавно гаснет
     function wqDust(index, ok, part = 1) {
-        const block = document.querySelectorAll('#weekend-checklist-container .wq')[index];
-        if (!block || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-        const w = block.clientWidth, h = 46, k = window.devicePixelRatio || 1;
-        const length = w * Math.min(1, Math.max(.04, part));
-        const answered = ok !== undefined;
-        const tint = ok ? '66,215,165' : '239,67,96';
-        const hold = answered ? 320 : 0; // время на смену цвета
-
-        const canvas = document.createElement('canvas');
-        canvas.width = w * k;
-        canvas.height = h * k;
-        canvas.style.cssText = `position:absolute;left:0;bottom:0;width:${w}px;height:${h}px;pointer-events:none`;
-        block.appendChild(canvas);
-        const ctx = canvas.getContext('2d');
-        ctx.scale(k, k);
-
-        const base = ctx.createLinearGradient(0, 0, length, 0);
-        base.addColorStop(0, '#42d7a5');
-        base.addColorStop(1, '#e7b34b');
-
-        const mix = (a, b, t) => Math.round(a + (b - a) * t);
-        const parts = Array.from({ length: Math.round(length * 1.4) }, () => {
-            const x = Math.random() * length, t = x / length;
-            return {
-                x, y: h - 2 + Math.random() * 1.2,
-                dx: -6 + Math.random() * 30, dy: 6 + Math.random() * 34,
-                size: .8 + Math.random() * 1.2,
-                delay: hold + t * 650 + Math.random() * 150,
-                life: 600 + Math.random() * 600,
-                color: answered ? `rgb(${tint})` : `rgb(${mix(66, 231, t)},${mix(215, 179, t)},${mix(165, 75, t)})`
-            };
-        });
-
-        const start = performance.now();
-        (function draw(now) {
-            const time = Math.max(0, now - start);
-            ctx.clearRect(0, 0, w, h);
-
-            // Ещё не распавшаяся часть линии
-            const cut = length * Math.min(1, Math.max(0, (time - hold) / 650));
-            ctx.globalAlpha = 1;
-            ctx.fillStyle = base;
-            ctx.fillRect(cut, h - 2, length - cut, 2);
-            if (answered) {
-                ctx.globalAlpha = Math.min(1, time / hold);
-                ctx.fillStyle = `rgb(${tint})`;
-                ctx.fillRect(cut, h - 2, length - cut, 2);
-            }
-
-            parts.forEach(p => {
-                const q = Math.min(1, Math.max(0, (time - p.delay) / p.life));
-                if (q === 0 || q === 1) return;
-                const move = 1 - (1 - q) ** 2;
-                ctx.globalAlpha = 1 - q;
-                ctx.fillStyle = p.color;
-                ctx.fillRect(p.x + p.dx * move, p.y - p.dy * move, p.size, p.size);
-            });
-            if (time < 2100 + hold && canvas.isConnected) requestAnimationFrame(draw);
-            else canvas.remove();
-        })(start);
+        const block = wqBlock(index);
+        if (!block) return;
+        const line = document.createElement('div');
+        line.className = 'wq-line';
+        line.style.transform = `scaleX(${Math.min(1, Math.max(0, part))})`;
+        block.appendChild(line);
+        line.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'ease-out', fill: 'forwards' })
+            .onfinish = () => line.remove();
     }
 
     function render(fresh) {
@@ -9665,7 +9620,11 @@ if (lastPointer === 'mouse') return;
     commit(now);
     wqRunner(q + 1, choice === 0);
     if (!trick) wqDust(q + 1, choice === 0, part);
-    if (nextTrick) setTimeout(() => wqRise(q + 2), delay);
+        // После тени вокруг вопроса плавно переходим к следующему
+    setTimeout(() => {
+        if (nextTrick) wqRise(q + 2);
+        else wqBlock(q + 2)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, delay);
 } else if (b.dataset.stage) {
                 closeWeekendModal();
                 toggleRuleModal();
