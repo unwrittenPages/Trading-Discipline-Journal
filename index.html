@@ -37,8 +37,10 @@
                     }
                 },
                 fontFamily: {
-    sans: ['Inter', 'sans-serif'],
-    sora: ['Sora', 'Inter', 'sans-serif']
+    sans: ['SoraNum', 'Inter', 'sans-serif'],
+    sora: ['SoraNum', 'Sora', 'Inter', 'sans-serif'],
+    mono: ['SoraNum', 'ui-monospace', 'Menlo', 'monospace'],
+    serif: ['SoraNum', 'Georgia', 'serif']
 }
             }
         }
@@ -57,6 +59,17 @@
 
     <style>
 
+        /* Только цифры берутся из Sora, буквы остаются в прежних шрифтах */
+@font-face {
+    font-family: 'SoraNum';
+    src: url('https://cdn.jsdelivr.net/npm/@fontsource-variable/sora@5.3.1/files/sora-latin-wght-normal.woff2') format('woff2');
+    font-weight: 100 800;
+    font-display: swap;
+    unicode-range: U+0030-0039;
+}
+/* чтобы часы и таймер не «прыгали» каждую секунду */
+#live-clock, #next-session-countdown-text { font-variant-numeric: tabular-nums; }
+
 /* Обеспечиваем идеальный нативный плавный скролл внутри элементов с прокруткой */
 .overflow-y-auto {
     scroll-behavior: smooth;
@@ -72,14 +85,14 @@
 }
 
         .font-mono-code {
-    font-family: 'JetBrains Mono', monospace;
+        font-family: 'SoraNum', 'JetBrains Mono', monospace;
     font-variant-numeric: tabular-nums;
 }
         body {
             overflow-x: hidden
             background-color: #0B0E14;
             color: #E2E8F0;
-            font-family: 'Inter', sans-serif;
+                        font-family: 'SoraNum', 'Inter', sans-serif;
             background-image: radial-gradient(circle at 50% 0%, rgba(231, 179, 75, 0.05) 0%, transparent 70%);
         }
 
@@ -462,16 +475,40 @@
             filter: drop-shadow(0 0 6px rgba(251, 113, 133, 0.6));
         }
 
-        @keyframes marqueeScroll {
-    0%, 15% { transform: translateX(0); }
-    85%, 100% { transform: translateX(calc(-100% + 200px)); } /* Подстраивается под длину текста */
+        #rule-modal-main-title.rt-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
 }
-
-.animate-marquee {
-    display: inline-block;
+.rt-title-clip {
+    min-width: 0;
+    overflow: hidden;
     white-space: nowrap;
-    animation: marqueeScroll 8s cubic-bezier(0.37, 0, 0.63, 1) infinite;
 }
+.rt-title-clip.is-moving {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 14px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 14px), transparent);
+}
+.rt-title-text { display: inline-block; }
+
+/* золотой кружок-стрелка: название этапа можно раскрыть */
+#rule-modal-main-title:has(.rt-title-hint) { cursor: pointer; }
+.rt-title-hint {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    font-size: 9px;
+    color: #e7b34b;
+    background: rgba(231, 179, 75, 0.12);
+    border: 1px solid rgba(231, 179, 75, 0.4);
+}
+.rt-title-hint i { transition: transform 0.2s ease; }
+body:has(#mobile-rule-title-popover:not(.is-hidden)) .rt-title-hint i { transform: rotate(180deg); }
 
          .day-slot-card,
 .month-cell-tile {
@@ -721,22 +758,7 @@ header.is-scrolled h1 {
     pointer-events: none;
 }
 
-@media (min-width: 841px) {
-    #mobile-rule-title-popover {
-        display: none !important;
-    }
-
-    #rule-modal-main-title {
-        white-space: normal !important;
-        overflow: visible !important;
-        text-overflow: clip !important;
-        overflow-wrap: break-word;
-        word-break: normal;
-        animation: none !important;
-        transform: none !important;
-        line-height: 1.35;
-    }
-}
+ 
 
         @keyframes shakeError {
     0%, 100% { transform: translateX(0); }
@@ -1014,7 +1036,7 @@ main {
   }
 }
         h1, h2, h3, h4, h5, h6, .font-heading {
-    font-family: 'Sora', 'Inter', sans-serif;
+        font-family: 'SoraNum', 'Sora', 'Inter', sans-serif;
 }
 
         .digit-gold-gradient {
@@ -1281,7 +1303,7 @@ main {
     padding: 18px 22px;
     background: #ffffff;
     color: #1e293b;
-    font-family: 'Inter', Arial, sans-serif;
+        font-family: 'SoraNum', 'Inter', Arial, sans-serif;
     font-size: 12px;
     line-height: 1.55;
 }
@@ -1850,23 +1872,22 @@ html { background-color: #05060a; color-scheme: dark; }
         
 <!-- WEEKLY DISCIPLINE STATS CARD -->
 <section class="glass-panel rounded-2xl p-5 sm:p-6 border border-brand-border/80 shadow-2xl space-y-5 bg-[linear-gradient(0deg,#0a0e13_0%,#13171e_100%)]">
-    <div class="flex items-start justify-between gap-3">
-        <div class="space-y-1">
-            <div class="text-[11px] uppercase font-mono-code tracking-[0.17em] label-mono mb-2 text-white/45">
+        <div class="space-y-2">
+        <div class="flex items-center justify-between gap-3">
+            <div class="text-[11px] uppercase font-mono-code tracking-[0.17em] label-mono text-white/45">
                 ИНДЕКС ДИСЦИПЛИНЫ
             </div>
-            <h2 id="monthly-stats-title" class="text-lg sm:text-xl font-bold text-white tracking-tight">
-                Склонность к системной торговле за эту неделю
-            </h2>
-            <p class="text-xs text-white/45">
-                5 торговых дней + 1 отметка за выходные (бэктесты и чек-лист). Всего 6 шагов к победе духа над хаосом.
-            </p>
+            <div class="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-white/55 border-white/10 bg-white/[0.04]">
+                <i class="fa-solid fa-user-group"></i>
+                <span>2 участника</span>
+            </div>
         </div>
-
-        <div class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-white/55 border-white/10 bg-white/[0.04]">
-            <i class="fa-solid fa-user-group"></i>
-            <span>2 участника</span>
-        </div>
+        <h2 id="monthly-stats-title" class="text-lg sm:text-xl font-bold text-white tracking-tight">
+            Склонность к системной торговле за эту неделю
+        </h2>
+        <p class="text-xs text-white/45">
+            5 торговых дней + 1 отметка за выходные (бэктесты и чек-лист). Всего 6 шагов к победе духа над хаосом.
+        </p>
     </div>
 
     <!-- Динамический контейнер карточек дисциплины -->
@@ -4343,7 +4364,7 @@ const avatarLetterClass = isPrimary ? 'gold-avatar-letter' : 'blue-avatar-letter
 
                     <div class="text-right shrink-0">
                         <div class="text-xl sm:text-2xl font-bold leading-none tabular-nums" >
-                            <span class="${counterColor}" style="font-family: 'Adobe Caslon'">${filledSteps}</span><span class="text-sm font-mono-code font-normal ${denomColor}">/6</span>
+                            <span class="${counterColor}">${filledSteps}</span><span class="text-sm font-mono-code font-normal ${denomColor}">/6</span>
                         </div>
                         <div class="text-[11px] text-white/40 mt-1 tabular-nums">${percent}% недели</div>
                     </div>
@@ -7397,8 +7418,8 @@ function renderRuleContent(content) {
         .rt-h1 { font-size:1.6em; font-weight:800; color:#fff; }
         .rt-h2 { font-size:1.35em; font-weight:800; color:#fff; }
         .rt-h3 { font-size:1.15em; font-weight:700; color:#e7b34b; }
-        .rt-serif { font-family:Georgia, serif; }
-        .rt-mono { font-family:'JetBrains Mono', monospace; }
+        .rt-serif { font-family:'SoraNum', Georgia, serif; }
+.rt-mono { font-family:'SoraNum', 'JetBrains Mono', monospace; }
         .rule-text b, .rule-text strong, #inline-rule-editor b { color:#fff; font-weight:700; }
         #rt-bar { position:fixed; z-index:9999; display:none; gap:2px; padding:5px;
             background:rgba(22,27,38,.97); border:1px solid rgba(231, 179, 75,.35);
@@ -7770,121 +7791,122 @@ loadCachedCustomRules();
     }
 }, { passive: true });
 
-        (function initMobileRuleTitlePopover() {
-    const MOBILE_MAX_WIDTH = 840;
+   (function initRuleModalTitle() {
+    const mobileQuery = window.matchMedia('(max-width: 840px)');
+    const SPEED = 45;     // px в секунду
+    const PAUSE = 1800;   // пауза на краях, мс
+    let animation = null;
+    let shift = 0;
 
-    function isMobileViewport() {
-        return window.innerWidth <= MOBILE_MAX_WIDTH;
+    const getTitle = () => document.getElementById('rule-modal-main-title');
+    const getPop = () => document.getElementById('mobile-rule-title-popover');
+    const hidePop = () => getPop()?.classList.add('is-hidden');
+
+    function fitTitle() {
+        const clip = getTitle()?.querySelector('.rt-title-clip');
+        const text = clip?.firstElementChild;
+        if (!clip || !text || !clip.clientWidth) return; // модалка скрыта
+
+        const next = Math.max(0, text.offsetWidth - clip.clientWidth);
+        if (Math.abs(next - shift) <= 1) return; // ничего не изменилось, не дёргаем
+
+        animation?.cancel();
+        animation = null;
+        shift = next;
+        clip.classList.toggle('is-moving', shift > 1);
+        if (shift <= 1) return;
+
+        const move = (shift / SPEED) * 1000;
+        const total = 2 * (PAUSE + move);
+        const end = `translateX(${-shift}px)`;
+
+        animation = text.animate([
+            { transform: 'translateX(0)', offset: 0 },
+            { transform: 'translateX(0)', offset: PAUSE / total },
+            { transform: end, offset: (PAUSE + move) / total },
+            { transform: end, offset: (2 * PAUSE + move) / total },
+            { transform: 'translateX(0)', offset: 1 }
+        ], { duration: total, iterations: Infinity });
     }
 
-    function getStageOnlyTitle(fullTitle) {
-        if (!fullTitle) return '';
-        const colonIdx = fullTitle.indexOf(':');
-        return colonIdx !== -1 ? fullTitle.slice(0, colonIdx).trim() : fullTitle.trim();
+    const observer = new ResizeObserver(fitTitle);
+
+    function renderTitle(label, withHint) {
+        const title = getTitle();
+        animation?.cancel();
+        animation = null;
+        shift = 0;
+        observer.disconnect();
+
+        title.className = 'rt-title text-white font-extrabold';
+        title.innerHTML = '<span class="rt-title-clip"><span class="rt-title-text"></span></span>' +
+            (withHint ? '<span class="rt-title-hint"><i class="fa-solid fa-chevron-down"></i></span>' : '');
+        const text = title.querySelector('.rt-title-text');
+        text.textContent = label;
+
+        observer.observe(title.querySelector('.rt-title-clip'));
+        observer.observe(text);
     }
 
-    function hideMobileTitlePopover() {
-        const pop = document.getElementById('mobile-rule-title-popover');
-        if (pop) pop.classList.add('is-hidden');
-    }
-
-    function showMobileTitlePopover(anchorEl, fullTitle) {
-    const pop = document.getElementById('mobile-rule-title-popover');
-    if (!pop || !anchorEl || !fullTitle) return;
-
-    pop.textContent = fullTitle;
-    pop.classList.remove('is-hidden');
-
-    const rect = anchorEl.getBoundingClientRect();
-    const popRect = pop.getBoundingClientRect();
-    const margin = 12;
-
-    let top = rect.bottom + 8;
-    if (top + popRect.height > window.innerHeight - margin) {
-        top = Math.max(margin, rect.top - popRect.height - 8);
-    }
-
-    pop.style.top = `${Math.round(top)}px`;
-}
-
-    function syncMobileHeaderTitle() {
-        const titleEl = document.getElementById('rule-modal-main-title');
-        if (!titleEl) return;
-
-        titleEl.onclick = null;
-        titleEl.style.cursor = '';
+    function syncTitle() {
+        const title = getTitle();
+        if (!title) return;
+        hidePop();
+        title.onclick = null;
 
         if (activeRuleIndex === null) {
-            hideMobileTitlePopover();
+            renderTitle('Кодекс Дисциплины и Регламент AMD', false);
             return;
         }
 
         const rule = rulesList[activeRuleIndex];
         if (!rule) return;
 
-        if (!isMobileViewport()) {
-            hideMobileTitlePopover();
-            titleEl.textContent = rule.title;
-            titleEl.className = "block text-white font-extrabold leading-snug";
+        if (!mobileQuery.matches) {
+            renderTitle(rule.title, false);
             return;
         }
 
-        titleEl.textContent = getStageOnlyTitle(rule.title);
-        titleEl.className = "block truncate text-white font-extrabold";
-        titleEl.style.cursor = 'pointer';
+        const short = rule.title.split(':')[0].trim();
+        renderTitle(short, short !== rule.title.trim());
 
-        titleEl.onclick = (e) => {
+        title.onclick = (e) => {
             e.stopPropagation();
-            const pop = document.getElementById('mobile-rule-title-popover');
-            const isVisible = pop && !pop.classList.contains('is-hidden') && pop.textContent === rule.title;
-            if (isVisible) {
-                hideMobileTitlePopover();
-            } else {
-                showMobileTitlePopover(titleEl, rule.title);
-            }
+            const pop = getPop();
+            if (!pop || !title.querySelector('.rt-title-hint')) return;
+            if (!pop.classList.contains('is-hidden')) return hidePop();
+
+            pop.textContent = rule.title;
+            pop.style.top = `${Math.round(title.getBoundingClientRect().bottom + 10)}px`;
+            pop.classList.remove('is-hidden');
         };
     }
 
-    const prevRenderRules = window.renderRulesModalList;
-    if (typeof prevRenderRules === 'function') {
-        window.renderRulesModalList = function(...args) {
-            const res = prevRenderRules.apply(this, args);
-            syncMobileHeaderTitle();
-            return res;
-        };
-    }
+    const prevRender = window.renderRulesModalList;
+    window.renderRulesModalList = function (...args) {
+        const res = prevRender.apply(this, args);
+        syncTitle();
+        return res;
+    };
 
-    const prevCloseDetail = window.closeRuleDetail;
-    if (typeof prevCloseDetail === 'function') {
-        window.closeRuleDetail = function(...args) {
-            hideMobileTitlePopover();
-            return prevCloseDetail.apply(this, args);
+    ['closeRuleDetail', 'toggleRuleModal'].forEach(name => {
+        const prev = window[name];
+        if (typeof prev !== 'function') return;
+        window[name] = function (...args) {
+            hidePop();
+            return prev.apply(this, args);
         };
-    }
-
-    const prevToggleModal = window.toggleRuleModal;
-    if (typeof prevToggleModal === 'function') {
-        window.toggleRuleModal = function(...args) {
-            hideMobileTitlePopover();
-            return prevToggleModal.apply(this, args);
-        };
-    }
+    });
 
     document.addEventListener('pointerdown', (e) => {
-        const pop = document.getElementById('mobile-rule-title-popover');
-        const titleEl = document.getElementById('rule-modal-main-title');
-        if (!pop || pop.classList.contains('is-hidden')) return;
-        if (pop.contains(e.target) || (titleEl && titleEl.contains(e.target))) return;
-        hideMobileTitlePopover();
+        if (getPop()?.contains(e.target) || getTitle()?.contains(e.target)) return;
+        hidePop();
     }, true);
 
-    window.addEventListener('scroll', hideMobileTitlePopover, { passive: true, capture: true });
-    window.addEventListener('wheel', hideMobileTitlePopover, { passive: true, capture: true });
-    window.addEventListener('touchmove', hideMobileTitlePopover, { passive: true, capture: true });
-    window.addEventListener('resize', () => {
-        hideMobileTitlePopover();
-        syncMobileHeaderTitle();
-    });
+    ['scroll', 'wheel', 'touchmove'].forEach(type =>
+        window.addEventListener(type, hidePop, { passive: true, capture: true }));
+
+    mobileQuery.addEventListener('change', syncTitle);
 })();
 
         function prepareRuleEditorHtml(rawHtml) {
