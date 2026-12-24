@@ -1466,7 +1466,13 @@ body[style*="overflow"] { overflow: visible !important; }
     transition: opacity .22s, transform .3s cubic-bezier(.22, 1, .36, 1), color .2s, border-color .2s; }
 #dial-nav button:focus-visible .dn-label { opacity: 1; transform: none; }
 @media (hover: hover) and (pointer: fine) {
-    #dial-nav:not(.is-used) button:hover .dn-label { opacity: 1; transform: none; }
+    #dial-nav { cursor: pointer; }
+    #dial-nav:hover .dn-label {
+        opacity: calc(.45 + var(--k) * .55);
+        transform: translateX(calc(var(--k) * -12px)) scale(calc(.94 + var(--k) * .14));
+        transition: opacity .22s, color .2s, border-color .2s;
+    }
+    #dial-nav:hover button:hover .dn-label { color: #e7b34b; border-color: #e7b34b; }
 }
 #dial-nav.is-dragging .dn-label { opacity: 1; transition: opacity .22s, color .2s, border-color .2s;
     transform: translateX(calc(var(--k) * -12px)) scale(calc(.94 + var(--k) * .14)); }
@@ -8811,7 +8817,10 @@ const outerH = rect.height + 48;
         window.focusSection(items[active][2](), { mode: moved ? 'pop' : 'orbit' });
     }
 
+    let lastPointer = '';
     nav.addEventListener('pointerdown', e => {
+        lastPointer = e.pointerType;
+if (lastPointer === 'mouse') return;
     e.preventDefault();
         lenis?.scrollTo(window.scrollY, { immediate: true });
     dragging = true;
@@ -8840,9 +8849,11 @@ const outerH = rect.height + 48;
         pointerY = null;
         animate();
     });
-    nav.addEventListener('click', e => { // управление с клавиатуры
+        nav.addEventListener('click', e => { // мышь и клавиатура
         const i = btns.indexOf(e.target.closest('button'));
-        if (e.detail === 0 && i >= 0) { setActive(i); window.focusSection(items[i][2]()); }
+        if (i < 0 || (e.detail !== 0 && lastPointer !== 'mouse')) return;
+        setActive(i);
+        window.focusSection(items[i][2]());
     });
 
         function spy() {
