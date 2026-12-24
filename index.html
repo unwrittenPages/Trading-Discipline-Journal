@@ -9160,9 +9160,9 @@ if (lastPointer === 'mouse') return;
 .wq-tag { display: inline-flex; align-items: center; gap: 6px; margin-bottom: .5rem; font-size: 10px; font-weight: 700; color: #fda4af; }
 .wq.wq-hold { display: none; }
         .wq.wq-trick.wk-glow { animation-name: wkGlowRed !important; }
-@keyframes wkGlowRed {
-    from { box-shadow: -14px -10px 32px -8px rgba(239,67,96,.32), 14px 12px 34px -8px rgba(239,67,96,.05); }
-    to   { box-shadow: -14px -10px 32px -8px rgba(239,67,96,.05), 14px 12px 34px -8px rgba(239,67,96,.32); }
+@keyframes wkGlow {
+    from { box-shadow: -14px -10px 32px -8px rgba(231,179,75,.32), 14px 12px 34px -8px rgba(231,179,75,.05); }
+    to   { box-shadow: -14px -10px 32px -8px rgba(231,179,75,.05), 14px 12px 34px -8px rgba(231,179,75,.32); }
 }
 
 @keyframes wqRise {
@@ -9761,11 +9761,9 @@ if (lastPointer === 'mouse') return;
 
         document.querySelectorAll('.wk-glow').forEach(el => el !== next && el.classList.remove('wk-glow'));
         if (next && !next.classList.contains('wk-glow')) {
-            const light = () => {
+                        const light = () => {
+                next.classList.toggle('wk-glow-soft', wait > 0);
                 next.classList.add('wk-glow');
-                if (wait) next.animate(
-                    [{ boxShadow: '-14px -10px 32px -8px transparent, 14px 12px 34px -8px transparent', offset: 0 }],
-                    { duration: 900, easing: 'ease-in-out' });
             };
             if (wait) guide.timer = setTimeout(light, wait);
             else light();
