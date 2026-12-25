@@ -1500,10 +1500,14 @@ html { background-color: #05060a; color-scheme: dark; }
 .backdrop { bottom: -120px !important; }
 
 /* Компактные прошедшие и будущие недели */
-.mw-compact > .grid > div { height: 2.75rem; padding: 5px 9px; }
+.mw-compact > .grid > div { height: 2.75rem; padding: 6px 10px; }
 .mw-compact > .grid > .month-cell-tile:not(.cursor-pointer) { flex-direction: row; align-items: center; }
 .mw-compact > .grid > .month-cell-tile:not(.cursor-pointer) > div:first-child > span + span { display: none; }
 .mw-compact > .grid > .cursor-pointer > div:last-child { padding-top: 0; border: 0; font-size: 11px; line-height: 1; }
+/* Убираем иконку открытия графика в компактном календаре */
+.mw-compact .month-cell-tile i.fa-up-right-from-square::before {
+    content: none !important;
+}
 
 @media (max-width: 640px) {
     /* отступы между секциями */
