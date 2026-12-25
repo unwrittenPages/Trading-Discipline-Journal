@@ -1574,7 +1574,85 @@ html { background-color: #05060a; color-scheme: dark; }
 }
 @keyframes btDot { 50% { opacity: .25; } }
 
-        
+        /* ===== ЯЧЕЙКИ МЕСЯЦА: без границ, только тени ===== */
+
+/* 1. Убираем все границы во всём блоке месяца, включая линию сверху и черту над иконками */
+#monthly-weekly-tracker-section > div:has(#current-month-weeks-container),
+#monthly-weekly-tracker-section > div:has(#current-month-weeks-container) * {
+    border-width: 0 !important;
+}
+
+/* 2. Легенда (График / Тейк / Стоп / Заметка) */
+#monthly-weekly-tracker-section > div:has(#current-month-weeks-container) > div:first-child > div:last-child {
+    box-shadow: 0 6px 18px -6px rgba(0, 0, 0, .65);
+}
+
+/* 3. Блоки недель */
+#current-month-weeks-container > div {
+    box-shadow: 0 10px 30px -8px rgba(0, 0, 0, .70),
+                0 2px 8px rgba(0, 0, 0, .35) !important;
+}
+
+/* 4. Ячейки дней */
+#current-month-weeks-container .month-cell-tile {
+    box-shadow: 0 8px 18px -6px rgba(0, 0, 0, .75),
+                0 2px 6px rgba(0, 0, 0, .40) !important;
+}
+
+/* 5. Ячейки «вне мес.»: тень слабее */
+#current-month-weeks-container .border-dashed {
+    box-shadow: 0 4px 12px -6px rgba(0, 0, 0, .50) !important;
+}
+
+/* 6. Плашки «Прошла», «Текущая неделя», «Предстоит» и кнопка комментария */
+#current-month-weeks-container > div > div:first-child .border {
+    box-shadow: 0 4px 10px -3px rgba(0, 0, 0, .70) !important;
+}
+
+/* 7. Наведение мышкой: золотистая тень вместо золотой рамки */
+@media (hover: hover) {
+    #current-month-weeks-container .month-cell-tile.month-cell-tile:hover {
+        box-shadow: 0 12px 26px -8px rgba(0, 0, 0, .80),
+                    0 0 20px -4px rgba(231, 179, 75, .35) !important;
+    }
+}
+        /* ===== ЦВЕТНЫЕ ТЕНИ ЯЧЕЕК МЕСЯЦА ===== */
+
+/* Серый: по умолчанию (пустые, выходные и всё остальное) */
+#current-month-weeks-container .month-cell-tile {
+    --cell-glow: 146, 154, 170;
+    --cell-power: .22;
+}
+
+/* Зелёный: системно */
+#current-month-weeks-container .month-cell-tile[class*="bg-emerald"] {
+    --cell-glow: 66, 215, 165;
+    --cell-power: .45;
+}
+
+/* Красный: не системно (ошибка) */
+#current-month-weeks-container .month-cell-tile[class*="bg-rose"] {
+    --cell-glow: 239, 67, 96;
+    --cell-power: .45;
+}
+
+/* Сама тень */
+#current-month-weeks-container .month-cell-tile.month-cell-tile {
+    box-shadow:
+        0 8px 20px -8px rgba(var(--cell-glow), var(--cell-power)),
+        0 0 14px -3px rgba(var(--cell-glow), var(--cell-power)),
+        0 2px 6px rgba(0, 0, 0, .40) !important;
+}
+
+/* Наведение: тень того же цвета, только чуть ярче */
+@media (hover: hover) {
+    #current-month-weeks-container .month-cell-tile.month-cell-tile:hover {
+        box-shadow:
+            0 12px 26px -8px rgba(var(--cell-glow), .60),
+            0 0 22px -3px rgba(var(--cell-glow), .50),
+            0 2px 6px rgba(0, 0, 0, .40) !important;
+    }
+}
     </style>
 </head>
 <body class="min-h-screen pb-16">
