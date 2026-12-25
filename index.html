@@ -1931,9 +1931,9 @@ html { background-color: #05060a; color-scheme: dark; }
 
                 <div class="p-5 rounded-xl bg-brand-dark/50 border border-brand-border/60 text-xs sm:text-sm text-gray-200 leading-relaxed" id="completed-spiritual-thought"></div>
 
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 text-xs text-gray-400">
-                    <div class="flex items-center space-x-2 justify-center sm:justify-start">
-                        <i class="fa-solid fa-hourglass-half text-amber-400 animate-spin" style="animation-duration: 8s;"></i>
+                <div class="flex flex-col sm:flex-row py-0 px-[9px] sm:items-center justify-between gap-3 pt-2 text-xs text-gray-400">
+                    <div class="flex items-start space-x-2 justify-center sm:justify-start">
+                        <i class="fa-solid mt-0.5 fa-hourglass-half text-amber-400 animate-spin" style="animation-duration: 8s;"></i>
                         <span id="next-session-countdown-text">Следующее торговое окно откроется: Завтра в 09:00</span>
                     </div>
                     <div class="text-[11px] max-sm:mb-2 text-gray-500">На выходных сессия отдыхает — покой и тишина.</div>
@@ -9068,7 +9068,7 @@ if (lastPointer === 'mouse') return;
         const badges = byId('completed-badge-container');
         const key = `dayoff_${currentUser}`;
         if (badges.dataset.badgeType !== key) {
-            badges.innerHTML = '<span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-500/10 text-slate-300 border border-slate-500/30 whitespace-nowrap">Торгов нет</span>';
+            badges.innerHTML = '<span class="px-3 !py-1 rounded-full text-xs font-bold bg-slate-500/10 text-slate-300 border border-slate-500/30 whitespace-nowrap">Торгов нет</span>';
             badges.dataset.badgeType = key;
         }
 
@@ -9079,7 +9079,7 @@ if (lastPointer === 'mouse') return;
                 <div class="dayoff-text space-y-3">
                     <p class="font-semibold text-slate-200">Проводим время с пользой</p>
                     <p>Рынок сегодня подождёт. Бэктест — основа трейдинга: здесь без спешки и риска тренируется глаз, проверяется система и растёт доверие к ней. А потом — отдых с близкими и благодарность Богу.</p>
-                    <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex flex-wrap !mt-[15px] justify-center sm:justify-start items-center gap-3">
                         <button type="button" onclick="openWeekendModal()" class="text-xs px-4 py-2 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition">
                             <i class="fa-solid fa-seedling mr-1.5"></i>Проводим выходные с пользой
                         </button>
