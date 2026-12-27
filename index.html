@@ -5044,7 +5044,7 @@ function closeWeekendModal() {
             const backtests = JSON.parse(localStorage.getItem('local_backtest_reports') || '[]');
             const now = new Date();
             const todayStr = formatDate(now.getTime());
-            const weekendSaved = backtests.filter(item => item.date === todayStr && item.author === currentUser);
+            const weekendSaved = backtests.filter(item => isThisWeek(item) && item.author === currentUser);
 
             // Общее количество фото (сохраненные + те, что сейчас в памяти перед сохранением)
             let totalPhotos = weekendSaved.length;
@@ -5141,7 +5141,7 @@ function closeWeekendModal() {
                 const backtests = JSON.parse(localStorage.getItem('local_backtest_reports') || '[]');
                 const now = new Date();
                 const todayStr = formatDate(now.getTime());
-                const weekendSaved = backtests.filter(item => item.date === todayStr && item.author === currentUser);
+                const weekendSaved = backtests.filter(item => isThisWeek(item) && item.author === currentUser);
                 
                 if (weekendSaved.length === 0) {
                     wkNotice('Нужен бэктест', 'Загрузи хотя бы один скриншот из FX Replay, и результат можно будет сохранить.');
@@ -5179,7 +5179,7 @@ function closeWeekendModal() {
 
             // Статистика за текущие выходные
             const todayStr = formatDate(now.getTime());
-            const weekendBacktests = backtests.filter(item => item.date === todayStr);
+            const weekendBacktests = backtests.filter(item => isThisWeek(item));
             const me = currentUser, partner = getPartner();
 document.getElementById('bt-wk-name-left').innerText = me;
 document.getElementById('bt-wk-name-right').innerText = partner;
@@ -5236,7 +5236,7 @@ let maxCount  = quarterBacktests.filter(i => i.author === partner).length;
 
         function deleteArchivedBacktest(event, id) {
             if (event && event.stopPropagation) event.stopPropagation();
-
+                        window.btRemove(id);
             let backtests = JSON.parse(localStorage.getItem('local_backtest_reports') || '[]');
             backtests = backtests.filter(item => String(item.id) !== String(id));
             localStorage.setItem('local_backtest_reports', JSON.stringify(backtests));
@@ -5525,7 +5525,7 @@ let maxCount  = quarterBacktests.filter(i => i.author === partner).length;
             const backtests = JSON.parse(localStorage.getItem('local_backtest_reports') || '[]');
             const now = new Date();
             const todayStr = formatDate(now.getTime());
-            const weekendSaved = backtests.filter(item => item.date === todayStr && item.author === currentUser);
+                        const weekendSaved = backtests.filter(item => isThisWeek(item) && item.author === currentUser);
 
             const container = document.getElementById('backtest-section-slots');
             if (!container) return;
@@ -9930,12 +9930,19 @@ if (lastPointer === 'mouse') return;
         const key = `${currentUser}_${weekNo()}`;
         if (bound !== key && isFirebaseConnected && dbInstance) {
             bound = key;
-            window.fbSDK.onValue(remote(), snap => {
-                const s = snap.val();
-                if (!s || key !== `${currentUser}_${weekNo()}`) return;
+                        window.fbSDK.onValue(remote(), snap => {
+                if (key !== `${currentUser}_${weekNo()}`) return;
+                const s = snap.val(), mine = state();
+                const done = x => (x.truth ? 1 : 0) + (x.a?.length || 0);
+                // Если на этом устройстве пройдено больше, отправляем своё в базу
+                if (!s || done(mine) > done(s)) {
+                    if (done(mine)) window.fbSDK.set(remote(), mine).catch(console.error);
+                    return;
+                }
                 save({ ...s, a: s.a || [] });
                 render(false);
                 updateWeekendProgress();
+                renderReportsFeed();
             });
         }
     };
@@ -10314,6 +10321,105 @@ window.wkNotice = function (title, text) {
         });
         ed.focus();
     };
+})();
+</script>
+
+    <script>
+(function initBacktestSync() {
+    const KEY = 'local_backtest_reports', DEL = 'bt_deleted';
+    const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+    const path = (a, id) => window.fbSDK.ref(dbInstance, `${DB_NODE_NAME}_mw/backtests/${a}/${id}`);
+    let remote = null, busy = false, again = false, listening = false, quizUser = '';
+
+    window.isThisWeek = item => {
+        const m = new Date();
+        m.setHours(0, 0, 0, 0);
+        m.setDate(m.getDate() - (m.getDay() + 6) % 7);
+        return item.id >= m.getTime();
+    };
+
+    // Сжимаем скриншот, чтобы он поместился в память телефона
+    const shrink = src => new Promise(res => {
+        const img = new Image();
+        img.onload = () => {
+            const k = Math.min(1, 1400 / Math.max(img.width, img.height));
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * k);
+            c.height = Math.round(img.height * k);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            const out = c.toDataURL('image/jpeg', 0.75);
+            res(out.length < src.length ? out : src);
+        };
+        img.onerror = () => res(src);
+        img.src = src;
+    });
+
+    const baseStats = renderBacktestStats;
+
+    async function sync() {
+        if (!remote || !isFirebaseConnected) return;
+        if (busy) { again = true; return; }
+        busy = true;
+        try {
+            const deleted = read(DEL, {});
+            for (const [id, a] of Object.entries(deleted))
+                if (!remote[a]?.[id]?.deleted) await window.fbSDK.set(path(a, id), { deleted: true });
+
+            // Всё, чего ещё нет в базе, отправляем туда
+            for (const item of read(KEY, [])) {
+                if (deleted[item.id] || remote[item.author]?.[item.id]) continue;
+                const image = await shrink(item.image);
+                await window.fbSDK.set(path(item.author, item.id), { ...item, image });
+            }
+
+            // Объединяем локальное и облачное
+            const all = new Map(read(KEY, []).map(i => [String(i.id), i]));
+            Object.values(remote).forEach(group => Object.entries(group).forEach(([id, v]) =>
+                v.deleted ? all.delete(id) : all.set(id, v)));
+            Object.keys(read(DEL, {})).forEach(id => all.delete(id));
+            const json = JSON.stringify([...all.values()].sort((a, b) => b.id - a.id));
+            if (json !== localStorage.getItem(KEY)) {
+                localStorage.setItem(KEY, json);
+                if (currentUser) {
+                    baseStats();
+                    renderBacktestHistory();
+                    updateWeekendProgress();
+                    checkAndTransformBacktestSection();
+                    renderReportsFeed();
+                }
+            }
+        } catch (e) {
+            console.error('Backtest sync error:', e);
+            wkNotice('Бэктесты не синхронизировались', String(e.message || e));
+        } finally {
+            busy = false;
+            if (again) { again = false; sync(); }
+        }
+    }
+
+    renderBacktestStats = function () { baseStats(); sync(); };
+
+    window.btRemove = id => {
+        const item = read(KEY, []).find(i => String(i.id) === String(id));
+        if (!item) return;
+        localStorage.setItem(DEL, JSON.stringify({ ...read(DEL, {}), [item.id]: item.author }));
+    };
+
+    setInterval(() => {
+        if (!isFirebaseConnected || !dbInstance || !currentUser) return;
+        if (!listening) {
+            listening = true;
+            window.fbSDK.onValue(window.fbSDK.ref(dbInstance, `${DB_NODE_NAME}_mw/backtests`), snap => {
+                remote = snap.val() || {};
+                sync();
+            });
+        }
+        // Вопросы подтягиваем сразу, не дожидаясь открытия окна
+        if (quizUser !== currentUser) {
+            quizUser = currentUser;
+            loadSavedChecklistState();
+        }
+    }, 1000);
 })();
 </script>
 </body>
