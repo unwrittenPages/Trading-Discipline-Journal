@@ -7620,6 +7620,42 @@ function renderRuleContent(content) {
         .join('');
 }
 
+        // «3. » в начале строки превращается в нумерованный пункт
+function autoList(editor) {
+    const sel = window.getSelection();
+    const node = sel.anchorNode, offset = sel.anchorOffset;
+    if (!sel.isCollapsed || node?.nodeType !== 3 || node.parentElement.closest('li')) return;
+    if (!/^[\s\u200B]*\d+\.[ \u00a0]$/.test(node.data.slice(0, offset))) return;
+
+    const prevOf = n => {
+        let p = n.previousSibling;
+        while (p && p.nodeType === 3 && !p.data.replace(/\u200B/g, '').trim()) p = p.previousSibling;
+        return p;
+    };
+    let start = node;
+    while (start.parentNode !== editor && !prevOf(start)) start = start.parentNode;
+    const prev = prevOf(start);
+    if (prev && !['BR', 'UL', 'OL'].includes(prev.nodeName)) return;
+
+    node.deleteData(0, offset);
+    const ol = document.createElement('ol');
+    const li = document.createElement('li');
+    ol.append(li);
+    start.before(ol);
+
+    let n = start;
+    while (n && !['BR', 'UL', 'OL'].includes(n.nodeName)) {
+        const next = n.nextSibling;
+        li.append(n);
+        n = next;
+    }
+    if (n?.nodeName === 'BR') n.remove();
+    if (!li.textContent) li.append('\u200B');
+
+    mergeLists(editor);
+    setCaret(li);
+}
+
         // Нумерация: у каждого уровня отступа свой счёт
 function renumberLists(root) {
     const counters = [];
@@ -8027,7 +8063,10 @@ function startRuleInlineEdit() {
     const editorEl = document.getElementById('inline-rule-editor');
     if (editorEl) {
                 editorEl.addEventListener('keydown', e => codexKeys(e, editorEl));
-        editorEl.addEventListener('input', () => renumberLists(editorEl));
+       editorEl.addEventListener('input', () => {
+    autoList(editorEl);
+    renumberLists(editorEl);
+});
 editorEl.addEventListener('keydown', () => requestAnimationFrame(() => renumberLists(editorEl)));
 renumberLists(editorEl);
 
