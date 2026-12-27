@@ -7620,6 +7620,106 @@ function renderRuleContent(content) {
         .join('');
 }
 
+        // Нумерация: у каждого уровня отступа свой счёт
+function renumberLists(root) {
+    const counters = [];
+    root.querySelectorAll('li').forEach(li => {
+        if (!li.parentElement.matches('ol') || li.classList.contains('rt-plain')) {
+            li.removeAttribute('value');
+            return;
+        }
+        let depth = -1;
+        for (let n = li.parentElement; n && n !== root; n = n.parentElement) {
+            if (n.matches('ul, ol')) depth++;
+        }
+        counters[depth] = (counters[depth] || 0) + 1;
+        counters.length = depth + 1; // подпункты под новым пунктом снова с 1
+        li.value = counters[depth];
+    });
+}
+
+// Склеиваем соседние списки одного типа
+function mergeLists(editor) {
+    editor.querySelectorAll('ul, ol').forEach(list => {
+        while (list.isConnected && list.nextSibling?.nodeName === list.nodeName) {
+            const next = list.nextSibling;
+            list.append(...next.childNodes);
+            next.remove();
+        }
+    });
+}
+
+
+
+// Tab / Shift+Tab: уровень отступа
+function shiftLevel(li, editor, back) {
+    const list = li.parentElement;
+    const sel = window.getSelection();
+    const node = sel.anchorNode, offset = sel.anchorOffset;
+
+    if (!back) {
+        const sub = document.createElement(list.tagName);
+        li.before(sub);
+        sub.appendChild(li);
+    } else {
+        const outer = list.parentElement.closest('ul, ol');
+        if (!outer || !editor.contains(outer)) return;
+        const tail = list.cloneNode(false);
+        while (li.nextSibling) tail.appendChild(li.nextSibling);
+        const host = list.parentElement.matches('li') ? list.parentElement : list;
+        host.after(li);
+        if (tail.querySelector('li')) li.after(tail);
+        if (!list.querySelector('li')) list.remove();
+    }
+    mergeLists(editor);
+    sel.collapse(node, offset);
+}
+
+// Плюс и минус для выделенного текста
+function resizeText({ editor, sel, range }, step) {
+    const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) {
+        if (range.intersectsNode(walker.currentNode)) nodes.push(walker.currentNode);
+    }
+    const { startContainer, startOffset, endContainer, endOffset } = range;
+    const picked = [];
+    nodes.forEach(node => {
+        const from = node === startContainer ? startOffset : 0;
+        const to = node === endContainer ? endOffset : node.length;
+        if (to <= from || !node.data.slice(from, to).trim()) return;
+        if (to < node.length) node.splitText(to);
+        picked.push(from ? node.splitText(from) : node);
+    });
+    if (!picked.length) return;
+
+    picked.forEach(node => {
+        let span = node.parentElement;
+        if (!span.matches('.rt-size') || span.childNodes.length > 1) {
+            span = document.createElement('span');
+            span.className = 'rt-size';
+            node.replaceWith(span);
+            span.appendChild(node);
+        }
+        const size = (parseFloat(span.style.fontSize) || 1) + step * 0.15;
+        span.style.fontSize = `${Math.min(2.5, Math.max(0.7, size)).toFixed(2)}em`;
+    });
+
+    const last = picked[picked.length - 1];
+    sel.setBaseAndExtent(picked[0], 0, last, last.length);
+}
+
+   function switchList(items, tag, editor) {
+    new Set(items.map(li => li.parentElement)).forEach(list => {
+        if (list.tagName.toLowerCase() === tag) return;
+        const fresh = document.createElement(tag);
+        fresh.append(...list.childNodes);
+        list.replaceWith(fresh);
+    });
+    mergeLists(editor);
+}
+            
+
 (function initRuleToolbar() {
     const style = document.createElement('style');
     style.textContent = `
@@ -7627,6 +7727,7 @@ function renderRuleContent(content) {
         .rt-h1 { font-size:1.6em; font-weight:800; color:#fff; }
         .rt-h2 { font-size:1.35em; font-weight:800; color:#fff; }
         .rt-h3 { font-size:1.15em; font-weight:700; color:#e7b34b; }
+        .rt-h4 { font-size:1em; font-weight:700; color:#fff; }
         .rt-serif { font-family:'SoraNum', Georgia, serif; }
 .rt-mono { font-family:'SoraNum', 'JetBrains Mono', monospace; }
         .rule-text b, .rule-text strong, #inline-rule-editor b { color:#fff; font-weight:700; }
@@ -7648,8 +7749,11 @@ function renderRuleContent(content) {
         <button type="button" data-cmd="ul" title="Маркированный список"><i class="fa-solid fa-list-ul"></i></button>
 <button type="button" data-cmd="ol" title="Нумерованный список"><i class="fa-solid fa-list-ol"></i></button>
         <button type="button" data-cmd="h1">H1</button>
-        <button type="button" data-cmd="h2">H2</button>
-        <button type="button" data-cmd="h3">H3</button>
+<button type="button" data-cmd="h2">H2</button>
+<button type="button" data-cmd="h3">H3</button>
+<button type="button" data-cmd="h4">H4</button>
+<button type="button" data-cmd="minus" title="Уменьшить шрифт">A−</button>
+<button type="button" data-cmd="plus" title="Увеличить шрифт">A+</button>
         <button type="button" data-cmd="font" title="Шрифт: с засечками / моно / обычный">Aa</button>
         <button type="button" data-cmd="clear" title="Сбросить стили"><i class="fa-solid fa-xmark"></i></button>
         <button type="button" data-cmd="copy" title="Копировать"><i class="fa-regular fa-copy"></i></button>
@@ -7727,11 +7831,14 @@ function renderRuleContent(content) {
                 const own = [...li.childNodes].filter(n => !['UL', 'OL'].includes(n.nodeName));
                 return own.some(n => s.range.intersectsNode(n));
             });
-            if (picked.some(li => !li.classList.contains('rt-plain'))) {
-                // в выделении есть кружочки или номера: снимаем все
-                picked.forEach(li => li.classList.add('rt-plain'));
-            } else if (picked.length) {
-                picked.forEach(li => li.classList.remove('rt-plain'));
+            if (picked.some(li => li.parentElement.tagName.toLowerCase() !== cmd
+                   || li.classList.contains('rt-plain'))) {
+    // другой тип или без маркера: ставим нужный
+    picked.forEach(li => li.classList.remove('rt-plain'));
+    switchList(picked, cmd, s.editor);
+} else if (picked.length) {
+    // уже нужный тип: убираем маркер
+    picked.forEach(li => li.classList.add('rt-plain'));
             } else {
                 document.execCommand(cmd === 'ul' ? 'insertUnorderedList' : 'insertOrderedList');
                 // убираем старые ручные «•» и «*», чтобы точки не двоились
@@ -7755,10 +7862,13 @@ function renderRuleContent(content) {
             [...s.editor.querySelectorAll(query)]
                 .filter(el => !el.closest('table') && s.range.intersectsNode(el))
                 .forEach(unwrap);
-        } else {
-            applyClass(s, 'rt-' + cmd, ['rt-h1', 'rt-h2', 'rt-h3']);
-        }
-        place();
+        } else if (cmd === 'plus' || cmd === 'minus') {
+    resizeText(s, cmd === 'plus' ? 1 : -1);
+} else {
+    applyClass(s, 'rt-' + cmd, ['rt-h1', 'rt-h2', 'rt-h3', 'rt-h4']);
+}
+renumberLists(s.editor);
+place();
     });
 
     document.addEventListener('selectionchange', place);
@@ -7834,6 +7944,12 @@ function codexKeys(e, editor) {
     const el = node?.nodeType === 1 ? node : node?.parentElement;
     const li = el?.closest('li');
     const inList = li && editor.contains(li);
+
+    if (e.key === 'Tab' && inList) {
+    e.preventDefault();
+    shiftLevel(li, editor, e.shiftKey);
+    return;
+}
 
     if (e.key === 'Enter') {
         e.preventDefault();
@@ -7911,6 +8027,9 @@ function startRuleInlineEdit() {
     const editorEl = document.getElementById('inline-rule-editor');
     if (editorEl) {
                 editorEl.addEventListener('keydown', e => codexKeys(e, editorEl));
+        editorEl.addEventListener('input', () => renumberLists(editorEl));
+editorEl.addEventListener('keydown', () => requestAnimationFrame(() => renumberLists(editorEl)));
+renumberLists(editorEl);
 
         requestAnimationFrame(() => placeCaretAtEnd(editorEl));
     }
