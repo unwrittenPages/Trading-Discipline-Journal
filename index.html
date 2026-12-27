@@ -10405,6 +10405,36 @@ window.wkNotice = function (title, text) {
         localStorage.setItem(DEL, JSON.stringify({ ...read(DEL, {}), [item.id]: item.author }));
     };
 
+        // ВРЕМЕННАЯ ПРОВЕРКА: нажатие на заголовок окна выходных
+    document.querySelector('#weekend-modal h3').addEventListener('click', () => {
+        const d = new Date();
+        d.setHours(12, 0, 0, 0);
+        d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+        const week = Math.round((d - new Date(2026, 11, 21, 12)) / 6048e5);
+        const q = read(`weekend_quiz_${currentUser}`, {});
+        const mine = read(KEY, []).filter(i => i.author === currentUser && isThisWeek(i)).length;
+        let shown = false;
+        const show = cloud => {
+            if (shown) return;
+            shown = true;
+            alert([
+                `Пользователь: ${currentUser}, неделя: ${week}`,
+                `Адрес: ${location.host || 'файл'}`,
+                `База: ${read('firebase_sync_config', {}).databaseURL}`,
+                `На устройстве: вопросов ${q.week === week ? (q.a || []).length : 0}, бэктестов ${mine}`,
+                `В базе: ${cloud}`
+            ].join('\n'));
+        };
+        if (!isFirebaseConnected) return show('нет подключения');
+        window.fbSDK.onValue(window.fbSDK.ref(dbInstance, `${DB_NODE_NAME}_mw`), snap => {
+            const v = snap.val() || {};
+            const a = v.quiz?.[currentUser]?.[week]?.a || [];
+            const b = Object.values(v.backtests?.[currentUser] || {}).filter(x => !x.deleted && isThisWeek(x));
+            show(`вопросов ${a.length}, бэктестов ${b.length}`);
+        }, e => show('ошибка: ' + e.message), { onlyOnce: true });
+        setTimeout(() => show('база не ответила'), 6000);
+    });
+
     setInterval(() => {
         if (!isFirebaseConnected || !dbInstance || !currentUser) return;
         if (!listening) {
