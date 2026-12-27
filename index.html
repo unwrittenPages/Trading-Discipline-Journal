@@ -7852,6 +7852,7 @@ function resizeText({ editor, sel, range }, step) {
         const s = getSelected();
         if (!btn || !s) return;
         const cmd = btn.dataset.cmd;
+        if (codexCmd(cmd, s.editor)) return;
 
         if (cmd === 'copy') {
             navigator.clipboard.writeText(s.sel.toString().replace(/\u200B/g, ''))
@@ -8032,7 +8033,7 @@ function startRuleInlineEdit() {
     if (editBtn) editBtn.classList.add('hidden');
 
     const rule = rulesList[activeRuleIndex];
-    const editorReadyHtml = prepareRuleEditorHtml(rule.content);
+    const editorReadyHtml = codexToLines(rule.content);
 
     container.style.fontSize = `${ruleFontSizeLevel}px`;
     container.innerHTML = `
@@ -8063,21 +8064,14 @@ function startRuleInlineEdit() {
 
     const editorEl = document.getElementById('inline-rule-editor');
     if (editorEl) {
-                editorEl.addEventListener('keydown', e => codexKeys(e, editorEl));
-       editorEl.addEventListener('input', () => {
-    autoList(editorEl);
-    renumberLists(editorEl);
-});
-editorEl.addEventListener('keydown', () => requestAnimationFrame(() => renumberLists(editorEl)));
-renumberLists(editorEl);
-
-        requestAnimationFrame(() => placeCaretAtEnd(editorEl));
+                codexInit(editorEl);
     }
 }
 
 function cancelRuleInlineEdit() {
     if (activeRuleIndex === null) return;
     isRuleEditing = false;
+    localStorage.removeItem('amd_draft_' + activeRuleIndex);
     renderRulesModalList();
 }
 
@@ -8088,7 +8082,8 @@ async function saveRuleInlineEdit() {
     if (!editorEl) return;
 
     const idx = activeRuleIndex;
-    const cleanedHtml = normalizeRuleHtml(editorEl.innerHTML);
+    const cleanedHtml = codexSerialize(editorEl);
+localStorage.removeItem('amd_draft_' + idx);
 
     if (saveBtn) {
         saveBtn.disabled = true;
@@ -10064,6 +10059,262 @@ window.wkNotice = function (title, text) {
         [{ transform: 'translateY(24px) scale(.94)' }, { transform: 'none' }],
         { duration: 450, easing: 'cubic-bezier(.22,1,.36,1)' });
 };
+</script>
+    <script>
+(() => {
+    const UL_KEY = 'KeyC'; // клавиша маркированного списка (с Ctrl)
+
+    const css = document.createElement('style');
+    const all = s => ['#inline-rule-editor', '.rule-text', '.codex-pdf-body'].map(p => `${p} ${s}`).join(',');
+    css.textContent = `
+        ${all('[data-line]')} { position:relative; margin:2px 0; min-height:1.5em; }
+        ${all('[data-level="1"]')} { padding-left:1.4em; }
+        ${all('[data-level="2"]')} { padding-left:2.4em; }
+        ${all('[data-level="3"]')} { padding-left:3.4em; }
+        ${all('[data-line="ul"]::before')} { content:'•'; position:absolute; margin-left:-.9em; color:#e7b34b; font-weight:700; }
+        ${all('[data-line="ol"]')} { padding-left:1.6em; margin-top:6px; }
+        ${all('[data-line="ol"]::before')} { content:attr(data-num) '.'; position:absolute; left:0; color:#e7b34b; font-weight:700; }
+        ${all('[data-h="h1"]')} { font-size:1.6em; font-weight:800; color:#fff; }
+        ${all('[data-h="h2"]')} { font-size:1.35em; font-weight:800; color:#fff; }
+        ${all('[data-h="h3"]')} { font-size:1.15em; font-weight:700; color:#e7b34b; }
+        ${all('[data-h="h4"]')} { font-weight:700; color:#fff; }
+        .codex-pdf-body [data-h] { color:#0f172a; }
+    `;
+    document.head.appendChild(css);
+
+    const lineOf = n => (n?.nodeType === 1 ? n : n?.parentElement)?.closest('[data-line]');
+
+    function setLine(line, type, level) {
+        line.dataset.line = type;
+        line.dataset.level = level;
+    }
+
+    function number(ed) {
+        let n = 0;
+        ed.querySelectorAll('[data-line]').forEach(l => {
+            if (l.dataset.line === 'ol') l.dataset.num = ++n;
+            else delete l.dataset.num;
+        });
+    }
+
+    // Старый текст этапа превращаем в строки
+    window.codexToLines = function (html) {
+        const t = document.createElement('template');
+        t.innerHTML = (html || '').replace(/\u200B|&#8203;/g, '').replace(/\r\n/g, '\n');
+        if (t.content.querySelector('[data-line]')) return t.innerHTML;
+
+        const out = [];
+        let cur = null;
+        const open = (type = 'p', level = 0) => out.push(cur = { type, level, h: '', box: document.createElement('div') });
+
+        function walk(node, wraps, h) {
+            if (node.nodeType === 3) {
+                node.data.split('\n').forEach((part, i) => {
+                    if (i) { if (!cur) open(); cur = null; }
+                    if (!part) return;
+                    if (!cur) open();
+                    cur.h = h || cur.h;
+                    let piece = document.createTextNode(part);
+                    for (let w = wraps.length - 1; w >= 0; w--) {
+                        const shell = wraps[w].cloneNode(false);
+                        shell.appendChild(piece);
+                        piece = shell;
+                    }
+                    cur.box.appendChild(piece);
+                });
+                return;
+            }
+            if (node.nodeType !== 1) return;
+            if (node.tagName === 'BR') { if (!cur) open(); cur = null; return; }
+            if (node.matches('table') || node.querySelector('table')) {
+                out.push({ raw: node.outerHTML.replace(/>\s*\n\s*</g, '><') });
+                cur = null;
+                return;
+            }
+            if (node.matches('ul, ol')) { walkList(node, 0, wraps, h); return; }
+            const head = node.className.match?.(/rt-(h[1-4])/)?.[1];
+            const block = node.matches('div, p');
+            if (block) cur = null;
+            const inner = head || block ? wraps : [...wraps, node];
+            node.childNodes.forEach(c => walk(c, inner, head || h));
+            if (block) cur = null;
+        }
+
+        function walkList(list, depth, wraps, h) {
+            cur = null;
+            [...list.children].forEach(item => {
+                if (item.matches('ul, ol')) return walkList(item, depth + 1, wraps, h);
+                const isOl = list.tagName === 'OL';
+                const type = item.classList.contains('rt-plain') ? 'p' : isOl ? 'ol' : 'ul';
+                open(type, isOl ? depth : depth + 1);
+                item.childNodes.forEach(c => {
+                    if (c.nodeType === 1 && c.matches('ul, ol')) walkList(c, depth + 1, wraps, h);
+                    else walk(c, wraps, h);
+                });
+                cur = null;
+            });
+        }
+
+        t.content.childNodes.forEach(c => walk(c, [], ''));
+
+        return out.map(l => {
+            if (l.raw) return l.raw;
+            // ручные «•», «-», «*», «1.» становятся настоящими списками
+            const m = l.type === 'p' && l.box.textContent.match(/^(\s*)(•|-|\*|\d+\.)\s+/);
+            if (m) {
+                const mark = m[2];
+                if (/\d/.test(mark)) { l.type = 'ol'; l.level = 0; }
+                else { l.type = 'ul'; l.level = mark === '•' ? 1 : mark === '-' ? 2 : 3; }
+                let cut = m[0].length;
+                const walker = document.createTreeWalker(l.box, NodeFilter.SHOW_TEXT);
+                while (cut && walker.nextNode()) {
+                    const size = Math.min(cut, walker.currentNode.length);
+                    walker.currentNode.deleteData(0, size);
+                    cut -= size;
+                }
+            }
+            return `<div data-line="${l.type}" data-level="${Math.min(3, l.level)}"${l.h ? ` data-h="${l.h}"` : ''}>${l.box.innerHTML || '<br>'}</div>`;
+        }).join('');
+    };
+
+    window.codexSerialize = ed => {
+        number(ed);
+        return ed.innerHTML.replace(/\u200B/g, '').replace(/\n/g, ' ');
+    };
+
+    function done(ed) {
+        number(ed);
+        localStorage.setItem('amd_draft_' + activeRuleIndex, codexSerialize(ed));
+    }
+
+    // Все строки, которых касается выделение
+    function picked(ed) {
+        const sel = window.getSelection();
+        if (!sel.rangeCount) return [];
+        const r = sel.getRangeAt(0);
+        const first = lineOf(r.startContainer);
+        let last = lineOf(r.endContainer);
+        const lines = [...ed.querySelectorAll('[data-line]')];
+        if (!first) return [];
+        let b = lines.indexOf(last || first);
+        const a = lines.indexOf(first);
+        if (b > a && last) {
+            const head = document.createRange();
+            head.selectNodeContents(last);
+            head.setEnd(r.endContainer, r.endOffset);
+            if (!head.toString()) b--; // конец выделения в самом начале строки не считаем
+        }
+        return lines.slice(a, b + 1);
+    }
+
+    window.codexCmd = function (cmd, ed) {
+        const lines = picked(ed);
+        if (!lines.length) return false;
+        if (cmd === 'ul') {
+            const off = lines.every(l => l.dataset.line === 'ul');
+            lines.forEach(l => off ? setLine(l, 'p', 0) : setLine(l, 'ul', Math.max(1, +l.dataset.level)));
+        } else if (cmd === 'ol') {
+            const off = lines.every(l => l.dataset.line === 'ol');
+            lines.forEach(l => setLine(l, off ? 'p' : 'ol', 0));
+        } else if (/^h[1-4]$/.test(cmd)) {
+            const off = lines.every(l => l.dataset.h === cmd);
+            lines.forEach(l => off ? delete l.dataset.h : l.dataset.h = cmd);
+        } else {
+            if (cmd === 'clear') lines.forEach(l => delete l.dataset.h);
+            return false;
+        }
+        done(ed);
+        return true;
+    };
+
+    function keys(e, ed) {
+        const mod = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey;
+        const digit = e.code.match(/^(?:Digit|Numpad)([1-4])$/);
+
+        if (mod && e.code === 'KeyB') {
+            e.preventDefault();
+            document.execCommand('styleWithCSS', false, false);
+            document.execCommand('bold');
+            return done(ed);
+        }
+        if (mod && (digit || e.code === UL_KEY || e.code === 'KeyD')) {
+            e.preventDefault();
+            codexCmd(digit ? 'h' + digit[1] : e.code === UL_KEY ? 'ul' : 'ol', ed);
+            return;
+        }
+        if (e.key === 'Tab') {
+            e.preventDefault();
+            picked(ed).forEach(l => {
+                const level = Math.max(0, Math.min(3, +l.dataset.level + (e.shiftKey ? -1 : 1)));
+                setLine(l, level ? 'ul' : 'ol', level);
+            });
+            return done(ed);
+        }
+
+        const sel = window.getSelection();
+        let line = lineOf(sel.anchorNode);
+        if (!line) return;
+
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            if (!sel.isCollapsed) document.execCommand('delete');
+            line = lineOf(sel.anchorNode);
+            const tail = sel.getRangeAt(0).cloneRange();
+            tail.setEnd(line, line.childNodes.length);
+            const next = document.createElement('div');
+            next.append(tail.extractContents());
+            setLine(next, e.shiftKey ? line.dataset.line : 'p', line.dataset.level);
+            if (!next.textContent) next.innerHTML = '<br>';
+            else if (line.dataset.h) next.dataset.h = line.dataset.h;
+            if (!line.textContent) line.innerHTML = '<br>';
+            line.after(next);
+            setCaret(next);
+            return done(ed);
+        }
+
+        if (e.key === 'Backspace' && sel.isCollapsed && caretAtStart(line)) {
+            const level = +line.dataset.level;
+            if (e.ctrlKey || e.metaKey) setLine(line, 'p', 0);
+            else if (line.dataset.line !== 'p') setLine(line, 'p', level);
+            else if (level) setLine(line, 'p', level - 1);
+            else return; // обычное склеивание со строкой выше
+            e.preventDefault();
+            done(ed);
+        }
+    }
+
+    function onInput(ed) {
+        [...ed.childNodes].forEach(n => {
+            if (n.nodeType === 1 && (n.dataset.line || n.matches('table') || n.querySelector('table'))) return;
+            const line = document.createElement('div');
+            setLine(line, 'p', 0);
+            n.before(line);
+            line.append(n);
+            setCaret(line);
+        });
+        const line = lineOf(window.getSelection().anchorNode);
+        const m = line?.dataset.line === 'p' && line.textContent.match(/^\d+\.\s$/);
+        if (m) {
+            line.innerHTML = '<br>';
+            setLine(line, 'ol', 0);
+            setCaret(line);
+        }
+        done(ed);
+    }
+
+    window.codexInit = function (ed) {
+        const draft = localStorage.getItem('amd_draft_' + activeRuleIndex);
+        if (draft && draft !== codexSerialize(ed) && confirm('Восстановить несохранённый черновик?')) ed.innerHTML = draft;
+        number(ed);
+        ed.addEventListener('keydown', e => keys(e, ed));
+        ed.addEventListener('input', () => onInput(ed));
+        ed.addEventListener('paste', e => {
+            e.preventDefault();
+            document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+        });
+        ed.focus();
+    };
+})();
 </script>
 </body>
 </html>
