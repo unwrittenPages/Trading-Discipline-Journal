@@ -55,7 +55,7 @@
     <!-- Lenis Smooth Scroll CDN -->
 <script src="https://unpkg.com/@studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
 <!-- Генератор PDF на лету из актуальных данных rulesList -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
  <style>
         /* Только цифры берутся из Sora, буквы остаются в прежних шрифтах */
@@ -8518,40 +8518,34 @@ function openNewReportWizard() {
     }, { passive: true });
 })();
 
-        (function initOuterHaloCursor() {
+       (function initOuterHaloCursor() {
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
-    const PAD = 28; // зона реакции в пикселях за пределами рамки
+    const PAD = 28;
+    let x = 0, y = 0, queued = false;
 
-    document.addEventListener('pointermove', (e) => {
-        document.querySelectorAll('.gold-halo-cursor').forEach((el) => {
-            const rect = el.getBoundingClientRect();
-            if (!rect.width || !rect.height) return;
-
-            const insideExpanded =
-                e.clientX >= rect.left - PAD &&
-                e.clientX <= rect.right + PAD &&
-                e.clientY >= rect.top - PAD &&
-                e.clientY <= rect.bottom + PAD;
-
-            if (!insideExpanded) {
-                el.style.setProperty('--hactive', '0');
+    function paint() {
+        queued = false;
+        document.querySelectorAll('.gold-halo-cursor').forEach(el => {
+            const r = el.getBoundingClientRect();
+            const near = r.width && r.height &&
+                x >= r.left - PAD && x <= r.right + PAD && y >= r.top - PAD && y <= r.bottom + PAD;
+            if (!near) {
+                if (el.style.getPropertyValue('--hactive') === '1') el.style.setProperty('--hactive', '0');
                 return;
             }
-
-            // Координаты внутри расширенной области [-24px .. +24px]
-const outerLeft = rect.left - 24;
-const outerTop = rect.top - 24;
-const outerW = rect.width + 48;
-const outerH = rect.height + 48;
-
-            const x = Math.max(0, Math.min(100, ((e.clientX - outerLeft) / outerW) * 100));
-            const y = Math.max(0, Math.min(100, ((e.clientY - outerTop) / outerH) * 100));
-
-            el.style.setProperty('--hx', `${x.toFixed(1)}%`);
-            el.style.setProperty('--hy', `${y.toFixed(1)}%`);
+            const px = Math.max(0, Math.min(100, (x - r.left + 24) / (r.width + 48) * 100));
+            const py = Math.max(0, Math.min(100, (y - r.top + 24) / (r.height + 48) * 100));
+            el.style.setProperty('--hx', `${px.toFixed(1)}%`);
+            el.style.setProperty('--hy', `${py.toFixed(1)}%`);
             el.style.setProperty('--hactive', '1');
         });
+    }
+
+    document.addEventListener('pointermove', e => {
+        x = e.clientX;
+        y = e.clientY;
+        if (!queued) { queued = true; requestAnimationFrame(paint); }
     }, { passive: true });
 })();
 
@@ -10492,7 +10486,12 @@ window.wkNotice = function (title, text) {
     }
 
     restyle();
-    new MutationObserver(restyle).observe(document.body,
+    let queued = false;
+    new MutationObserver(() => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => { queued = false; restyle(); });
+    }).observe(document.body,
         { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 })();
 </script>
@@ -10527,7 +10526,9 @@ window.wkNotice = function (title, text) {
     }
 
     function apply() {
-        hoverSelectors().forEach(sel => {
+                document.querySelectorAll('[class*="hover:"]:not([class*="group-hover:"])').forEach(el => el.dataset.hzHover = '');
+        cached = cached || hoverSelectors();
+        cached.forEach(sel => {
             let list;
             try { list = document.querySelectorAll(sel); } catch (e) { return; }
             list.forEach(el => {
@@ -10549,13 +10550,15 @@ window.wkNotice = function (title, text) {
         });
     }
 
-    let timer;
+       let timer, cached;
     const schedule = () => { clearTimeout(timer); timer = setTimeout(apply, 150); };
+    const HOT = 'button, a[href], [onclick], [class*="hover:"], .day-slot-card, .month-cell-tile, .glass-card';
     new MutationObserver(records => {
-        // свои вставки и ежесекундный таймер сайта не должны запускать обход
-        if (records.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && !n.classList.contains('hz')))) schedule();
+        const needed = records.some(r => [...r.addedNodes].some(n =>
+            n.nodeType === 1 && !n.classList.contains('hz') && (n.matches(HOT) || n.querySelector(HOT))));
+        if (needed) schedule();
     }).observe(document.body, { childList: true, subtree: true });
-    window.addEventListener('load', schedule);
+    window.addEventListener('load', () => { cached = null; schedule(); });
     schedule();
 })();
 </script>
