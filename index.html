@@ -58,6 +58,22 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
     <style>
+/* Невидимая зона в 5px вокруг каждой кнопки */
+:where(button) {
+    position: relative;
+    cursor: pointer;
+}
+:where(button):not(:disabled)::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: inherit;
+}
+/* иначе кнопка «Новый отчёт» обрезает свою невидимую зону */
+.plus-gold-btn { overflow: visible; }
+</style>
+    
+    <style>
 
         /* Только цифры берутся из Sora, буквы остаются в прежних шрифтах */
 @font-face {
