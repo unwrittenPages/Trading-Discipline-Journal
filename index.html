@@ -1700,6 +1700,9 @@ html { background-color: #05060a; color-scheme: dark; }
             0 0 22px -3px rgba(var(--cell-glow), .50),
             0 2px 6px rgba(0, 0, 0, .40) !important;
     }
+    #current-month-weeks-container > div {
+    background-image: linear-gradient(0deg, #1c2126 0%, #12151c 100%) !important;
+}
 }
     </style>
 </head>
@@ -9258,15 +9261,21 @@ if (lastPointer === 'mouse') return;
 
     const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
-        const isOff = (user, date) => {
+            let mwMemo = { at: 0, user: '', list: {} };
+    const isOff = (user, date) => {
         const iso = isoOf(date);
         if (load()[user]?.[iso]) return true;
-        // запасной источник: ячейка недели и месяца
-        return user === currentUser && loadMwStore().entriesByUser[user]?.[iso]?.systemStatus === 'dayoff';
+        if (user !== currentUser) return false;
+        // месяц со скриншотами читаем не чаще раза в 10 секунд
+        if (mwMemo.user !== user || Date.now() - mwMemo.at > 10000) {
+            mwMemo = { at: Date.now(), user, list: loadMwStore().entriesByUser[user] || {} };
+        }
+        return mwMemo.list[iso]?.systemStatus === 'dayoff';
     };
     const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return d; };
 
     function setFlag(user, iso, value) {
+                mwMemo.at = 0;
         const all = load();
         all[user] = all[user] || {};
         if (value) all[user][iso] = true; else delete all[user][iso];
