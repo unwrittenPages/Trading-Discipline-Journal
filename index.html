@@ -1438,6 +1438,16 @@ main {
     backdrop-filter: blur(14px) !important;
 }
 
+        /* Фон окон заходит за края экрана: панель браузера не оставляет полоску */
+:is(#lightbox-modal, #mw-cell-detail-modal, #rule-modal, #weekend-modal, #unlock-modal,
+    #delete-modal, #delete-reply-modal, #firebase-modal, #notice-modal, #mw-week-comment-modal,
+    #pnl-quick-entry-modal, #screenshot-warning-modal, #pin-modal) {
+    top: -120px !important;
+    bottom: -120px !important;
+    padding-top: calc(120px + 0.75rem) !important;
+    padding-bottom: calc(120px + 0.75rem) !important;
+}
+
 /* Окно PIN: сильное размытие, чтобы данные за ним не читались */
 #pin-modal {
     background-color: rgba(8, 10, 15, .75) !important;
@@ -9215,7 +9225,12 @@ if (lastPointer === 'mouse') return;
 
     const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
-    const isOff = (user, date) => Boolean(load()[user]?.[isoOf(date)]);
+        const isOff = (user, date) => {
+        const iso = isoOf(date);
+        if (load()[user]?.[iso]) return true;
+        // запасной источник: ячейка недели и месяца
+        return user === currentUser && loadMwStore().entriesByUser[user]?.[iso]?.systemStatus === 'dayoff';
+    };
     const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return d; };
 
     function setFlag(user, iso, value) {
@@ -9240,8 +9255,8 @@ if (lastPointer === 'mouse') return;
     }
 
     // Один клик: флаг дня + ячейка недели и месяца. Журнал не трогаем.
+       window.isDayOff = isOff;
     window.markDayOff = function () {
-        window.isDayOff = isOff;
         const date = isYesterdayModeActive ? yesterday() : new Date();
         if (date.getDay() === 0 || date.getDay() === 6) return;
         const iso = isoOf(date);
