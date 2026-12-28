@@ -1237,6 +1237,21 @@ main {
     text-shadow: 0 0 8px rgba(96, 165, 250, 0.35);
 }
 
+        .mw-send-btn {
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #e3c57a;
+    border: 1px solid rgba(231, 179, 75, 0.38);
+    background-color: #1a1813;
+    background-image: linear-gradient(135deg,
+        rgba(231, 179, 75, 0.18) 0%,
+        rgba(255, 232, 163, 0.02) 55%,
+        rgba(200, 145, 43, 0.14) 100%);
+    box-shadow:
+        0 6px 18px -8px rgba(231, 179, 75, 0.28),
+        inset 0 0 14px rgba(231, 179, 75, 0.07);
+}
+
 
 .plus-gold-btn {
     position: relative;
@@ -6410,7 +6425,7 @@ ${draft.outcome === 'one_reentry' ? `
                         </div>
 
                         <!-- Отправка в свою ячейку текущего месяца -->
-                        <button type="button" onclick="sendDayToMonth('${isoDate}', '${dayLabel}')" class="w-full bg-amber-500 hover:bg-amber-400 text-black font-bold py-2 rounded-lg text-[11px] transition flex items-center justify-center gap-1.5 shadow">
+                       <button type="button" onclick="sendDayToMonth('${isoDate}', '${dayLabel}')" class="mw-send-btn w-full py-2 rounded-xl text-[11px] flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-share"></i>
                             <span>В месяц</span>
                         </button>
