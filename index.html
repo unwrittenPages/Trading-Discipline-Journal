@@ -10488,5 +10488,24 @@ window.wkNotice = function (title, text) {
     }, 1000);
 })();
 </script>
+    <script>
+(function initSoftGoldButtons() {
+    const SOLID = 'button.bg-amber-500, button.from-amber-500';
+    const DROP = /^(hover:|active:)?(bg-(amber|yellow|gradient)[\w-]*|(from|via|to)-(amber|yellow)-\d+|text-(black|brand-dark|(gray|slate)-9\d0)|shadow(-[\w\/-]+)?|gold-btn-glint)$/;
+    const clean = el => [...el.classList].filter(c => DROP.test(c)).forEach(c => el.classList.remove(c));
+
+    function restyle() {
+        document.querySelectorAll(SOLID).forEach(btn => {
+            clean(btn);
+            btn.querySelectorAll('*').forEach(clean);
+            btn.classList.add('mw-send-btn', 'gold-halo-cursor');
+        });
+    }
+
+    restyle();
+    new MutationObserver(restyle).observe(document.body,
+        { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+})();
+</script>
 </body>
 </html>
