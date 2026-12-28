@@ -57,23 +57,6 @@
 <!-- Генератор PDF на лету из актуальных данных rulesList -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
-    <style>
-/* Невидимая зона в 5px вокруг каждой кнопки */
-:where(button) {
-    position: relative;
-    cursor: pointer;
-}
-:where(button):not(:disabled)::after {
-    content: '';
-    position: absolute;
-    inset: -4px;
-    border-radius: inherit;
-}
-/* иначе кнопка «Новый отчёт» обрезает свою невидимую зону */
-.plus-gold-btn { overflow: visible; }
-</style>
-    
-    <style>
 
         /* Только цифры берутся из Sora, буквы остаются в прежних шрифтах */
 @font-face {
@@ -10505,6 +10488,69 @@ window.wkNotice = function (title, text) {
     restyle();
     new MutationObserver(restyle).observe(document.body,
         { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+})();
+</script>
+    <script>
+(function initHoverZone() {
+    const PAD = 4; // ширина невидимой зоны, px
+        const SKIP = 'html, body, input, textarea, select, img, iframe, video, canvas, svg, svg *, table, thead, tbody, tr, [contenteditable="true"], .fixed.inset-0, #dial-nav, #dial-nav *, #user-dropdown button, #rt-bar, #rt-bar *';
+
+    const style = document.createElement('style');
+    style.textContent = `.hz{position:absolute!important;inset:-${PAD + 1}px!important;border-radius:inherit;background:transparent;margin:0!important;z-index:-1!important}
+        button:disabled > .hz{display:none}`;
+    document.head.appendChild(style);
+
+    // Все селекторы, у которых в стилях есть :hover
+    function hoverSelectors() {
+        const found = new Set(['button', 'a[href]', '[onclick]']);
+        const walk = rules => [...rules].forEach(rule => {
+            if (rule.selectorText?.includes(':hover')) {
+                rule.selectorText.split(/,(?![^(]*\))/).forEach(sel => {
+                    const i = sel.indexOf(':hover');
+                    const base = sel.slice(0, i).replace(/\\$/, '').trim();
+                    if (i > 0 && base && !/[>+~(]$/.test(base)) found.add(base);
+                });
+            }
+            if (rule.cssRules) walk(rule.cssRules);
+        });
+        [...document.styleSheets].forEach(sheet => { try { walk(sheet.cssRules); } catch (e) { /* чужой домен */ } });
+        // классы Tailwind вида hover:...
+        document.querySelectorAll('[class*="hover:"]:not([class*="group-hover:"])').forEach(el => el.dataset.hzHover = '');
+        found.add('[data-hz-hover]');
+        return [...found];
+    }
+
+    function apply() {
+        hoverSelectors().forEach(sel => {
+            let list;
+            try { list = document.querySelectorAll(sel); } catch (e) { return; }
+            list.forEach(el => {
+                if (el.matches(SKIP) || el.querySelector(':scope > .hz')) return;
+                const cs = getComputedStyle(el);
+                if (/auto|scroll/.test(cs.overflow) || cs.display === 'inline' || cs.display === 'contents') return;
+                if (el.offsetWidth > innerWidth * 0.9 && el.offsetHeight > innerHeight * 0.6) return;
+                if (cs.position === 'static') el.style.position = 'relative';
+                if (cs.overflow.includes('hidden') && CSS.supports('overflow-clip-margin', '1px')) {
+                    el.style.overflow = 'clip';
+                    el.style.overflowClipMargin = `${PAD + 1}px`;
+                }
+                el.style.isolation = 'isolate'; // зона лежит под содержимым и не мешает клику
+                const zone = document.createElement('span');
+                zone.className = 'hz';
+                zone.setAttribute('aria-hidden', 'true');
+                el.prepend(zone);
+            });
+        });
+    }
+
+    let timer;
+    const schedule = () => { clearTimeout(timer); timer = setTimeout(apply, 150); };
+    new MutationObserver(records => {
+        // свои вставки и ежесекундный таймер сайта не должны запускать обход
+        if (records.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && !n.classList.contains('hz')))) schedule();
+    }).observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('load', schedule);
+    schedule();
 })();
 </script>
 </body>
