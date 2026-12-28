@@ -1699,10 +1699,7 @@ html { background-color: #05060a; color-scheme: dark; }
             0 12px 26px -8px rgba(var(--cell-glow), .60),
             0 0 22px -3px rgba(var(--cell-glow), .50),
             0 2px 6px rgba(0, 0, 0, .40) !important;
-    }
-    #current-month-weeks-container > div {
-    background-image: linear-gradient(0deg, #1c2126 0%, #12151c 100%) !important;
-}
+    } 
 }
     </style>
 </head>
@@ -9018,7 +9015,7 @@ const outerH = rect.height + 48;
     // Один плавный цикл: деления догоняют курсор, без рывков
     let pos = 0; // дробное положение между разделами
     function tick(time) {
-        const ease = 1 - Math.exp(-Math.min(time - prevTime, 50) / 70);
+        const ease = 1 - Math.exp(-Math.max(0, Math.min(time - prevTime, 50)) / 70);
         prevTime = time;
         const navTop = nav.getBoundingClientRect().top + 8;
         const h = btns[0].offsetHeight;
