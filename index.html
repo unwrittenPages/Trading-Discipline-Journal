@@ -1701,6 +1701,14 @@ html { background-color: #05060a; color-scheme: dark; }
             0 2px 6px rgba(0, 0, 0, .40) !important;
     } 
 }
+
+     /* Карточка недели с ошибкой: тёплый красный на всю карточку */
+.day-slot-card:has(.mw-day-error) { background: rgba(244, 63, 94, .08) !important; border-color: rgba(244, 63, 94, .32) !important; }
+.day-slot-card:has(.mw-day-error) > button { background: rgba(244, 63, 94, .12) !important; border-color: rgba(244, 63, 94, .32) !important; color: #fda4af !important; }
+.day-slot-card:has(.mw-day-error) > button:hover { background: rgba(244, 63, 94, .2) !important; }
+.mw-day-error { color: #fda4af; font-size: 11px; font-weight: 600; line-height: 1.4; }
+/* Комментарий: ровно две строки, без торчащей третьей */
+[id^="mw-saved-comment-"].line-clamp-2 { overflow: hidden !important; overflow-clip-margin: 0 !important; }
     </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -10704,6 +10712,39 @@ window.wkNotice = function (title, text) {
     };
 })();
 
+        (function initWeekError() {
+    const dayReport = iso => reportsHistory.find(r => {
+        const d = new Date(r.id);
+        const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        return r.author === currentUser && r.compliance !== 'clean' && day === iso;
+    });
+
+    // В карточке недели только название этапа
+    window.dayErrorHtml = iso => {
+        const r = dayReport(iso);
+        if (!r) return '';
+        const title = String(r.error).split(' → ')[0].replace(/</g, '&lt;');
+        return `<div class="mw-day-error">${title}</div>`;
+    };
+
+    // Если в отчёте за день нарушение, «Системно» меняется на «Ошибка»
+    const baseRender = renderMonthlyWeeklyTracker;
+    renderMonthlyWeeklyTracker = function () {
+        baseRender();
+        const bad = getStatusMeta('violation');
+        document.querySelectorAll('#current-week-slots-grid .day-slot-card, #current-month-weeks-container .month-cell-tile').forEach(el => {
+            const iso = el.id.replace('mw-week-card-', '') || el.getAttribute('onclick')?.match(/\d{4}-\d{2}-\d{2}/)?.[0];
+            if (!dayReport(iso)) return;
+            const badge = [...el.querySelectorAll('span')].find(s => /^(Системно|Частично|Ошибка)/.test(s.textContent.trim()));
+            if (badge) {
+                badge.textContent = bad.short;
+                badge.className = badge.className.replace(/\S*(emerald|amber)\S*/g, '') + ' ' + bad.cls;
+            }
+            if (el.classList.contains('month-cell-tile')) el.className = el.className.replace(/(emerald|amber)-/g, 'rose-');
+        });
+    };
+    renderMonthlyWeeklyTracker();
+})();
         
 </script>
 </body>
