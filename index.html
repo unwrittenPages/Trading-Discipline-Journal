@@ -4728,7 +4728,7 @@ const segGradient = isOffStep ? '#64748b' : isPrimary
 
                                     <div class="p-3 rounded-lg bg-brand-dark/50 border border-brand-border">
                                         <span class="text-gray-400 block mb-1">🔍 Выявленные ошибки:</span>
-                                        <span class="font-semibold text-white text-sm">${item.error}</span>
+                                        ${errorCardHtml(item.error)}
                                     </div>
                                 </div>
 
@@ -5039,7 +5039,7 @@ rebuildVisibleReports();
     const focusText = document.getElementById('personal-error-text');
 
     if (lastViolation && lastViolation.error && lastViolation.error !== 'Отсутствуют') {
-        focusText.innerText = `Внимание к детали: "${lastViolation.error}". Проанализируй этот момент перед открытием сессии в понедельник.`;
+                focusText.innerHTML = `Проанализируй этот момент перед открытием сессии в понедельник:${errorCardHtml(lastViolation.error)}`;
         focusBox.classList.add('flex');
         focusBox.classList.remove('hidden');
     } else {
@@ -6220,6 +6220,8 @@ function getOutcomeMeta(outcome, subOutcome) {
                 </span>
             `;
 
+                    showDetailError(isoDate);
+
             const imgWrap = document.getElementById('mw-detail-img-wrap');
             const imgEl = document.getElementById('mw-detail-img');
             if (entry.image) {
@@ -6387,6 +6389,7 @@ function getOutcomeMeta(outcome, subOutcome) {
                                     "${savedEntry.comment.replace(/</g, '&lt;').replace(/>/g, '&gt;')}"
                                 </p>
                             ` : ''}
+                                                        ${dayErrorHtml(isoDate)}
                         </div>
                         <button type="button" onclick="openMwCellModal('${isoDate}', '${dayLabel}')" class="w-full text-[11px] bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 font-semibold py-2 rounded-lg border border-emerald-500/30 transition">
                             <i class="fa-solid fa-check mr-1"></i> Зафиксировано в месяце
@@ -10560,6 +10563,142 @@ window.wkNotice = function (title, text) {
     }).observe(document.body, { childList: true, subtree: true });
     window.addEventListener('load', () => { cached = null; schedule(); });
     schedule();
+})();
+</script>
+
+    <script>
+/* ===== Ошибки берутся прямо из Кодекса ===== */
+(function initCodexErrors() {
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    // Нумерованные пункты этапа: номер, название и полное описание
+    function stageItems(rule) {
+        const t = document.createElement('template');
+        t.innerHTML = codexToLines(formatMarkdownText(rule.content || ''));
+        const lines = [...t.content.children];
+        let type = 'ol';
+        if (!lines.some(l => l.dataset.line === type)) type = 'ul'; // запасной вариант, если нумерации в этапе нет
+        const found = lines.filter(l => l.dataset.line === type);
+        if (!found.length) return [];
+        const top = Math.min(...found.map(l => +l.dataset.level));
+        const isHead = l => l.dataset.line === type && +l.dataset.level <= top;
+
+        return found.filter(isHead).map((line, n) => {
+            const text = line.textContent.trim();
+            const bold = line.querySelector('b, strong')?.textContent.trim();
+            const name = (bold && text.startsWith(bold) ? bold : text.split(':')[0]).replace(/[\s:.]+$/, '');
+            const block = [line];
+            for (let i = lines.indexOf(line) + 1; i < lines.length && !isHead(lines[i]); i++) block.push(lines[i]);
+            line.dataset.num = n + 1;
+            return { num: n + 1, name, html: block.map(l => l.outerHTML).join('') };
+        });
+    }
+
+    // Строка из отчёта -> этап и пункт в нынешнем Кодексе
+    function findError(error) {
+        const [title, rest] = String(error || '').split(' → ');
+        const stageNo = title.match(/^(?:Этап\s+)?(\d+)/)?.[1];
+        let idx = rulesList.findIndex(r => r.title === title);
+        if (idx < 0 && stageNo) idx = rulesList.findIndex(r => r.title.startsWith(`Этап ${stageNo}:`));
+        if (idx < 0) return null;
+        const m = rest?.match(/^(\d+)\.\s*(.*)$/);
+        const items = m ? stageItems(rulesList[idx]) : [];
+        const item = m && (items.find(i => i.name === m[2]) || items[+m[1] - 1]);
+        return { idx, title: rulesList[idx].title, item, saved: rest };
+    }
+
+    // Красивая карточка ошибки (неделя, журнал, выходные)
+    window.errorCardHtml = function (error) {
+        const f = findError(error);
+        if (!f) return `<span class="block font-semibold text-white">${esc(error)}</span>`;
+        return `<div class="rounded-lg border border-rose-500/30 bg-rose-500/10 p-2.5 text-left space-y-1 not-italic">
+            <div class="text-[10px] text-rose-300 font-semibold">${esc(f.title)}</div>
+            ${f.saved ? `<div class="text-xs text-white font-bold">${esc(f.saved)}</div>` : ''}
+            <button type="button" onclick="event.stopPropagation(); openCodexStage(${f.idx})" class="text-[10px] text-amber-400 underline underline-offset-2">Открыть этап</button>
+        </div>`;
+    };
+
+    window.openCodexStage = function (idx) {
+        if (document.getElementById('rule-modal').classList.contains('hidden')) toggleRuleModal();
+        activeRuleIndex = idx;
+        renderRulesModalList();
+    };
+
+    // Отчёт с нарушением за конкретный день
+    function dayReport(isoDate) {
+        return reportsHistory.find(r => {
+            const d = new Date(r.id);
+            const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            return r.author === currentUser && r.compliance !== 'clean' && iso === isoDate;
+        });
+    }
+
+    window.dayErrorHtml = isoDate => {
+        const r = dayReport(isoDate);
+        return r ? errorCardHtml(r.error) : '';
+    };
+
+    // Полное описание в модалке ячейки месяца
+    window.showDetailError = function (isoDate) {
+        let box = document.getElementById('mw-detail-error');
+        if (!box) {
+            box = document.createElement('div');
+            box.id = 'mw-detail-error';
+            document.getElementById('mw-detail-badges').after(box);
+        }
+        const r = dayReport(isoDate);
+        const f = r && findError(r.error);
+        box.className = r ? 'p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-2' : 'hidden';
+        if (!r) { box.innerHTML = ''; return; }
+        if (!f) { box.innerHTML = `<div class="text-sm text-white font-semibold">${esc(r.error)}</div>`; return; }
+        box.innerHTML = `
+            <div class="text-xs text-rose-300 font-semibold">${esc(f.title)}</div>
+            ${f.saved ? `<div class="text-sm text-white font-bold">${esc(f.saved)}</div>` : ''}
+            ${f.item ? `<div class="rule-text text-sm text-gray-300 leading-relaxed">${f.item.html}</div>` : ''}
+            <details class="pt-2 border-t border-white/10">
+                <summary class="cursor-pointer text-xs text-amber-400">Весь этап целиком</summary>
+                <div class="rule-text text-sm text-gray-300 leading-relaxed mt-2">${renderRuleContent(rulesList[f.idx].content)}</div>
+            </details>`;
+    };
+
+    // Шаг 3: этапы раскрываются, внутри пронумерованные пункты
+    function renderErrorPicker() {
+        const box = document.getElementById('error-list');
+        box.className = 'space-y-2 max-h-96 overflow-y-auto p-1 pr-2'; // p-1: место для подъёма при наведении
+        box.setAttribute('data-lenis-prevent', '');
+        box.innerHTML = '';
+
+        rulesList.forEach(rule => {
+            const items = stageItems(rule);
+            if (!items.length) return;
+
+            const stage = document.createElement('details');
+            stage.name = 'error-stage'; // открыт только один этап
+            const head = document.createElement('summary');
+            head.className = 'glass-card block cursor-pointer p-3 rounded-xl text-xs text-gray-200 font-semibold';
+            head.textContent = rule.title;
+            const list = document.createElement('div');
+            list.className = 'pl-3 pt-2 space-y-1.5';
+
+            items.forEach(item => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'glass-card w-full text-left p-2.5 rounded-lg text-xs text-gray-300 hover:text-white hover:bg-rose-500/10';
+                btn.textContent = `${item.num}. ${item.name}`;
+                btn.onclick = () => selectError(`${rule.title} → ${item.num}. ${item.name}`);
+                list.appendChild(btn);
+            });
+
+            stage.append(head, list);
+            box.appendChild(stage);
+        });
+    }
+
+    const baseGoToStep = goToStep;
+    goToStep = function (step) {
+        baseGoToStep(step);
+        if (step === 3) renderErrorPicker(); // каждый раз заново из Кодекса
+    };
 })();
 </script>
 </body>
