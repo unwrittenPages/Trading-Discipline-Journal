@@ -10362,7 +10362,10 @@ window.wkNotice = function (title, text) {
 
     window.codexInit = function (ed) {
         const draft = localStorage.getItem('amd_draft_' + activeRuleIndex);
-        if (draft && draft !== codexSerialize(ed) && confirm('Восстановить несохранённый черновик?')) ed.innerHTML = draft;
+               if (draft && draft !== codexSerialize(ed)) {
+            const key = 'amd_draft_' + activeRuleIndex;
+            askDraft(() => { ed.innerHTML = draft; }, () => localStorage.removeItem(key));
+        }
         number(ed);
         ed.addEventListener('keydown', e => keys(e, ed));
         ed.addEventListener('input', () => onInput(ed));
@@ -10700,6 +10703,8 @@ window.wkNotice = function (title, text) {
         if (step === 3) renderErrorPicker(); // каждый раз заново из Кодекса
     };
 })();
+
+        
 </script>
 </body>
 </html>
