@@ -1709,6 +1709,8 @@ html { background-color: #05060a; color-scheme: dark; }
 .mw-day-error { color: #fda4af; font-size: 11px; font-weight: 600; line-height: 1.4; }
 /* Комментарий: ровно две строки, без торчащей третьей */
 [id^="mw-saved-comment-"].line-clamp-2 { overflow: hidden !important; overflow-clip-margin: 0 !important; }
+     /* Квадратная кнопка с карандашом */
+#mw-detail-edit-comment-btn { width: 32px; height: 32px; padding: 0 !important; flex: 0 0 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; }
     </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -10664,7 +10666,6 @@ window.wkNotice = function (title, text) {
         if (!f) { box.innerHTML = `<div class="text-sm text-white font-semibold">${esc(r.error)}</div>`; return; }
         box.innerHTML = `
             <div class="text-xs text-rose-300 font-semibold">${esc(f.title)}</div>
-            ${f.saved ? `<div class="text-sm text-white font-bold">${esc(f.saved)}</div>` : ''}
             ${f.item ? `<div class="rule-text text-sm text-gray-300 leading-relaxed">${f.item.html}</div>` : ''}
             <details class="pt-2 border-t border-white/10">
                 <summary class="cursor-pointer text-xs text-amber-400">Весь этап целиком</summary>
@@ -10727,22 +10728,32 @@ window.wkNotice = function (title, text) {
         return `<div class="mw-day-error">${title}</div>`;
     };
 
-    // Если в отчёте за день нарушение, «Системно» меняется на «Ошибка»
+    // Красная лейбочка со словом «Системно»
+    const paint = badge => {
+        if (!badge) return;
+        badge.textContent = 'Системно';
+        badge.className = badge.className.replace(/\S*(emerald|amber)\S*/g, '') + ' ' + getStatusMeta('violation').cls;
+    };
+
+    // Неделя и месяц
     const baseRender = renderMonthlyWeeklyTracker;
     renderMonthlyWeeklyTracker = function () {
         baseRender();
-        const bad = getStatusMeta('violation');
         document.querySelectorAll('#current-week-slots-grid .day-slot-card, #current-month-weeks-container .month-cell-tile').forEach(el => {
             const iso = el.id.replace('mw-week-card-', '') || el.getAttribute('onclick')?.match(/\d{4}-\d{2}-\d{2}/)?.[0];
             if (!dayReport(iso)) return;
-            const badge = [...el.querySelectorAll('span')].find(s => /^(Системно|Частично|Ошибка)/.test(s.textContent.trim()));
-            if (badge) {
-                badge.textContent = bad.short;
-                badge.className = badge.className.replace(/\S*(emerald|amber)\S*/g, '') + ' ' + bad.cls;
-            }
+            paint([...el.querySelectorAll('span')].find(s => /^(Системно|Частично|Ошибка)$/.test(s.textContent.trim())));
             if (el.classList.contains('month-cell-tile')) el.className = el.className.replace(/(emerald|amber)-/g, 'rose-');
         });
     };
+
+    // Модалка дня
+    const baseOpen = openMwCellModal;
+    openMwCellModal = function (iso, title) {
+        baseOpen(iso, title);
+        if (dayReport(iso)) paint(document.querySelector('#mw-detail-badges span'));
+    };
+
     renderMonthlyWeeklyTracker();
 })();
         
